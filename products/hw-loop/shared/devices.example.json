@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "devices": {
+    "main-controller": {
+      "kind": "controller_input",
+      "description": "Primary USB/Bluetooth gaming controller",
+      "match": {
+        "input_name_pattern": "Generic Gamepad",
+        "usb_vid_pid": "0000:0000",
+        "mac": "XX:XX:XX:XX:XX:01"
+      },
+      "tags": ["gaming", "shortcuts"]
+    },
+    "primary-headset": {
+      "kind": "bluetooth_audio",
+      "description": "Primary Bluetooth headset with mic",
+      "match": {
+        "mac": "XX:XX:XX:XX:XX:02",
+        "audio_name_pattern": "Generic BT Headset"
+      },
+      "defaults": {
+        "playback_profile": "a2dp-sink",
+        "call_profile": "headset-head-unit"
+      },
+      "tags": ["audio", "mic"]
+    },
+    "desk-usb-device": {
+      "kind": "usb_generic",
+      "description": "Example USB peripheral",
+      "match": {
+        "usb_vid_pid": "0000:0001",
+        "usb_name_pattern": "Generic USB Device"
+      },
+      "tags": ["usb"]
+    }
+  }
+}

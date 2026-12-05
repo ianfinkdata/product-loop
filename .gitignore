@@ -252,3 +252,10 @@ Desktop.ini
 # Local staging handoff notes
 STAGING_TODO.md
 
+# Hardware loop local/machine-specific device configs (MACs, serials, hostnames, bindings)
+*.local.json
+*.local.yaml
+*.local.yml
+*.local.toml
+products/hw-loop/local/
+
