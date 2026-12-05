@@ -810,7 +810,7 @@ const REPO_DATA = {
       "open skills",
       "products"
     ],
-    "generated_at": "2026-12-04 23:27",
+    "generated_at": "2026-12-04 23:50",
     "open_doors_count": 5,
     "total_doors_count": 5
   },
@@ -994,8 +994,8 @@ const REPO_DATA = {
     "itsy_bitsy_bites": {
       "title": "Itsy-Bitsy Bites",
       "subtitle": "Showcase 2 · Rapid Game MVP (Offline Single-File HTML/JS)",
-      "playable": false,
-      "href": "",
+      "playable": true,
+      "href": "products/itsy-bitsy-bites/feat/v1-spider-sim/delivery/index.html",
       "repo_path": "products/itsy-bitsy-bites/feat/v1-spider-sim/delivery/index.html",
       "summary": "A cozy, zero-dependency browser spider simulation built end-to-end through the Product Development Loop—from market research and PRD/BRD through a 94-assertion headless test suite.",
       "highlights": [
@@ -1004,9 +1004,12 @@ const REPO_DATA = {
         "Full Phase 0–4 artifact trail: PRD/BRD, SPEC, Market Research & Agent Brief."
       ],
       "artifacts": [
-        "delivery/index.html (single-file offline HTML/JS game MVP)",
-        "delivery/test_sim.mjs (94-assertion headless test suite)",
-        "discovery/{PRD_BRD,SPEC,MARKET_RESEARCH,AGENTS_BRIEF}.md"
+        "delivery/index.html",
+        "delivery/test_sim.mjs",
+        "discovery/AGENTS_BRIEF.md",
+        "discovery/MARKET_RESEARCH.md",
+        "discovery/PRD_BRD.md",
+        "discovery/SPEC.md"
       ]
     },
     "ut2004_mod": {
@@ -1054,10 +1057,10 @@ const REPO_DATA = {
       "core_loop": true,
       "plain_summary": "Standalone requirements & Definition-of-Done skill that frames user value, scope boundaries, and embeds the Red / Yellow / Blue promotion gate & learn table.",
       "when_to_use": "At the start of any feature or product to align scope and acceptance criteria.",
-      "technical_desc": "R1 (Define): Canonical Lean & Split PRD/BRD templates with Audit Results table.",
+      "technical_desc": "Guides interactive PRD and BRD requirements gathering before implementation. Use when the user asks to gather requirements, write a PRD or BRD, scope a new feature or project, define a problem statement, establish a unit of work and progress metrics, or quantify expected time/cost/value savings — phrases like \"gather requirements\", \"write a PRD\", \"write a BRD\", \"create a PRD/BRD\", \"scope this feature\", \"requirements gathering\", \"define problem and value\".",
       "repo_path": ".agents/skills/prd-brd-requirements/SKILL.md",
       "coming_soon": false,
-      "discovered_in_repo": false
+      "discovered_in_repo": true
     },
     {
       "id": "product-prototype-loop",
@@ -1069,10 +1072,10 @@ const REPO_DATA = {
       "core_loop": true,
       "plain_summary": "4-role subagent prototyping loop that turns a PRD/BRD into the cheapest useful working artifact, scores observations, and hands off to audit.",
       "when_to_use": "When rapidly building and validating a lo-fi or hi-fi prototype.",
-      "technical_desc": "R1 (Build): Consumes PRD/BRD, runs iterative build/verify, hands off at Phase 4.",
+      "technical_desc": "Runs a structured, spec-governed multi-agent Product Discovery & Delivery Loop for rapid product prototyping (games, tools, web apps, utilities). Pairs a Tech Leader coordinator with 4 specialized subagents — Product Manager, Product Designer, Product Engineer, and Marketing Researcher — gated by a Lean PRD/BRD and Technical Spec as the Definition of Done. Use when the user asks to prototype a new product idea with PM/Designer/Engineer/Marketing subagents or run a full discovery-to-delivery MVP loop.",
       "repo_path": ".agents/skills/product-prototype-loop/SKILL.md",
       "coming_soon": false,
-      "discovered_in_repo": false
+      "discovered_in_repo": true
     },
     {
       "id": "red-yellow-blue-audit",
@@ -1172,6 +1175,20 @@ const REPO_DATA = {
       "when_to_use": "Interactive walkthrough planned in a future Blue Team iteration; usable via CLI/agent today.",
       "technical_desc": "Runs a configurable lo-fi exploratory data analysis (EDA) on local SQLite database files, producing a Markdown (.md) prototype with (1) a deterministic summary of tables, columns, PBIP visuals, and TMDL measures, (2) a non-deterministic inferred dictionary and domain ontology, and (3) a lo-fi visual representation using the paired PBIP report side as a rough template.",
       "repo_path": ".agents/skills/db-lofi-eda/SKILL.md"
+    },
+    {
+      "id": "github-issues",
+      "name": "Github Issues",
+      "door_id": "door-4",
+      "episode": "Coming Soon (Blue Team — Learn & Improve)",
+      "v1_unlockable": false,
+      "coming_soon": true,
+      "core_loop": false,
+      "discovered_in_repo": true,
+      "plain_summary": "Use when managing, creating, querying, or commenting on GitHub Issues via gh CLI — phrases like \"check github issues\", \"view github issue\", \"create github issue\", \"list open issues\", \"close github issue\", \"comment on issue\", \"github issues\", \"gh issue\", \"transition open thread\".",
+      "when_to_use": "Interactive walkthrough planned in a future Blue Team iteration; usable via CLI/agent today.",
+      "technical_desc": "Use when managing, creating, querying, or commenting on GitHub Issues via gh CLI — phrases like \"check github issues\", \"view github issue\", \"create github issue\", \"list open issues\", \"close github issue\", \"comment on issue\", \"github issues\", \"gh issue\", \"transition open thread\".",
+      "repo_path": ".agents/skills/github-issues/SKILL.md"
     },
     {
       "id": "chat-to-query",
@@ -1288,7 +1305,7 @@ const REPO_DATA = {
       "x": 540,
       "y": 0,
       "platform": null,
-      "tagline": "Rapid game MVP showcase: offline HTML/JS spider sim + 94-assertion test suite.",
+      "tagline": "Playable single-file offline spider sim MVP — click to launch!",
       "aliases": [
         "aisle 2",
         "a2",
@@ -1308,7 +1325,7 @@ const REPO_DATA = {
         "mvp",
         "showcase 2"
       ],
-      "counts_badge": "Showcase preview",
+      "counts_badge": "Playable locally",
       "unlocks_skills": []
     },
     {
@@ -1362,7 +1379,7 @@ const REPO_DATA = {
       "x": 915,
       "y": 0,
       "platform": null,
-      "tagline": "10 cataloged agent skills (8 discovered in .agents/skills/, 4 Coming Soon CLI/agent walkthroughs).",
+      "tagline": "11 cataloged agent skills (11 discovered in .agents/skills/, 5 Coming Soon CLI/agent walkthroughs).",
       "aliases": [
         "aisle 4",
         "a4",
@@ -1378,7 +1395,7 @@ const REPO_DATA = {
         "skills catalog",
         "catalog"
       ],
-      "counts_badge": "10 skills · 4 coming soon",
+      "counts_badge": "11 skills · 5 coming soon",
       "unlocks_skills": []
     }
   ]

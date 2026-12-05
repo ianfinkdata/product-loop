@@ -137,11 +137,11 @@ class TestGenerateRepoOverworld(unittest.TestCase):
             self.assertNotIn("blue (hardening)", html_text.lower())
             self.assertNotIn("blue (defensive hardening)", html_text.lower())
 
-            # 4 non-UI CLI/agent skills are Coming Soon; 6 v1 skills are unlockable (100% = 6/6)
+            # Non-UI CLI/agent skills are Coming Soon; 6 v1 skills are unlockable (100% = 6/6)
             coming_soon_ids = {s["id"] for s in snap["skills"] if s.get("coming_soon")}
             self.assertEqual(
                 coming_soon_ids,
-                {"chat-to-query", "db-lofi-eda", "pbip-summary", "tmdl-model-expander"},
+                {"chat-to-query", "db-lofi-eda", "github-issues", "pbip-summary", "tmdl-model-expander"},
             )
             unlockable_v1 = [s for s in snap["skills"] if s.get("v1_unlockable")]
             self.assertEqual(len(unlockable_v1), 6)

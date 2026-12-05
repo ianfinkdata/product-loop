@@ -185,6 +185,7 @@ COMING_SOON_SKILL_IDS = frozenset(
     {
         "chat-to-query",
         "db-lofi-eda",
+        "github-issues",
         "pbip-summary",
         "tmdl-model-expander",
     }

@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITSY-BITSY BITES — ASCII NES Arcade</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1117' stroke='%2339ff14' stroke-width='3'/%3E%3Cpath d='M32 4v14M10 10l12 12M54 10L42 22' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' opacity='0.7'/%3E%3Cg stroke='%23f8fafc' stroke-width='3.5' stroke-linecap='round' fill='none'%3E%3Cpath d='M20 33L9 26M19 39L7 40M21 45L11 53M44 33l11-7M45 39l12 1M43 45l10 8'/%3E%3C/g%3E%3Cellipse cx='32' cy='38' rx='15' ry='13' fill='%231e293b' stroke='%23f8fafc' stroke-width='3'/%3E%3Ccircle cx='26' cy='36' r='4.2' fill='%2339ff14'/%3E%3Ccircle cx='38' cy='36' r='4.2' fill='%2339ff14'/%3E%3Ccircle cx='24.8' cy='34.8' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='36.8' cy='34.8' r='1.5' fill='%23ffffff'/%3E%3Cpath d='M28 43q4 3 8 0' stroke='%23f472b6' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #111827;
+    --border: #1f2937;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --green: #39ff14;
+    --green-dim: #22c55e;
+    --cyan: #7dd3fc;
+    --cyan-bright: #38bdf8;
+    --amber: #fbbf24;
+    --pink: #f472b6;
+    --red: #ef4444;
+    --yellow: #facc15;
+    --font: 'JetBrains Mono', 'Fira Code', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  .cabinet {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(920px, 98vw);
+    max-height: 98vh;
+    background: #0a0e14;
+    border: 2px solid #233044;
+    border-radius: 6px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(57, 255, 20, 0.08);
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .hud-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hud-title { color: var(--green); font-weight: 700; letter-spacing: 0.4px; }
+  .hud-meals { color: var(--amber); font-weight: 700; }
+  .hud-hunger { font-weight: 700; }
+  .hud-hunger.ok { color: var(--green-dim); }
+  .hud-hunger.warn { color: var(--amber); }
+  .hud-hunger.crit { color: var(--red); animation: pulse-crit 0.33s infinite alternate; }
+
+  @keyframes pulse-crit {
+    from { color: #ef4444; }
+    to { color: #fb923c; }
+  }
+
+  .pill-list { display: inline-flex; gap: 6px; align-items: center; }
+  .pill {
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--muted);
+    border: 1px solid transparent;
+    font-size: 11px;
+  }
+  .pill.active {
+    color: #0d1117;
+    background: var(--cyan);
+    border-color: #e0f2fe;
+    font-weight: 700;
+  }
+
+  .hud-stat { color: #94a3b8; font-size: 11px; }
+  .hud-stat b { color: var(--text); }
+  .hud-stat.trapped b { color: var(--pink); }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 896 / 560;
+    background: var(--bg);
+    border: 1px solid #1e293b;
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: crisp-edges;
+  }
+
+  .nes-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  .nes-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid #263244;
+    background: #0d1420;
+    transition: background 60ms, color 60ms, border-color 60ms;
+  }
+
+  .nes-key .btn-tag { color: var(--text); font-weight: 700; }
+  .nes-key.pressed {
+    background: #1d3a5f;
+    border-color: var(--cyan-bright);
+    color: #f8fafc;
+  }
+  .nes-key.pressed .btn-tag { color: var(--green); }
+
+  .status-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    min-height: 16px;
+    color: #cbd5e1;
+  }
+
+  .status-ready { color: var(--green); font-weight: 700; }
+  .status-miss { color: #f87171; font-weight: 700; }
+  .status-charge { color: var(--cyan); font-weight: 700; }
+  .status-hint { color: #94a3b8; }
+
+  .hud-btn {
+    background: #132238;
+    color: var(--cyan);
+    border: 1px solid #2b4568;
+    border-radius: 3px;
+    padding: 1px 7px;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 80ms, border-color 80ms;
+  }
+  .hud-btn:hover {
+    background: #1d3557;
+    border-color: var(--cyan-bright);
+    color: #f8fafc;
+  }
+
+  .mapper-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 12, 18, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .mapper-backdrop.open { display: flex; }
+
+  .mapper-modal {
+    width: min(640px, 95vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #0d1420;
+    border: 2px solid var(--cyan-bright);
+    border-radius: 6px;
+    padding: 14px 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .mapper-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #1f2937;
+    padding-bottom: 8px;
+  }
+  .mapper-title { color: var(--green); font-weight: 700; font-size: 14px; letter-spacing: 0.5px; }
+  .mapper-pad-info { font-size: 11px; color: #94a3b8; background: #0a0f18; border: 1px solid #1e293b; border-radius: 4px; padding: 6px 9px; }
+  .mapper-pad-info b { color: var(--green); }
+
+  .mapper-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .map-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 4px;
+    padding: 6px 8px;
+  }
+  .map-row.listening {
+    border-color: var(--yellow);
+    background: #1f1b0d;
+  }
+  .map-action { font-weight: 700; color: #e2e8f0; font-size: 11.5px; }
+  .map-binding { color: var(--cyan); font-size: 11px; margin-left: auto; margin-right: 4px; }
+  .map-row.listening .map-binding { color: var(--yellow); font-weight: 700; }
+
+  .profile-section {
+    border-top: 1px solid #1f2937;
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .profile-section-title { font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 4px;
+    padding: 5px 8px;
+  }
+  .profile-row.active-profile {
+    border-color: var(--green-dim);
+    background: #0d1f17;
+  }
+  .profile-tag { font-size: 10.5px; color: var(--muted); min-width: 50px; }
+  .profile-row.active-profile .profile-tag { color: var(--green); font-weight: 700; }
+  .profile-name-input {
+    flex: 1;
+    background: #0a0f18;
+    border: 1px solid #263244;
+    border-radius: 3px;
+    color: #e2e8f0;
+    font-family: var(--font);
+    font-size: 11.5px;
+    padding: 2px 6px;
+    min-width: 100px;
+  }
+  .profile-name-static { flex: 1; color: #e2e8f0; font-weight: 700; font-size: 11.5px; }
+  .mapper-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #1f2937;
+    padding-top: 8px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .mapper-msg { color: var(--green); font-weight: 700; min-height: 14px; }
+</style>
+</head>
+<body>
+<div class="cabinet">
+  <!-- TOP HUD -->
+  <div class="hud-bar" id="topHud">
+    <div class="hud-row">
+      <div class="hud-group">
+        <span class="hud-title" id="hudLevel">LEVEL 1/3: THE BOX CORNER</span>
+        <span class="hud-meals" id="hudMeals">MEALS: 0/3</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-hunger ok" id="hudHunger">HUNGER: [██████████] 100%</span>
+      </div>
+    </div>
+    <div class="hud-row">
+      <div class="hud-group">
+        <span class="pill active">WEB: FREEZE &amp; AIM</span>
+        <span class="hud-stat" id="hudProfile">PROFILE: <b>8BitDo M30</b></span>
+        <button class="hud-btn" id="btnOpenMapper" type="button" title="Configure Gamepad Buttons &amp; Profiles (M)">PAD MAP [M]</button>
+      </div>
+      <div class="hud-group">
+        <span class="hud-stat" id="hudPad"></span>
+        <span class="hud-stat" id="hudWebs">WEBS: <b>0/40</b></span>
+        <span class="hud-stat trapped" id="hudTrapped">TRAPPED: <b>0</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASCII CANVAS -->
+  <div class="canvas-wrap">
+    <canvas id="gameCanvas" width="896" height="560"></canvas>
+  </div>
+
+  <!-- BOTTOM HUD -->
+  <div class="hud-bar" id="bottomHud">
+    <div class="nes-strip">
+      <span class="nes-key" id="keyDpad"><span class="btn-tag">D-PAD</span> Move / 8-Way Aim</span>
+      <span class="nes-key" id="keyA"><span class="btn-tag">A</span> Space/K: Jump</span>
+      <span class="nes-key" id="keyB"><span class="btn-tag">B</span> J/Shift: Hold Freeze &amp; Aim</span>
+      <span class="nes-key" id="keyStart"><span class="btn-tag">START</span> Enter/P: Pause</span>
+    </div>
+    <div class="status-line" id="hudStatus">
+      <span class="status-hint">Hold [B] to freeze &amp; aim 8-way · Release to shoot web · [Up/Down] climbs vertical webs · [Down] drops through flat webs.</span>
+    </div>
+  </div>
+</div>
+
+<!-- GAMEPAD BUTTON MAPPER & PROFILE MODAL -->
+<div class="mapper-backdrop" id="mapperBackdrop" role="dialog" aria-modal="true" aria-label="Gamepad Button Mapper">
+  <div class="mapper-modal">
+    <div class="mapper-header">
+      <span class="mapper-title">GAMEPAD MAPPER &amp; PROFILES</span>
+      <button class="hud-btn" id="btnCloseMapper" type="button">DONE [ESC]</button>
+    </div>
+    <div class="mapper-pad-info" id="mapperPadInfo">
+      Controller: <b>Waiting... press any button on your gamepad</b>
+    </div>
+    <div class="mapper-grid" id="mapperGrid"></div>
+    <div class="profile-section">
+      <div class="profile-section-title">Controller Profiles (8BitDo M30 Default + 3 Saved Slots)</div>
+      <div id="profileList"></div>
+    </div>
+    <div class="mapper-footer">
+      <span class="mapper-msg" id="mapperMsg"></span>
+      <button class="hud-btn" id="btnResetM30" type="button">RESET TO 8BITDO M30 DEFAULT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const Sim = (() => {
+// === SIM_ENGINE_START ===
+const SurfaceType = Object.freeze({
+  EMPTY: 0,
+  GREEN_STICKY: 1,
+  // Reserved for future versions:
+  // YELLOW_SLIPPERY: 2,
+  // RED_HAZARD: 3,
+  // BLUE_BOUNCY: 4,
+});
+
+const Instinct = Object.freeze({
+  SHOT: 'SHOT',
+});
+
+const INSTINCT_ORDER = Object.freeze([Instinct.SHOT]);
+
+const GameState = Object.freeze({
+  TITLE: 'TITLE',
+  PLAYING: 'PLAYING',
+  PAUSED: 'PAUSED',
+  LEVEL_CLEAR: 'LEVEL_CLEAR',
+  GAME_OVER: 'GAME_OVER',
+  VICTORY: 'VICTORY',
+});
+
+const CONFIG = Object.freeze({
+  GRID_COLS: 64,
+  GRID_ROWS: 28,
+  CELL_W: 14,
+  CELL_H: 20,
+
+  GRAVITY: 42,
+  MAX_FALL_SPEED: 24,
+  MOVE_SPEED: 13.5,
+  GROUND_ACCEL: 140,
+  AIR_ACCEL: 95,
+  CLIMB_SPEED: 9.5,
+  JUMP_VEL: -20.5,
+  JUMP_CUT_MULT: 0.5,
+  WALL_JUMP_VX: 13,
+  WALL_JUMP_VY: -19,
+  COYOTE_TIME: 0.11,
+  JUMP_BUFFER: 0.11,
+  DROP_THROUGH: 0.22,
+  WEB_LANDING_TOL: 0.45,
+  SPIDER_RADIUS: 0.42,
+
+  CHARGE_MAX_TIME: 1.2,
+  WEB_TIME_MAX: 0.5,
+  REWEB_COOLDOWN: 0.45,
+  AIM_SWEEP_SPEED: 3.8,
+  WEB_MIN_LEN: 3.0,
+  WEB_MAX_LEN: 22.0,
+  WEB_MIN_STRAND_LEN: 1.5,
+  SNAP_RADIUS: 1.5,
+  PIN_TAP_MAX: 0.20,
+  MAX_WEBS_PER_LEVEL: 40,
+
+  BUG_CAPTURE_RADIUS: 0.75,
+  BUG_STUN_RADIUS: 1.15,
+  BUG_TRAP_DURATION: 12.0,
+  BUG_STUN_DURATION: 8.0,
+  BUG_ESCAPE_GRACE: 1.0,
+  BUG_RESPAWN_DELAY: 1.4,
+  SPIDER_EAT_RADIUS: 1.15,
+  MEAL_HUNGER_REFILL: 20,
+  HIT_STOP_DURATION: 0.045,
+  LEVEL_CLEAR_DURATION: 2.2,
+
+  WEB_FLASH_DURATION: 0.18,
+  SILK_BOLT_SPEED: 42.0,
+  SILK_BOLT_MIN_RANGE: 6.0,
+  FIZZLE_DURATION: 0.28,
+  POPUP_DURATION: 0.85,
+});
+
+function buildAsciiMap(rects, spawnCol, spawnRow) {
+  const rows = [];
+  for (let r = 0; r < CONFIG.GRID_ROWS; r++) {
+    const line = new Array(CONFIG.GRID_COLS).fill('.');
+    for (let c = 0; c < CONFIG.GRID_COLS; c++) {
+      if (r === 0 || r === CONFIG.GRID_ROWS - 1 || c === 0 || c === CONFIG.GRID_COLS - 1) {
+        line[c] = '#';
+      }
+    }
+    rows.push(line);
+  }
+  for (const [r0, r1, c0, c1] of rects) {
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        rows[r][c] = '#';
+      }
+    }
+  }
+  rows[spawnRow][spawnCol] = 'S';
+  return rows.map((line) => line.join(''));
+}
+
+const LEVELS = Object.freeze([
+  Object.freeze({
+    id: 1,
+    name: 'The Box Corner',
+    quota: 3,
+    hungerDrain: 1.5,
+    bugCount: 3,
+    bugSpeed: 5.5,
+    bugTurnRate: 1.8,
+    ascii: Object.freeze(buildAsciiMap([
+      [1, 2, 30, 33],   // top center rib upper
+      [3, 3, 31, 32],   // top center rib tip
+      [8, 9, 1, 14],    // left ledge
+      [16, 17, 49, 62], // right ledge
+    ], 8, 26)),
+  }),
+  Object.freeze({
+    id: 2,
+    name: 'The Courtyard Pillars',
+    quota: 5,
+    hungerDrain: 1.8,
+    bugCount: 4,
+    bugSpeed: 7.0,
+    bugTurnRate: 2.6,
+    ascii: Object.freeze(buildAsciiMap([
+      [7, 10, 29, 34],  // central floating block
+      [11, 26, 18, 20], // left vertical pillar
+      [11, 26, 43, 45], // right vertical pillar
+    ], 31, 26)),
+  }),
+  Object.freeze({
+    id: 3,
+    name: 'The Canopy Gaps',
+    quota: 7,
+    hungerDrain: 2.0,
+    bugCount: 5,
+    bugSpeed: 8.5,
+    bugTurnRate: 3.4,
+    ascii: Object.freeze(buildAsciiMap([
+      [1, 5, 15, 16],   // ceiling rib left
+      [1, 4, 31, 32],   // ceiling rib center
+      [1, 5, 47, 48],   // ceiling rib right
+      [10, 11, 27, 36], // center island
+      [15, 16, 8, 15],  // left island
+      [16, 17, 48, 55], // right island
+      [25, 26, 20, 22], // floor anchor stub left
+      [25, 26, 41, 43], // floor anchor stub right
+    ], 11, 14)),
+  }),
+]);
+
+function createRng(seed = 1337) {
+  let s = (seed >>> 0) || 1;
+  return function rng() {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+function createEmptyInput() {
+  return {
+    up: false, down: false, left: false, right: false,
+    a: false, b: false, select: false, start: false,
+  };
+}
+
+function parseLevel(levelDef) {
+  const grid = new Uint8Array(CONFIG.GRID_COLS * CONFIG.GRID_ROWS);
+  let spawnX = 8.5;
+  let spawnY = 26.5;
+  for (let r = 0; r < CONFIG.GRID_ROWS; r++) {
+    const rowStr = levelDef.ascii[r];
+    for (let c = 0; c < CONFIG.GRID_COLS; c++) {
+      const ch = rowStr[c];
+      if (ch === '#') {
+        grid[r * CONFIG.GRID_COLS + c] = SurfaceType.GREEN_STICKY;
+      } else {
+        grid[r * CONFIG.GRID_COLS + c] = SurfaceType.EMPTY;
+        if (ch === 'S') {
+          spawnX = c + 0.5;
+          spawnY = r + 0.5;
+        }
+      }
+    }
+  }
+  return { grid, spawnX, spawnY };
+}
+
+function getTile(grid, col, row) {
+  if (col < 0 || col >= CONFIG.GRID_COLS || row < 0 || row >= CONFIG.GRID_ROWS) {
+    return SurfaceType.GREEN_STICKY;
+  }
+  return grid[row * CONFIG.GRID_COLS + col];
+}
+
+function isStickyTile(grid, col, row) {
+  return getTile(grid, col, row) === SurfaceType.GREEN_STICKY;
+}
+
+function closestPointOnSegment(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy;
+  let t = 0;
+  if (lenSq > 1e-9) {
+    t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+  }
+  const cx = x1 + t * dx;
+  const cy = y1 + t * dy;
+  const dist = Math.hypot(px - cx, py - cy);
+  return { x: cx, y: cy, dist, t };
+}
+
+function distPointToSegment(px, py, x1, y1, x2, y2) {
+  return closestPointOnSegment(px, py, x1, y1, x2, y2).dist;
+}
+
+function raySegmentIntersect(ox, oy, dx, dy, x1, y1, x2, y2) {
+  const sx = x2 - x1;
+  const sy = y2 - y1;
+  const denom = dx * sy - dy * sx;
+  if (Math.abs(denom) < 1e-8) return null;
+  const qpx = x1 - ox;
+  const qpy = y1 - oy;
+  const t = (qpx * sy - qpy * sx) / denom;
+  const u = (qpx * dy - qpy * dx) / denom;
+  if (t >= 0 && u >= 0 && u <= 1) {
+    return { t, u, x: ox + dx * t, y: oy + dy * t };
+  }
+  return null;
+}
+
+function chargeDurationToLength(durationSec) {
+  const ratio = clamp(durationSec / CONFIG.CHARGE_MAX_TIME, 0, 1);
+  return CONFIG.WEB_MIN_LEN + ratio * (CONFIG.WEB_MAX_LEN - CONFIG.WEB_MIN_LEN);
+}
+
+function getAimVector(input, spider, neutralOverride = null) {
+  const ix = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  const iy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+  if (ix !== 0 && iy !== 0) {
+    const len = Math.hypot(ix, iy);
+    return { x: ix / len, y: iy / len, isNeutral: false };
+  }
+  // Diagonal grace latch: prevents accidental cardinal snap when releasing 2 keys unevenly
+  if (spider && spider.diagGraceTimer > 0 && (spider.diagAimX !== 0 || spider.diagAimY !== 0)) {
+    const xCompatible = ix === 0 || Math.sign(ix) === Math.sign(spider.diagAimX);
+    const yCompatible = iy === 0 || Math.sign(iy) === Math.sign(spider.diagAimY);
+    if (xCompatible && yCompatible) {
+      return { x: spider.diagAimX, y: spider.diagAimY, isNeutral: false };
+    }
+  }
+  if (ix !== 0 || iy !== 0) {
+    const len = Math.hypot(ix, iy);
+    return { x: ix / len, y: iy / len, isNeutral: false };
+  }
+  if (neutralOverride) {
+    return { x: neutralOverride.x, y: neutralOverride.y, isNeutral: true };
+  }
+  return { x: spider.facing || 1, y: 0, isNeutral: true };
+}
+
+function findNearestStickyOrWeb(state, x, y, maxRadius = CONFIG.SNAP_RADIUS) {
+  let best = null;
+  const rCeil = Math.ceil(maxRadius) + 1;
+  const minC = Math.max(0, Math.floor(x) - rCeil);
+  const maxC = Math.min(CONFIG.GRID_COLS - 1, Math.floor(x) + rCeil);
+  const minR = Math.max(0, Math.floor(y) - rCeil);
+  const maxR = Math.min(CONFIG.GRID_ROWS - 1, Math.floor(y) + rCeil);
+
+  for (let r = minR; r <= maxR; r++) {
+    for (let c = minC; c <= maxC; c++) {
+      if (!isStickyTile(state.grid, c, r)) continue;
+      const cx = clamp(x, c, c + 1);
+      const cy = clamp(y, r, r + 1);
+      const dist = Math.hypot(x - cx, y - cy);
+      if (dist <= maxRadius && (!best || dist < best.dist)) {
+        best = { x: cx, y: cy, dist, type: 'tile' };
+      }
+    }
+  }
+
+  for (const w of state.webs) {
+    const cp = closestPointOnSegment(x, y, w.x1, w.y1, w.x2, w.y2);
+    if (cp.dist <= maxRadius && (!best || cp.dist < best.dist)) {
+      best = { x: cp.x, y: cp.y, dist: cp.dist, type: 'web', webId: w.id };
+    }
+  }
+  return best;
+}
+
+function raycastWebTarget(state, ox, oy, dx, dy, maxDist, minT = 0.35) {
+  let best = null;
+
+  // 1. Check existing web segments
+  for (const w of state.webs) {
+    const hit = raySegmentIntersect(ox, oy, dx, dy, w.x1, w.y1, w.x2, w.y2);
+    if (hit && hit.t >= minT && hit.t <= maxDist) {
+      if (!best || hit.t < best.dist) {
+        best = { x: hit.x, y: hit.y, dist: hit.t, type: 'web', webId: w.id };
+      }
+    }
+  }
+
+  // 2. Step ray against GREEN_STICKY grid with binary refinement
+  const step = 0.08;
+  const limit = best ? Math.min(maxDist, best.dist) : maxDist;
+  let prevT = minT;
+  for (let t = minT; t <= limit + 1e-6; t += step) {
+    const tc = Math.min(t, limit);
+    const px = ox + dx * tc;
+    const py = oy + dy * tc;
+    const col = Math.floor(px);
+    const row = Math.floor(py);
+    if (isStickyTile(state.grid, col, row)) {
+      // Binary refine between prevT and tc
+      let lo = prevT;
+      let hi = tc;
+      for (let i = 0; i < 6; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (isStickyTile(state.grid, Math.floor(ox + dx * mid), Math.floor(oy + dy * mid))) {
+          hi = mid;
+        } else {
+          lo = mid;
+        }
+      }
+      const hitT = hi;
+      if (!best || hitT < best.dist) {
+        best = { x: ox + dx * hitT, y: oy + dy * hitT, dist: hitT, type: 'tile' };
+      }
+      break;
+    }
+    prevT = tc;
+  }
+
+  return best;
+}
+
+function addFizzle(state, x, y) {
+  state.fizzles.push({ x, y, timer: CONFIG.FIZZLE_DURATION, maxTimer: CONFIG.FIZZLE_DURATION });
+}
+
+function addPopup(state, x, y, text) {
+  state.popups.push({ x, y, text, timer: CONFIG.POPUP_DURATION, maxTimer: CONFIG.POPUP_DURATION });
+}
+
+function addWebStrand(state, x1, y1, x2, y2) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < CONFIG.WEB_MIN_STRAND_LEN) {
+    addFizzle(state, x2, y2);
+    return null;
+  }
+  while (state.webs.length >= CONFIG.MAX_WEBS_PER_LEVEL) {
+    state.webs.shift();
+  }
+  const web = {
+    id: state.nextWebId++,
+    x1, y1, x2, y2,
+    flashTimer: CONFIG.WEB_FLASH_DURATION,
+  };
+  state.webs.push(web);
+  return web;
+}
+
+function isAreaClearOfWalls(grid, x, y, clearance) {
+  const minC = Math.floor(x - clearance);
+  const maxC = Math.floor(x + clearance);
+  const minR = Math.floor(y - clearance);
+  const maxR = Math.floor(y + clearance);
+  for (let r = minR; r <= maxR; r++) {
+    for (let c = minC; c <= maxC; c++) {
+      if (isStickyTile(grid, c, r)) {
+        const cx = clamp(x, c, c + 1);
+        const cy = clamp(y, r, r + 1);
+        if (Math.hypot(x - cx, y - cy) < clearance) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function isClearOfWebs(webs, x, y, clearance) {
+  for (const w of webs) {
+    if (distPointToSegment(x, y, w.x1, w.y1, w.x2, w.y2) < clearance) return false;
+  }
+  return true;
+}
+
+function spawnBug(state) {
+  const level = LEVELS[state.levelIndex];
+  const thresholds = [8, 6, 4];
+  let chosen = null;
+
+  for (const minSpiderDist of thresholds) {
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const x = 2.5 + state.rng() * (CONFIG.GRID_COLS - 5);
+      const y = 2.5 + state.rng() * (CONFIG.GRID_ROWS - 5);
+      if (Math.hypot(x - state.spider.x, y - state.spider.y) < minSpiderDist) continue;
+      if (!isAreaClearOfWalls(state.grid, x, y, 2.0)) continue;
+      if (!isClearOfWebs(state.webs, x, y, 2.0)) continue;
+      chosen = { x, y };
+      break;
+    }
+    if (chosen) break;
+  }
+
+  // Fallback if arena is very crowded with webs
+  if (!chosen) {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const x = 2.0 + state.rng() * (CONFIG.GRID_COLS - 4);
+      const y = 2.0 + state.rng() * (CONFIG.GRID_ROWS - 4);
+      if (!isAreaClearOfWalls(state.grid, x, y, 1.2)) continue;
+      chosen = { x, y };
+      break;
+    }
+  }
+  if (!chosen) chosen = { x: CONFIG.GRID_COLS * 0.5, y: CONFIG.GRID_ROWS * 0.35 };
+
+  const angle = state.rng() * Math.PI * 2;
+  const bug = {
+    id: state.nextBugId++,
+    x: chosen.x,
+    y: chosen.y,
+    vx: Math.cos(angle) * level.bugSpeed,
+    vy: Math.sin(angle) * level.bugSpeed,
+    angle,
+    phase: state.rng() * Math.PI * 2,
+    trapped: false,
+    stunned: false,
+    trapTimer: 0,
+    trappedWebId: null,
+    escapeGraceTimer: 0,
+  };
+  state.bugs.push(bug);
+  return bug;
+}
+
+function createSpider(x, y) {
+  return {
+    x, y,
+    vx: 0, vy: 0,
+    facing: 1,
+    aimX: 1, aimY: 0,
+    onGround: false,
+    onSolidGround: false,
+    onWeb: false,
+    standingWebId: null,
+    climbingWebId: null,
+    webClimbCooldown: 0,
+    touchingWallLeft: false,
+    touchingWallRight: false,
+    touchingCeiling: false,
+    clinging: false,
+    coyoteTimer: 0,
+    jumpBufferTimer: 0,
+    dropThroughTimer: 0,
+    jumpCutApplied: false,
+    animTimer: 0,
+    diagAimX: 0,
+    diagAimY: 0,
+    diagGraceTimer: 0,
+    aimAngle: 0,
+    webTimeRemaining: CONFIG.WEB_TIME_MAX,
+    webTimeActive: false,
+    rewebCooldown: 0,
+  };
+}
+
+function loadLevel(state, levelIndex) {
+  state.levelIndex = clamp(levelIndex, 0, LEVELS.length - 1);
+  const level = LEVELS[state.levelIndex];
+  const parsed = parseLevel(level);
+  state.grid = parsed.grid;
+  state.spider = createSpider(parsed.spawnX, parsed.spawnY);
+  state.webs = [];
+  state.bugs = [];
+  state.bugRespawnTimers = [];
+  state.fizzles = [];
+  state.silkBolts = [];
+  state.popups = [];
+  state.meals = 0;
+  state.hunger = 100;
+  state.hitStopTimer = 0;
+  state.levelClearTimer = 0;
+  state.pin = null;
+  state.dragline = null;
+  state.webAction = {
+    charging: false,
+    chargeTimer: 0,
+    pinHolding: false,
+    pinHoldTimer: 0,
+  };
+
+  for (let i = 0; i < level.bugCount; i++) {
+    spawnBug(state);
+  }
+}
+
+function createGame(options = {}) {
+  const seed = options.seed !== undefined ? options.seed : 1337;
+  const startState = options.startState || GameState.TITLE;
+  const state = {
+    mode: startState,
+    levelIndex: options.levelIndex || 0,
+    instinctIndex: 0,
+    time: 0,
+    rng: createRng(seed),
+    nextWebId: 1,
+    nextBugId: 1,
+    grid: null,
+    spider: null,
+    webs: [],
+    bugs: [],
+    bugRespawnTimers: [],
+    fizzles: [],
+    silkBolts: [],
+    popups: [],
+    meals: 0,
+    hunger: 100,
+    hitStopTimer: 0,
+    levelClearTimer: 0,
+    pin: null,
+    dragline: null,
+    webAction: {
+      charging: false,
+      chargeTimer: 0,
+      pinHolding: false,
+      pinHoldTimer: 0,
+    },
+    prevInput: createEmptyInput(),
+  };
+  loadLevel(state, state.levelIndex);
+  return state;
+}
+
+function getActiveInstinct(state) {
+  return INSTINCT_ORDER[state.instinctIndex];
+}
+
+function resolveSolidHorizontal(grid, spider) {
+  const r = CONFIG.SPIDER_RADIUS;
+  const minRow = Math.floor(spider.y - r + 0.02);
+  const maxRow = Math.floor(spider.y + r - 0.02);
+
+  if (spider.vx > 0) {
+    const col = Math.floor(spider.x + r);
+    for (let row = minRow; row <= maxRow; row++) {
+      if (isStickyTile(grid, col, row)) {
+        spider.x = col - r;
+        spider.vx = 0;
+        break;
+      }
+    }
+  } else if (spider.vx < 0) {
+    const col = Math.floor(spider.x - r);
+    for (let row = minRow; row <= maxRow; row++) {
+      if (isStickyTile(grid, col, row)) {
+        spider.x = col + 1 + r;
+        spider.vx = 0;
+        break;
+      }
+    }
+  }
+}
+
+function resolveSolidVertical(grid, spider) {
+  const r = CONFIG.SPIDER_RADIUS;
+  const minCol = Math.floor(spider.x - r + 0.02);
+  const maxCol = Math.floor(spider.x + r - 0.02);
+  let hitFloor = false;
+  let hitCeil = false;
+
+  if (spider.vy >= 0) {
+    const row = Math.floor(spider.y + r);
+    for (let col = minCol; col <= maxCol; col++) {
+      if (isStickyTile(grid, col, row)) {
+        spider.y = row - r;
+        spider.vy = 0;
+        hitFloor = true;
+        break;
+      }
+    }
+  } else if (spider.vy < 0) {
+    const row = Math.floor(spider.y - r);
+    for (let col = minCol; col <= maxCol; col++) {
+      if (isStickyTile(grid, col, row)) {
+        spider.y = row + 1 + r;
+        spider.vy = 0;
+        hitCeil = true;
+        break;
+      }
+    }
+  }
+  return { hitFloor, hitCeil };
+}
+
+function detectSolidContacts(grid, spider) {
+  const r = CONFIG.SPIDER_RADIUS;
+  const eps = 0.06;
+
+  // Floor contact
+  let onSolidGround = false;
+  const floorRow = Math.floor(spider.y + r + eps);
+  const minCol = Math.floor(spider.x - r + 0.04);
+  const maxCol = Math.floor(spider.x + r - 0.04);
+  for (let col = minCol; col <= maxCol; col++) {
+    if (isStickyTile(grid, col, floorRow)) { onSolidGround = true; break; }
+  }
+
+  // Ceiling contact
+  let touchingCeiling = false;
+  const ceilRow = Math.floor(spider.y - r - eps);
+  for (let col = minCol; col <= maxCol; col++) {
+    if (isStickyTile(grid, col, ceilRow)) { touchingCeiling = true; break; }
+  }
+
+  // Wall contacts
+  let touchingWallLeft = false;
+  let touchingWallRight = false;
+  const minRow = Math.floor(spider.y - r + 0.04);
+  const maxRow = Math.floor(spider.y + r - 0.04);
+  const leftCol = Math.floor(spider.x - r - eps);
+  const rightCol = Math.floor(spider.x + r + eps);
+  for (let row = minRow; row <= maxRow; row++) {
+    if (isStickyTile(grid, leftCol, row)) touchingWallLeft = true;
+    if (isStickyTile(grid, rightCol, row)) touchingWallRight = true;
+  }
+
+  spider.onSolidGround = onSolidGround;
+  spider.touchingCeiling = touchingCeiling;
+  spider.touchingWallLeft = touchingWallLeft;
+  spider.touchingWallRight = touchingWallRight;
+}
+
+function findClimbableVerticalWeb(state, sp) {
+  let best = null;
+  for (const w of state.webs) {
+    const spanX = Math.abs(w.x2 - w.x1);
+    const spanY = Math.abs(w.y2 - w.y1);
+    // Vertical or steep strands (>= 1 cell tall and at least as tall as wide)
+    if (spanY < 1.0 || spanY < spanX) continue;
+    const minY = Math.min(w.y1, w.y2);
+    const maxY = Math.max(w.y1, w.y2);
+    if (sp.y < minY - 0.45 || sp.y > maxY + 0.35) continue;
+    const cp = closestPointOnSegment(sp.x, sp.y, w.x1, w.y1, w.x2, w.y2);
+    if (cp.dist <= 0.72 && (!best || cp.dist < best.cp.dist)) {
+      best = { web: w, cp, minY, maxY };
+    }
+  }
+  return best;
+}
+
+function isSpiderAnchored(sp) {
+  return Boolean(
+    sp.onGround ||
+    sp.onSolidGround ||
+    sp.onWeb ||
+    sp.clinging ||
+    sp.touchingWallLeft ||
+    sp.touchingWallRight ||
+    sp.touchingCeiling
+  );
+}
+
+function updateSpider(state, input, edges, dt) {
+  const sp = state.spider;
+  const r = CONFIG.SPIDER_RADIUS;
+
+  // Update facing & continuous almost-analog aim angle
+  const ix = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  const iy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+  if (ix !== 0) sp.facing = ix;
+
+  if (edges.bPressed) {
+    // Initialize aim angle cleanly from current D-Pad or facing direction
+    if (ix !== 0 || iy !== 0) {
+      sp.aimAngle = Math.atan2(iy, ix);
+    } else {
+      sp.aimAngle = sp.facing >= 0 ? 0 : Math.PI;
+    }
+  } else if (input.b && (state.webAction.charging || isSpiderAnchored(sp) || sp.webTimeRemaining > 0)) {
+    // Smooth analog-like sweep while holding B; releasing D-Pad holds exact angle!
+    if (ix !== 0 || iy !== 0) {
+      const targetAngle = Math.atan2(iy, ix);
+      let diff = targetAngle - sp.aimAngle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) > Math.PI * 0.85) {
+        sp.aimAngle = targetAngle;
+      } else {
+        const maxStep = CONFIG.AIM_SWEEP_SPEED * dt;
+        sp.aimAngle += Math.sign(diff) * Math.min(Math.abs(diff), maxStep);
+      }
+    }
+  } else {
+    // Not aiming: keep aimAngle aligned to movement/facing
+    if (ix !== 0 || iy !== 0) {
+      sp.aimAngle = Math.atan2(iy, ix);
+    } else {
+      sp.aimAngle = sp.facing >= 0 ? 0 : Math.PI;
+    }
+  }
+
+  sp.aimX = Math.cos(sp.aimAngle);
+  sp.aimY = Math.sin(sp.aimAngle);
+
+  // Tick down reweb cooldown before checking aim lock
+  if (sp.rewebCooldown > 0) sp.rewebCooldown = Math.max(0, sp.rewebCooldown - dt);
+
+  // Refill Web Time whenever spider is anchored on green sticky surface or a web
+  const anchored = isSpiderAnchored(sp);
+  if (anchored) {
+    sp.webTimeRemaining = CONFIG.WEB_TIME_MAX;
+  }
+
+  // Freeze & Aim: unlimited while anchored on green/web; 0.5s "Web Time" budget in midair (disabled during reweb cooldown)
+  if (input.b && (state.webAction.charging || sp.rewebCooldown <= 0)) {
+    if (anchored) {
+      sp.webTimeActive = false;
+      sp.vx = 0;
+      sp.vy = 0;
+      sp.animTimer = 0;
+      return;
+    }
+    if (sp.webTimeRemaining > 0 && (state.webAction.charging || edges.bPressed)) {
+      sp.webTimeRemaining = Math.max(0, sp.webTimeRemaining - dt);
+      if (sp.webTimeRemaining > 0) {
+        sp.webTimeActive = true;
+        sp.vx = 0;
+        sp.vy = 0;
+        sp.animTimer = 0;
+        return;
+      }
+      // Web Time expired: break aim and drop under gravity
+      state.webAction.charging = false;
+      state.webAction.chargeTimer = 0;
+      sp.webTimeActive = false;
+      addFizzle(state, sp.x, sp.y);
+    } else {
+      sp.webTimeActive = false;
+    }
+  } else {
+    sp.webTimeActive = false;
+  }
+
+  // Timers
+  if (sp.dropThroughTimer > 0) sp.dropThroughTimer = Math.max(0, sp.dropThroughTimer - dt);
+  if (sp.coyoteTimer > 0) sp.coyoteTimer = Math.max(0, sp.coyoteTimer - dt);
+  if (sp.jumpBufferTimer > 0) sp.jumpBufferTimer = Math.max(0, sp.jumpBufferTimer - dt);
+  if (sp.webClimbCooldown > 0) sp.webClimbCooldown = Math.max(0, sp.webClimbCooldown - dt);
+
+  if (edges.aPressed) {
+    sp.jumpBufferTimer = CONFIG.JUMP_BUFFER;
+  }
+
+  // Vertical/steep web climbing detection
+  const climbCandidate = sp.webClimbCooldown <= 0 ? findClimbableVerticalWeb(state, sp) : null;
+  let canClingWeb = false;
+  if (climbCandidate) {
+    const alreadyClimbing = sp.climbingWebId !== null;
+    const wantsGrab = input.up || (input.down && !sp.onSolidGround);
+    if (alreadyClimbing || wantsGrab) {
+      canClingWeb = true;
+      sp.climbingWebId = climbCandidate.web.id;
+    }
+  } else {
+    sp.climbingWebId = null;
+  }
+
+  // EC-1: Drop-through when standing on a non-vertical web and pressing Down
+  if (sp.onWeb && !sp.onSolidGround && input.down && !canClingWeb) {
+    sp.dropThroughTimer = CONFIG.DROP_THROUGH;
+    sp.onWeb = false;
+    sp.onGround = false;
+    sp.standingWebId = null;
+    sp.y += 0.14;
+    sp.vy = Math.max(sp.vy, 2.5);
+  }
+
+  // Determine clinging state on vertical GREEN_STICKY walls, ceiling, or vertical webs
+  const onWall = sp.touchingWallLeft || sp.touchingWallRight;
+  const pressingAwayFromWall =
+    (sp.touchingWallLeft && input.right) || (sp.touchingWallRight && input.left);
+  const canClingWall = onWall && !pressingAwayFromWall && (!sp.onSolidGround || input.up);
+  const canClingCeiling = sp.touchingCeiling && input.up && !sp.onSolidGround;
+  sp.clinging = canClingWall || canClingCeiling || canClingWeb;
+
+  // Horizontal acceleration
+  const targetVx = ix * (sp.clinging && (canClingCeiling || canClingWeb) ? CONFIG.CLIMB_SPEED : CONFIG.MOVE_SPEED);
+  const accel = (sp.onGround || sp.clinging) ? CONFIG.GROUND_ACCEL : CONFIG.AIR_ACCEL;
+  if (sp.vx < targetVx) {
+    sp.vx = Math.min(targetVx, sp.vx + accel * dt);
+  } else if (sp.vx > targetVx) {
+    sp.vx = Math.max(targetVx, sp.vx - accel * dt);
+  }
+
+  // Gently center spider onto vertical web strand when climbing without horizontal input
+  if (canClingWeb && climbCandidate && ix === 0) {
+    const dxToStrand = climbCandidate.cp.x - sp.x;
+    sp.x += clamp(dxToStrand, -CONFIG.CLIMB_SPEED * dt, CONFIG.CLIMB_SPEED * dt);
+  }
+
+  // Vertical motion (cling climb vs gravity)
+  if (canClingWall || canClingWeb) {
+    sp.vy = iy * CONFIG.CLIMB_SPEED;
+    sp.coyoteTimer = CONFIG.COYOTE_TIME;
+  } else if (canClingCeiling) {
+    sp.vy = 0;
+    sp.coyoteTimer = CONFIG.COYOTE_TIME;
+  } else {
+    sp.vy = Math.min(CONFIG.MAX_FALL_SPEED, sp.vy + CONFIG.GRAVITY * dt);
+  }
+
+  // Jump / Wall-jump execution
+  if (sp.jumpBufferTimer > 0) {
+    if (sp.coyoteTimer > 0 && !canClingWall) {
+      sp.vy = CONFIG.JUMP_VEL;
+      sp.onGround = false;
+      sp.onSolidGround = false;
+      sp.onWeb = false;
+      sp.standingWebId = null;
+      if (canClingWeb) {
+        sp.climbingWebId = null;
+        sp.webClimbCooldown = 0.16;
+      }
+      sp.clinging = false;
+      sp.coyoteTimer = 0;
+      sp.jumpBufferTimer = 0;
+      sp.jumpCutApplied = false;
+    } else if (onWall) {
+      const pushDir = sp.touchingWallLeft ? 1 : -1;
+      sp.vx = pushDir * CONFIG.WALL_JUMP_VX;
+      sp.vy = CONFIG.WALL_JUMP_VY;
+      sp.facing = pushDir;
+      sp.onGround = false;
+      sp.onWeb = false;
+      sp.clinging = false;
+      sp.coyoteTimer = 0;
+      sp.jumpBufferTimer = 0;
+      sp.jumpCutApplied = false;
+    }
+  }
+
+  // Short-hop jump cut on A release
+  if (edges.aReleased && sp.vy < 0 && !sp.jumpCutApplied) {
+    sp.vy *= CONFIG.JUMP_CUT_MULT;
+    sp.jumpCutApplied = true;
+  }
+
+  const prevFeetY = sp.y + r;
+
+  // Move X + collide solid tiles
+  sp.x += sp.vx * dt;
+  resolveSolidHorizontal(state.grid, sp);
+
+  // Move Y + collide solid tiles
+  sp.y += sp.vy * dt;
+  const { hitFloor } = resolveSolidVertical(state.grid, sp);
+
+  // One-way web platform landing (only when falling/level, vy >= 0, not climbing a vertical web, and dropThroughTimer <= 0)
+  let landedWeb = null;
+  if (sp.vy >= 0 && sp.dropThroughTimer <= 0 && !hitFloor && !canClingWeb) {
+    const newFeetY = sp.y + r;
+    let bestWebY = Infinity;
+    for (const w of state.webs) {
+      const minX = Math.min(w.x1, w.x2);
+      const maxX = Math.max(w.x1, w.x2);
+      const spanX = maxX - minX;
+      let webY;
+      if (spanX < 0.25) {
+        // Vertical / near-vertical strand: allow perching right on top of its upper endpoint
+        const topY = Math.min(w.y1, w.y2);
+        const topX = w.y1 <= w.y2 ? w.x1 : w.x2;
+        if (Math.abs(sp.x - topX) > 0.65) continue;
+        webY = topY;
+      } else {
+        if (sp.x < minX - 0.2 || sp.x > maxX + 0.2) continue;
+        const t = clamp((sp.x - w.x1) / (w.x2 - w.x1), 0, 1);
+        webY = w.y1 + t * (w.y2 - w.y1);
+      }
+      if (prevFeetY <= webY + CONFIG.WEB_LANDING_TOL && newFeetY >= webY - 0.12) {
+        if (webY < bestWebY) {
+          bestWebY = webY;
+          landedWeb = w;
+        }
+      }
+    }
+    if (landedWeb) {
+      const targetY = bestWebY - r;
+      // Ensure snapping onto web doesn't push spider into a solid ceiling tile
+      const headRow = Math.floor(targetY - r + 0.02);
+      const minCol = Math.floor(sp.x - r + 0.04);
+      const maxCol = Math.floor(sp.x + r - 0.04);
+      let blocked = false;
+      for (let c = minCol; c <= maxCol; c++) {
+        if (isStickyTile(state.grid, c, headRow)) { blocked = true; break; }
+      }
+      if (!blocked) {
+        sp.y = targetY;
+        sp.vy = 0;
+      } else {
+        landedWeb = null;
+      }
+    }
+  }
+
+  detectSolidContacts(state.grid, sp);
+
+  sp.onWeb = Boolean(landedWeb);
+  sp.standingWebId = landedWeb ? landedWeb.id : null;
+  sp.onGround = sp.onSolidGround || sp.onWeb;
+
+  if (sp.onGround) {
+    sp.coyoteTimer = CONFIG.COYOTE_TIME;
+    sp.jumpCutApplied = false;
+  }
+  if (isSpiderAnchored(sp)) {
+    sp.webTimeRemaining = CONFIG.WEB_TIME_MAX;
+  }
+
+  // Update spider animation timer
+  if (Math.abs(sp.vx) > 0.5 || (sp.clinging && Math.abs(sp.vy) > 0.5)) {
+    sp.animTimer += dt;
+  } else {
+    sp.animTimer = 0;
+  }
+}
+
+function updateWebInstincts(state, input, edges, dt) {
+  const sp = state.spider;
+  const wa = state.webAction;
+
+  // Freeze & Aim SHOT mechanic: hold B to freeze + charge length + aim, release to shoot
+  if (edges.bPressed) {
+    if (sp.rewebCooldown > 0) {
+      return;
+    }
+    if (isSpiderAnchored(sp) || sp.webTimeRemaining > 0) {
+      wa.charging = true;
+      wa.chargeTimer = 0;
+    } else {
+      addFizzle(state, sp.x, sp.y);
+    }
+  } else if (input.b && wa.charging) {
+    wa.chargeTimer = Math.min(CONFIG.CHARGE_MAX_TIME, wa.chargeTimer + dt);
+  } else if (edges.bReleased && wa.charging) {
+    const maxLen = chargeDurationToLength(wa.chargeTimer);
+    const dx = sp.aimX;
+    const dy = sp.aimY;
+    const hit = raycastWebTarget(state, sp.x, sp.y, dx, dy, maxLen);
+
+    if (hit) {
+      const nearStart = findNearestStickyOrWeb(state, sp.x, sp.y, CONFIG.SNAP_RADIUS);
+      const sx = nearStart ? nearStart.x : sp.x;
+      const sy = nearStart ? nearStart.y : sp.y;
+      addWebStrand(state, sx, sy, hit.x, hit.y);
+      // Instant stun on any free bug along the anchored strand
+      for (const b of state.bugs) {
+        if (b.trapped) continue;
+        if (distPointToSegment(b.x, b.y, sp.x, sp.y, hit.x, hit.y) <= CONFIG.BUG_STUN_RADIUS) {
+          b.trapped = true;
+          b.stunned = true;
+          b.trappedWebId = null;
+          b.trapTimer = CONFIG.BUG_STUN_DURATION;
+          b.vx = 0;
+          b.vy = 2.0;
+          addPopup(state, b.x, b.y, 'WEBBED!');
+        }
+      }
+    } else {
+      // Unanchored shot launches a traveling Silk Bolt projectile (stuns bugs mid-flight!)
+      const boltRange = Math.max(maxLen, CONFIG.SILK_BOLT_MIN_RANGE);
+      state.silkBolts.push({
+        ox: sp.x,
+        oy: sp.y,
+        x: sp.x,
+        y: sp.y,
+        dx,
+        dy,
+        traveled: 0,
+        maxDist: boltRange,
+      });
+    }
+
+    sp.rewebCooldown = CONFIG.REWEB_COOLDOWN;
+    wa.charging = false;
+    wa.chargeTimer = 0;
+  }
+}
+
+function updateBugs(state, dt) {
+  const level = LEVELS[state.levelIndex];
+
+  // Process respawn timers
+  for (let i = state.bugRespawnTimers.length - 1; i >= 0; i--) {
+    state.bugRespawnTimers[i] -= dt;
+    if (state.bugRespawnTimers[i] <= 0) {
+      state.bugRespawnTimers.splice(i, 1);
+      if (state.bugs.length < level.bugCount) {
+        spawnBug(state);
+      }
+    }
+  }
+
+  for (const b of state.bugs) {
+    if (b.trapped) {
+      if (b.stunned) {
+        // Webbed/stunned bug drops under gravity until landing on floor/ledge or catching a web
+        b.vy = Math.min(CONFIG.MAX_FALL_SPEED * 0.75, b.vy + CONFIG.GRAVITY * 0.65 * dt);
+        const nextY = b.y + b.vy * dt;
+        const footRow = Math.floor(nextY + 0.42);
+        if (isStickyTile(state.grid, Math.floor(b.x), footRow)) {
+          b.y = footRow - 0.42;
+          b.vy = 0;
+        } else {
+          b.y = nextY;
+          // Catch onto any persistent web strand on the way down
+          for (const w of state.webs) {
+            const cp = closestPointOnSegment(b.x, b.y, w.x1, w.y1, w.x2, w.y2);
+            if (cp.dist <= CONFIG.BUG_CAPTURE_RADIUS) {
+              b.stunned = false;
+              b.trappedWebId = w.id;
+              b.x = cp.x;
+              b.y = cp.y;
+              b.vy = 0;
+              break;
+            }
+          }
+        }
+        b.trapTimer -= dt;
+        if (b.trapTimer <= 0) {
+          b.trapped = false;
+          b.stunned = false;
+          b.escapeGraceTimer = CONFIG.BUG_ESCAPE_GRACE;
+          const escapeAngle = -Math.PI * 0.5 + (state.rng() - 0.5) * 1.2;
+          b.angle = escapeAngle;
+          b.vx = Math.cos(escapeAngle) * level.bugSpeed;
+          b.vy = Math.sin(escapeAngle) * level.bugSpeed;
+        }
+        continue;
+      }
+
+      // Check if its anchor web was evicted via FIFO cap
+      const stillExists = state.webs.some((w) => w.id === b.trappedWebId);
+      b.trapTimer -= dt;
+      if (!stillExists || b.trapTimer <= 0) {
+        b.trapped = false;
+        b.stunned = false;
+        b.trappedWebId = null;
+        b.escapeGraceTimer = CONFIG.BUG_ESCAPE_GRACE;
+        const escapeAngle = b.angle + Math.PI * 0.5 + (state.rng() - 0.5) * 0.8;
+        b.angle = escapeAngle;
+        b.vx = Math.cos(escapeAngle) * level.bugSpeed;
+        b.vy = Math.sin(escapeAngle) * level.bugSpeed;
+        b.x += Math.cos(escapeAngle) * 0.45;
+        b.y += Math.sin(escapeAngle) * 0.45;
+      }
+      continue;
+    }
+
+    if (b.escapeGraceTimer > 0) {
+      b.escapeGraceTimer = Math.max(0, b.escapeGraceTimer - dt);
+    }
+
+    // Wandering flight
+    const jitter = (state.rng() - 0.5) * 2 * level.bugTurnRate * dt;
+    const wave = Math.sin(state.time * 2.2 + b.phase) * level.bugTurnRate * 0.45 * dt;
+    b.angle += jitter + wave;
+
+    // Gentle wall avoidance probe
+    const probeDist = 2.1;
+    const px = b.x + Math.cos(b.angle) * probeDist;
+    const py = b.y + Math.sin(b.angle) * probeDist;
+    if (isStickyTile(state.grid, Math.floor(px), Math.floor(py))) {
+      const toCenter = Math.atan2(CONFIG.GRID_ROWS * 0.5 - b.y, CONFIG.GRID_COLS * 0.5 - b.x);
+      let diff = toCenter - b.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      b.angle += Math.sign(diff || 1) * Math.min(Math.abs(diff), level.bugTurnRate * 2.8 * dt);
+    }
+
+    b.vx = Math.cos(b.angle) * level.bugSpeed;
+    b.vy = Math.sin(b.angle) * level.bugSpeed;
+
+    const nx = b.x + b.vx * dt;
+    const ny = b.y + b.vy * dt;
+
+    // Wall reflection safety
+    if (isStickyTile(state.grid, Math.floor(nx), Math.floor(b.y))) {
+      b.vx = -b.vx;
+      b.angle = Math.atan2(b.vy, b.vx);
+    } else {
+      b.x = nx;
+    }
+    if (isStickyTile(state.grid, Math.floor(b.x), Math.floor(ny))) {
+      b.vy = -b.vy;
+      b.angle = Math.atan2(b.vy, b.vx);
+    } else {
+      b.y = ny;
+    }
+
+    // Check web trapping
+    if (b.escapeGraceTimer <= 0) {
+      for (const w of state.webs) {
+        const cp = closestPointOnSegment(b.x, b.y, w.x1, w.y1, w.x2, w.y2);
+        if (cp.dist <= CONFIG.BUG_CAPTURE_RADIUS) {
+          b.trapped = true;
+          b.trapTimer = CONFIG.BUG_TRAP_DURATION;
+          b.trappedWebId = w.id;
+          b.x = cp.x;
+          b.y = cp.y;
+          b.vx = 0;
+          b.vy = 0;
+          break;
+        }
+      }
+    }
+  }
+}
+
+function updateEffects(state, dt) {
+  for (const w of state.webs) {
+    if (w.flashTimer > 0) w.flashTimer = Math.max(0, w.flashTimer - dt);
+  }
+  for (let i = state.fizzles.length - 1; i >= 0; i--) {
+    state.fizzles[i].timer -= dt;
+    if (state.fizzles[i].timer <= 0) state.fizzles.splice(i, 1);
+  }
+  // Advance traveling Silk Bolt projectiles
+  for (let i = state.silkBolts.length - 1; i >= 0; i--) {
+    const bolt = state.silkBolts[i];
+    const prevX = bolt.x;
+    const prevY = bolt.y;
+    const step = CONFIG.SILK_BOLT_SPEED * dt;
+    bolt.x += bolt.dx * step;
+    bolt.y += bolt.dy * step;
+    bolt.traveled += step;
+
+    // Check mid-flight bug stun collision
+    let hitBug = false;
+    for (const b of state.bugs) {
+      if (b.trapped) continue;
+      if (distPointToSegment(b.x, b.y, prevX, prevY, bolt.x, bolt.y) <= CONFIG.BUG_STUN_RADIUS) {
+        b.trapped = true;
+        b.stunned = true;
+        b.trappedWebId = null;
+        b.trapTimer = CONFIG.BUG_STUN_DURATION;
+        b.vx = 0;
+        b.vy = 2.0;
+        addPopup(state, b.x, b.y, 'WEBBED!');
+        addFizzle(state, b.x, b.y);
+        hitBug = true;
+        break;
+      }
+    }
+    if (hitBug) {
+      state.silkBolts.splice(i, 1);
+      continue;
+    }
+
+    // Stop if hitting a solid wall or exceeding max range
+    if (isStickyTile(state.grid, Math.floor(bolt.x), Math.floor(bolt.y)) || bolt.traveled >= bolt.maxDist) {
+      addFizzle(state, bolt.x, bolt.y);
+      state.silkBolts.splice(i, 1);
+    }
+  }
+  for (let i = state.popups.length - 1; i >= 0; i--) {
+    state.popups[i].timer -= dt;
+    if (state.popups[i].timer <= 0) state.popups.splice(i, 1);
+  }
+}
+
+function stepGame(state, rawInput, dt) {
+  const input = rawInput || createEmptyInput();
+  const prev = state.prevInput;
+  const edges = {
+    aPressed: input.a && !prev.a,
+    aReleased: !input.a && prev.a,
+    bPressed: input.b && !prev.b,
+    bReleased: !input.b && prev.b,
+    selectPressed: input.select && !prev.select,
+    startPressed: input.start && !prev.start,
+  };
+  state.prevInput = { ...input };
+
+  const clampedDt = Math.min(Math.max(dt, 0), 0.05);
+  state.time += clampedDt;
+
+  // State machine transitions via Start
+  if (state.mode === GameState.TITLE) {
+    if (edges.startPressed) {
+      loadLevel(state, 0);
+      state.mode = GameState.PLAYING;
+    }
+    return state;
+  }
+
+  if (state.mode === GameState.PAUSED) {
+    if (edges.startPressed) {
+      state.mode = GameState.PLAYING;
+    }
+    return state;
+  }
+
+  if (state.mode === GameState.LEVEL_CLEAR) {
+    state.levelClearTimer -= clampedDt;
+    if (edges.startPressed || state.levelClearTimer <= 0) {
+      loadLevel(state, state.levelIndex + 1);
+      state.mode = GameState.PLAYING;
+    }
+    return state;
+  }
+
+  if (state.mode === GameState.GAME_OVER) {
+    if (edges.startPressed) {
+      loadLevel(state, state.levelIndex);
+      state.mode = GameState.PLAYING;
+    }
+    return state;
+  }
+
+  if (state.mode === GameState.VICTORY) {
+    if (edges.startPressed) {
+      loadLevel(state, 0);
+      state.mode = GameState.PLAYING;
+    }
+    return state;
+  }
+
+  // PLAYING state
+  if (edges.startPressed) {
+    state.mode = GameState.PAUSED;
+    return state;
+  }
+
+  updateEffects(state, clampedDt);
+
+  if (state.hitStopTimer > 0) {
+    state.hitStopTimer = Math.max(0, state.hitStopTimer - clampedDt);
+    return state;
+  }
+
+  // Tick Order (EC-8):
+  // (1) Movement, collisions, web instincts, bug AI & trapping
+  updateSpider(state, input, edges, clampedDt);
+  updateWebInstincts(state, input, edges, clampedDt);
+  updateBugs(state, clampedDt);
+
+  // (2) Meal collection (trapped bugs only)
+  const sp = state.spider;
+  for (let i = state.bugs.length - 1; i >= 0; i--) {
+    const b = state.bugs[i];
+    if (!b.trapped) continue;
+    if (Math.hypot(sp.x - b.x, sp.y - b.y) <= CONFIG.SPIDER_EAT_RADIUS) {
+      state.bugs.splice(i, 1);
+      state.bugRespawnTimers.push(CONFIG.BUG_RESPAWN_DELAY);
+      state.meals += 1;
+      state.hunger = Math.min(100, state.hunger + CONFIG.MEAL_HUNGER_REFILL);
+      state.hitStopTimer = CONFIG.HIT_STOP_DURATION;
+      addPopup(state, b.x, b.y, '+1 MEAL');
+    }
+  }
+
+  // (3) Quota check
+  const level = LEVELS[state.levelIndex];
+  if (state.meals >= level.quota) {
+    if (state.levelIndex + 1 < LEVELS.length) {
+      state.mode = GameState.LEVEL_CLEAR;
+      state.levelClearTimer = CONFIG.LEVEL_CLEAR_DURATION;
+    } else {
+      state.mode = GameState.VICTORY;
+    }
+    return state;
+  }
+
+  // (4) Hunger drain & starvation check
+  state.hunger = Math.max(0, state.hunger - level.hungerDrain * clampedDt);
+  if (state.hunger <= 0) {
+    state.mode = GameState.GAME_OVER;
+  }
+
+  return state;
+}
+
+return {
+  SurfaceType,
+  Instinct,
+  INSTINCT_ORDER,
+  GameState,
+  CONFIG,
+  LEVELS,
+  createRng,
+  createEmptyInput,
+  parseLevel,
+  getTile,
+  isStickyTile,
+  closestPointOnSegment,
+  distPointToSegment,
+  raySegmentIntersect,
+  chargeDurationToLength,
+  getAimVector,
+  findNearestStickyOrWeb,
+  raycastWebTarget,
+  addWebStrand,
+  spawnBug,
+  createGame,
+  loadLevel,
+  getActiveInstinct,
+  isSpiderAnchored,
+  stepGame,
+};
+// === SIM_ENGINE_END ===
+})();
+
+// =========================================================================
+// BROWSER RUNTIME: INPUT, HUD & 60FPS ASCII CANVAS RENDERER
+// =========================================================================
+(() => {
+  const {
+    SurfaceType, Instinct, GameState, CONFIG, LEVELS,
+    createGame, stepGame, getActiveInstinct, createEmptyInput,
+    chargeDurationToLength, getAimVector, raycastWebTarget,
+    findNearestStickyOrWeb, isStickyTile,
+  } = Sim;
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Crisp HiDPI setup
+  const LOGICAL_W = CONFIG.GRID_COLS * CONFIG.CELL_W; // 896
+  const LOGICAL_H = CONFIG.GRID_ROWS * CONFIG.CELL_H; // 560
+  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+  canvas.width = Math.round(LOGICAL_W * dpr);
+  canvas.height = Math.round(LOGICAL_H * dpr);
+  ctx.scale(dpr, dpr);
+
+  const FONT_STACK = "'JetBrains Mono', 'Fira Code', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace";
+  ctx.font = `700 16px ${FONT_STACK}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // HUD DOM refs
+  const hudLevel = document.getElementById('hudLevel');
+  const hudMeals = document.getElementById('hudMeals');
+  const hudHunger = document.getElementById('hudHunger');
+  const hudProfile = document.getElementById('hudProfile');
+  const hudWebs = document.getElementById('hudWebs');
+  const hudTrapped = document.getElementById('hudTrapped');
+  const hudPad = document.getElementById('hudPad');
+  const hudStatus = document.getElementById('hudStatus');
+  const keyDpad = document.getElementById('keyDpad');
+  const keyA = document.getElementById('keyA');
+  const keyB = document.getElementById('keyB');
+  const keyStart = document.getElementById('keyStart');
+
+  // Gamepad Mapper DOM refs
+  const btnOpenMapper = document.getElementById('btnOpenMapper');
+  const btnCloseMapper = document.getElementById('btnCloseMapper');
+  const btnResetM30 = document.getElementById('btnResetM30');
+  const mapperBackdrop = document.getElementById('mapperBackdrop');
+  const mapperPadInfo = document.getElementById('mapperPadInfo');
+  const mapperGrid = document.getElementById('mapperGrid');
+  const profileList = document.getElementById('profileList');
+  const mapperMsg = document.getElementById('mapperMsg');
+
+  // =========================================================================
+  // GAMEPAD PROFILE STORAGE (8BitDo M30 Default + 3 User-Saved Slots)
+  // =========================================================================
+  const PROFILE_STORAGE_KEY = 'itsy_bitsy_bites_pad_profiles_v2';
+  const LEGACY_PROFILE_STORAGE_KEY = 'itsy_bitsy_bites_pad_profiles_v1';
+  const ACTION_META = [
+    { key: 'up', label: 'UP' },
+    { key: 'down', label: 'DOWN' },
+    { key: 'left', label: 'LEFT' },
+    { key: 'right', label: 'RIGHT' },
+    { key: 'a', label: 'JUMP (A)' },
+    { key: 'b', label: 'WEB SHOT (B)' },
+    { key: 'start', label: 'START / PAUSE' },
+  ];
+
+  // Built-in default profile verified on 045e-02e0-8BitDo M30 gamepad (Ubuntu/Firefox)
+  function createDefaultM30Bindings() {
+    return {
+      up: [{ type: 'axis', index: 1, dir: -1 }],
+      down: [{ type: 'axis', index: 1, dir: 1 }],
+      left: [{ type: 'axis', index: 0, dir: -1 }],
+      right: [{ type: 'axis', index: 0, dir: 1 }],
+      a: [{ type: 'btn', index: 1 }],
+      b: [{ type: 'btn', index: 0 }],
+      start: [{ type: 'btn', index: 5 }],
+    };
+  }
+
+  function cloneBindings(b) {
+    return JSON.parse(JSON.stringify(b));
+  }
+
+  function formatBindingList(list) {
+    if (!list || list.length === 0) return 'UNBOUND';
+    return list.map((item) => (
+      item.type === 'btn'
+        ? `BTN ${item.index}`
+        : `AXIS ${item.index}${item.dir < 0 ? '-' : '+'}`
+    )).join(' / ');
+  }
+
+  function loadProfileStore() {
+    const fallback = {
+      activeId: 'default-m30',
+      slots: [
+        { id: 'slot-1', name: 'Profile 1', bindings: null },
+        { id: 'slot-2', name: 'Profile 2', bindings: null },
+        { id: 'slot-3', name: 'Profile 3', bindings: null },
+      ],
+    };
+    try {
+      if (window.localStorage) {
+        // Clear legacy v1 storage once so old pre-verified Slot 1 is wiped cleanly
+        window.localStorage.removeItem(LEGACY_PROFILE_STORAGE_KEY);
+      }
+      const raw = window.localStorage && window.localStorage.getItem(PROFILE_STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.slots) || parsed.slots.length !== 3) return fallback;
+      return parsed;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveProfileStore(store) {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(store));
+      }
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+
+  const profileStore = loadProfileStore();
+  let activeBindings = createDefaultM30Bindings();
+  if (profileStore.activeId !== 'default-m30') {
+    const found = profileStore.slots.find((s) => s.id === profileStore.activeId && s.bindings);
+    if (found) {
+      activeBindings = cloneBindings(found.bindings);
+    } else {
+      profileStore.activeId = 'default-m30';
+    }
+  }
+
+  function getActiveProfileName() {
+    if (profileStore.activeId === 'default-m30') return '8BitDo M30';
+    const found = profileStore.slots.find((s) => s.id === profileStore.activeId);
+    return found ? found.name : '8BitDo M30';
+  }
+
+  const input = createEmptyInput();
+  const heldKeys = new Set();
+  let gamepadConnected = false;
+  let connectedPadName = '';
+  let mapperOpen = false;
+  let listeningAction = null;
+  let mapperMsgTimer = null;
+  const prevPadButtons = new Map();
+  const prevPadAxes = new Map();
+
+  function showMapperMsg(text) {
+    mapperMsg.textContent = text;
+    if (mapperMsgTimer) clearTimeout(mapperMsgTimer);
+    mapperMsgTimer = setTimeout(() => { mapperMsg.textContent = ''; }, 2400);
+  }
+
+  function renderMapperUI() {
+    hudProfile.innerHTML = `PROFILE: <b>${getActiveProfileName()}</b>`;
+    mapperPadInfo.innerHTML = gamepadConnected
+      ? `Controller: <b>${connectedPadName}</b>`
+      : 'Controller: <b>Waiting... press any button on your gamepad</b>';
+
+    mapperGrid.innerHTML = '';
+    for (const act of ACTION_META) {
+      const row = document.createElement('div');
+      row.className = 'map-row' + (listeningAction === act.key ? ' listening' : '');
+      const isListening = listeningAction === act.key;
+      row.innerHTML =
+        `<span class="map-action">${act.label}</span>` +
+        `<span class="map-binding">${isListening ? 'PRESS INPUT...' : formatBindingList(activeBindings[act.key])}</span>` +
+        `<button class="hud-btn" type="button" data-remap="${act.key}">${isListening ? 'CANCEL' : 'REMAP'}</button>`;
+      mapperGrid.appendChild(row);
+    }
+
+    profileList.innerHTML = '';
+    // Built-in 8BitDo M30 Default Row
+    const defRow = document.createElement('div');
+    defRow.className = 'profile-row' + (profileStore.activeId === 'default-m30' ? ' active-profile' : '');
+    defRow.innerHTML =
+      `<span class="profile-tag">${profileStore.activeId === 'default-m30' ? 'ACTIVE' : 'DEFAULT'}</span>` +
+      '<span class="profile-name-static">8BitDo M30 (Built-in Default)</span>' +
+      '<button class="hud-btn" type="button" data-load-default="1">LOAD</button>';
+    profileList.appendChild(defRow);
+
+    // 3 User-Saved Profile Slots
+    profileStore.slots.forEach((slot, idx) => {
+      const isActive = profileStore.activeId === slot.id;
+      const hasData = Boolean(slot.bindings);
+      const row = document.createElement('div');
+      row.className = 'profile-row' + (isActive ? ' active-profile' : '');
+      row.innerHTML =
+        `<span class="profile-tag">${isActive ? 'ACTIVE' : `SLOT ${idx + 1}`}</span>` +
+        `<input class="profile-name-input" type="text" maxlength="24" value="${slot.name.replace(/"/g, '&quot;')}" data-slot-name="${idx}" />` +
+        `<button class="hud-btn" type="button" data-load-slot="${idx}" ${hasData ? '' : 'disabled style="opacity:0.45;cursor:not-allowed"'}>LOAD</button>` +
+        `<button class="hud-btn" type="button" data-save-slot="${idx}">SAVE</button>` +
+        `<button class="hud-btn" type="button" data-clear-slot="${idx}" ${hasData ? '' : 'disabled style="opacity:0.45;cursor:not-allowed"'}>CLEAR</button>`;
+      profileList.appendChild(row);
+    });
+  }
+
+  function openMapper() {
+    mapperOpen = true;
+    listeningAction = null;
+    heldKeys.clear();
+    mapperBackdrop.classList.add('open');
+    renderMapperUI();
+  }
+
+  function closeMapper() {
+    mapperOpen = false;
+    listeningAction = null;
+    mapperBackdrop.classList.remove('open');
+    hudProfile.innerHTML = `PROFILE: <b>${getActiveProfileName()}</b>`;
+  }
+
+  btnOpenMapper.addEventListener('click', () => {
+    btnOpenMapper.blur();
+    openMapper();
+  });
+  btnCloseMapper.addEventListener('click', closeMapper);
+  btnResetM30.addEventListener('click', () => {
+    activeBindings = createDefaultM30Bindings();
+    profileStore.activeId = 'default-m30';
+    saveProfileStore(profileStore);
+    listeningAction = null;
+    renderMapperUI();
+    showMapperMsg('Reset to 8BitDo M30 Default.');
+  });
+
+  mapperGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-remap]');
+    if (!btn) return;
+    const actionKey = btn.dataset.remap;
+    listeningAction = (listeningAction === actionKey) ? null : actionKey;
+    renderMapperUI();
+  });
+
+  profileList.addEventListener('click', (e) => {
+    const defBtn = e.target.closest('button[data-load-default]');
+    if (defBtn) {
+      activeBindings = createDefaultM30Bindings();
+      profileStore.activeId = 'default-m30';
+      saveProfileStore(profileStore);
+      renderMapperUI();
+      showMapperMsg('Loaded 8BitDo M30 Default.');
+      return;
+    }
+    const loadBtn = e.target.closest('button[data-load-slot]');
+    if (loadBtn) {
+      const idx = Number(loadBtn.dataset.loadSlot);
+      const slot = profileStore.slots[idx];
+      if (slot && slot.bindings) {
+        activeBindings = cloneBindings(slot.bindings);
+        profileStore.activeId = slot.id;
+        saveProfileStore(profileStore);
+        renderMapperUI();
+        showMapperMsg(`Loaded "${slot.name}".`);
+      }
+      return;
+    }
+    const clearBtn = e.target.closest('button[data-clear-slot]');
+    if (clearBtn) {
+      const idx = Number(clearBtn.dataset.clearSlot);
+      const slot = profileStore.slots[idx];
+      if (slot) {
+        slot.bindings = null;
+        slot.name = `Profile ${idx + 1}`;
+        if (profileStore.activeId === slot.id) {
+          profileStore.activeId = 'default-m30';
+          activeBindings = createDefaultM30Bindings();
+        }
+        saveProfileStore(profileStore);
+        renderMapperUI();
+        showMapperMsg(`Cleared Slot ${idx + 1}.`);
+      }
+      return;
+    }
+    const saveBtn = e.target.closest('button[data-save-slot]');
+    if (saveBtn) {
+      const idx = Number(saveBtn.dataset.saveSlot);
+      const slot = profileStore.slots[idx];
+      const nameInput = profileList.querySelector(`input[data-slot-name="${idx}"]`);
+      const cleanName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : `Profile ${idx + 1}`;
+      slot.name = cleanName;
+      slot.bindings = cloneBindings(activeBindings);
+      profileStore.activeId = slot.id;
+      saveProfileStore(profileStore);
+      renderMapperUI();
+      showMapperMsg(`Saved "${slot.name}" to Slot ${idx + 1}!`);
+    }
+  });
+
+  const PREVENT_KEYS = new Set([
+    'Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+  ]);
+
+  function isBindingActive(gp, binding, deadzone = 0.38) {
+    if (binding.type === 'btn') {
+      const b = gp.buttons && gp.buttons[binding.index];
+      return Boolean(b && (b.pressed || b.value > 0.5));
+    }
+    if (binding.type === 'axis') {
+      const val = gp.axes && gp.axes.length > binding.index ? gp.axes[binding.index] : 0;
+      return binding.dir < 0 ? val < -deadzone : val > deadzone;
+    }
+    return false;
+  }
+
+  function isActionActiveOnPad(gp, actionKey) {
+    const list = activeBindings[actionKey];
+    if (!list) return false;
+    for (const binding of list) {
+      if (isBindingActive(gp, binding)) return true;
+    }
+    return false;
+  }
+
+  function pollMapperCapture(pads) {
+    for (const gp of pads) {
+      if (!gp || !gp.connected) continue;
+      const prevBtns = prevPadButtons.get(gp.index) || [];
+      const curBtns = (gp.buttons || []).map((b) => Boolean(b && (b.pressed || b.value > 0.5)));
+      const prevAxes = prevPadAxes.get(gp.index) || [];
+      const curAxes = (gp.axes || []).map((v) => v);
+
+      if (listeningAction) {
+        // Detect fresh button press
+        for (let i = 0; i < curBtns.length; i++) {
+          if (curBtns[i] && !prevBtns[i]) {
+            activeBindings[listeningAction] = [{ type: 'btn', index: i }];
+            const doneAction = listeningAction;
+            listeningAction = null;
+            renderMapperUI();
+            showMapperMsg(`Bound ${doneAction.toUpperCase()} -> BTN ${i}`);
+            break;
+          }
+        }
+        // Detect fresh axis push (covers M30 D-Pad in DInput/XInput axis modes)
+        if (listeningAction) {
+          for (let i = 0; i < curAxes.length; i++) {
+            const val = curAxes[i];
+            const prev = prevAxes[i] || 0;
+            if (Math.abs(val) > 0.65 && Math.abs(prev) <= 0.35) {
+              const dir = val < 0 ? -1 : 1;
+              activeBindings[listeningAction] = [{ type: 'axis', index: i, dir }];
+              const doneAction = listeningAction;
+              listeningAction = null;
+              renderMapperUI();
+              showMapperMsg(`Bound ${doneAction.toUpperCase()} -> AXIS ${i}${dir < 0 ? '-' : '+'}`);
+              break;
+            }
+          }
+        }
+      }
+
+      prevPadButtons.set(gp.index, curBtns);
+      prevPadAxes.set(gp.index, curAxes);
+    }
+  }
+
+  function syncInputs() {
+    let anyPad = false;
+    let padName = '';
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const gp of pads) {
+      if (!gp || !gp.connected) continue;
+      anyPad = true;
+      if (!padName) padName = gp.id;
+    }
+    const prevConnected = gamepadConnected;
+    gamepadConnected = anyPad;
+    connectedPadName = padName;
+
+    if (mapperOpen) {
+      if (prevConnected !== gamepadConnected) renderMapperUI();
+      pollMapperCapture(pads);
+      input.up = false; input.down = false; input.left = false; input.right = false;
+      input.a = false; input.b = false; input.select = false; input.start = false;
+      return;
+    }
+
+    let up = heldKeys.has('KeyW') || heldKeys.has('ArrowUp');
+    let down = heldKeys.has('KeyS') || heldKeys.has('ArrowDown');
+    let left = heldKeys.has('KeyA') || heldKeys.has('ArrowLeft');
+    let right = heldKeys.has('KeyD') || heldKeys.has('ArrowRight');
+    let a = heldKeys.has('Space') || heldKeys.has('KeyK');
+    let b = heldKeys.has('KeyJ') || heldKeys.has('ShiftLeft') || heldKeys.has('ShiftRight');
+    let start = heldKeys.has('Enter') || heldKeys.has('KeyP');
+
+    for (const gp of pads) {
+      if (!gp || !gp.connected) continue;
+      if (isActionActiveOnPad(gp, 'up')) up = true;
+      if (isActionActiveOnPad(gp, 'down')) down = true;
+      if (isActionActiveOnPad(gp, 'left')) left = true;
+      if (isActionActiveOnPad(gp, 'right')) right = true;
+      if (isActionActiveOnPad(gp, 'a')) a = true;
+      if (isActionActiveOnPad(gp, 'b')) b = true;
+      if (isActionActiveOnPad(gp, 'start')) start = true;
+    }
+
+    input.up = up;
+    input.down = down;
+    input.left = left;
+    input.right = right;
+    input.a = a;
+    input.b = b;
+    input.select = false;
+    input.start = start;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (mapperOpen) {
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        if (listeningAction) {
+          listeningAction = null;
+          renderMapperUI();
+        } else {
+          closeMapper();
+        }
+      }
+      return;
+    }
+    if (e.code === 'KeyM') {
+      e.preventDefault();
+      openMapper();
+      return;
+    }
+    if (PREVENT_KEYS.has(e.code)) e.preventDefault();
+    heldKeys.add(e.code);
+    syncInputs();
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (PREVENT_KEYS.has(e.code)) e.preventDefault();
+    heldKeys.delete(e.code);
+    syncInputs();
+  });
+
+  window.addEventListener('blur', () => {
+    heldKeys.clear();
+    syncInputs();
+  });
+
+  hudProfile.innerHTML = `PROFILE: <b>${getActiveProfileName()}</b>`;
+
+  const state = createGame({ seed: Date.now() & 0x7fffffff, startState: GameState.TITLE });
+
+  function directionalGlyph(dx, dy) {
+    const adx = Math.abs(dx);
+    const ady = Math.abs(dy);
+    if (ady < adx * 0.42) return '-';
+    if (adx < ady * 0.42) return '|';
+    return (dx * dy >= 0) ? '\\' : '/';
+  }
+
+  function aimArrow(dx, dy) {
+    const ax = Math.round(dx);
+    const ay = Math.round(dy);
+    if (ax > 0 && ay === 0) return '→';
+    if (ax < 0 && ay === 0) return '←';
+    if (ax === 0 && ay < 0) return '↑';
+    if (ax === 0 && ay > 0) return '↓';
+    if (ax > 0 && ay < 0) return '↗';
+    if (ax < 0 && ay < 0) return '↖';
+    if (ax > 0 && ay > 0) return '↘';
+    if (ax < 0 && ay > 0) return '↙';
+    return '→';
+  }
+
+  function drawCell(col, row, ch, color, bg = null) {
+    if (col < 0 || col >= CONFIG.GRID_COLS || row < 0 || row >= CONFIG.GRID_ROWS) return;
+    const px = col * CONFIG.CELL_W;
+    const py = row * CONFIG.CELL_H;
+    if (bg) {
+      ctx.fillStyle = bg;
+      ctx.fillRect(px, py, CONFIG.CELL_W, CONFIG.CELL_H);
+    }
+    if (ch) {
+      ctx.fillStyle = color;
+      ctx.fillText(ch, px + CONFIG.CELL_W * 0.5, py + CONFIG.CELL_H * 0.54);
+    }
+  }
+
+  function rasterizeLineCells(x1, y1, x2, y2, cb) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.ceil(dist * 2.5));
+    let lastKey = -1;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const c = Math.floor(x1 + (x2 - x1) * t);
+      const r = Math.floor(y1 + (y2 - y1) * t);
+      const key = r * CONFIG.GRID_COLS + c;
+      if (key !== lastKey) {
+        cb(c, r, i === 0 || i === steps);
+        lastKey = key;
+      }
+    }
+  }
+
+  function drawOverlayBox(lines, accent = '#39ff14') {
+    const innerW = Math.max(...lines.map((l) => l.text.length)) + 4;
+    const boxW = Math.min(CONFIG.GRID_COLS - 4, innerW + 2);
+    const boxH = lines.length + 4;
+    const startCol = Math.floor((CONFIG.GRID_COLS - boxW) / 2);
+    const startRow = Math.floor((CONFIG.GRID_ROWS - boxH) / 2);
+
+    // Dim backdrop
+    ctx.fillStyle = 'rgba(13, 17, 23, 0.78)';
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // Solid panel fill
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(
+      startCol * CONFIG.CELL_W,
+      startRow * CONFIG.CELL_H,
+      boxW * CONFIG.CELL_W,
+      boxH * CONFIG.CELL_H
+    );
+
+    // Double-line ASCII border
+    for (let c = 0; c < boxW; c++) {
+      const topCh = c === 0 ? '╔' : (c === boxW - 1 ? '╗' : '═');
+      const botCh = c === 0 ? '╚' : (c === boxW - 1 ? '╝' : '═');
+      drawCell(startCol + c, startRow, topCh, accent);
+      drawCell(startCol + c, startRow + boxH - 1, botCh, accent);
+    }
+    for (let r = 1; r < boxH - 1; r++) {
+      drawCell(startCol, startRow + r, '║', accent);
+      drawCell(startCol + boxW - 1, startRow + r, '║', accent);
+    }
+
+    // Centered lines
+    for (let i = 0; i < lines.length; i++) {
+      const { text, color = '#e2e8f0' } = lines[i];
+      const pad = Math.floor((boxW - 2 - text.length) / 2);
+      const r = startRow + 2 + i;
+      for (let j = 0; j < text.length; j++) {
+        drawCell(startCol + 1 + pad + j, r, text[j], color);
+      }
+    }
+  }
+
+  function getPreviewInfo() {
+    const sp = state.spider;
+    const wa = state.webAction;
+
+    if (wa.charging) {
+      const maxLen = chargeDurationToLength(wa.chargeTimer);
+      const dx = sp.aimX;
+      const dy = sp.aimY;
+      const hit = raycastWebTarget(state, sp.x, sp.y, dx, dy, maxLen);
+      return {
+        kind: 'ray',
+        ox: sp.x, oy: sp.y,
+        tx: hit ? hit.x : sp.x + dx * maxLen,
+        ty: hit ? hit.y : sp.y + dy * maxLen,
+        aimX: dx, aimY: dy,
+        aimAngle: sp.aimAngle,
+        length: maxLen,
+        ready: Boolean(hit),
+      };
+    }
+
+    return null;
+  }
+
+  function render() {
+    // 1. Background
+    ctx.fillStyle = '#0d1117';
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // 2. Arena Tiles (GREEN_STICKY exposed vs interior + subtle empty dots)
+    for (let r = 0; r < CONFIG.GRID_ROWS; r++) {
+      for (let c = 0; c < CONFIG.GRID_COLS; c++) {
+        if (state.grid[r * CONFIG.GRID_COLS + c] === SurfaceType.GREEN_STICKY) {
+          const exposed =
+            (r > 0 && state.grid[(r - 1) * CONFIG.GRID_COLS + c] === SurfaceType.EMPTY) ||
+            (r < CONFIG.GRID_ROWS - 1 && state.grid[(r + 1) * CONFIG.GRID_COLS + c] === SurfaceType.EMPTY) ||
+            (c > 0 && state.grid[r * CONFIG.GRID_COLS + (c - 1)] === SurfaceType.EMPTY) ||
+            (c < CONFIG.GRID_COLS - 1 && state.grid[r * CONFIG.GRID_COLS + (c + 1)] === SurfaceType.EMPTY);
+          if (exposed) {
+            drawCell(c, r, '#', '#39ff14', '#052e16');
+          } else {
+            drawCell(c, r, '█', '#22c55e', '#052e16');
+          }
+        } else if ((c + r) % 4 === 0) {
+          drawCell(c, r, '·', '#161b22');
+        }
+      }
+    }
+
+    // 3. Persistent Web Strands
+    const webCells = new Map();
+    for (const w of state.webs) {
+      const glyph = directionalGlyph(w.x2 - w.x1, w.y2 - w.y1);
+      const isFlash = w.flashTimer > 0;
+      rasterizeLineCells(w.x1, w.y1, w.x2, w.y2, (c, r, isEndpoint) => {
+        if (c < 0 || c >= CONFIG.GRID_COLS || r < 0 || r >= CONFIG.GRID_ROWS) return;
+        const key = r * CONFIG.GRID_COLS + c;
+        const existing = webCells.get(key);
+        if (isEndpoint) {
+          webCells.set(key, { ch: '*', color: isFlash ? '#ffffff' : '#e0f2fe', isAnchor: true });
+        } else if (existing && !existing.isAnchor) {
+          webCells.set(key, { ch: '+', color: isFlash ? '#ffffff' : '#bae6fd', isAnchor: false });
+        } else if (!existing) {
+          webCells.set(key, { ch: glyph, color: isFlash ? '#ffffff' : '#bae6fd', isAnchor: false });
+        }
+      });
+    }
+    for (const [key, cell] of webCells.entries()) {
+      const r = Math.floor(key / CONFIG.GRID_COLS);
+      const c = key % CONFIG.GRID_COLS;
+      // Don't overwrite solid sticky walls except with anchor nodes
+      if (isStickyTile(state.grid, c, r) && !cell.isAnchor) continue;
+      drawCell(c, r, cell.ch, cell.color);
+    }
+
+    // 4. Active Preview Ray / Dragline / Planted Pin
+    const preview = getPreviewInfo();
+    if (preview && preview.kind === 'ray') {
+      const rayColor = preview.ready ? '#38bdf8' : '#64748b';
+      let stepIdx = 0;
+      rasterizeLineCells(preview.ox, preview.oy, preview.tx, preview.ty, (c, r, isEndpoint) => {
+        stepIdx++;
+        if (isEndpoint) return;
+        if (stepIdx % 2 === 0) drawCell(c, r, '·', rayColor);
+      });
+      drawCell(
+        Math.floor(preview.tx),
+        Math.floor(preview.ty),
+        preview.ready ? '+' : 'x',
+        preview.ready ? '#39ff14' : '#f87171'
+      );
+    } else if (preview && preview.kind === 'dragline') {
+      rasterizeLineCells(preview.ox, preview.oy, preview.tx, preview.ty, (c, r, isEndpoint) => {
+        if (!isEndpoint) drawCell(c, r, '~', '#7dd3fc');
+      });
+      drawCell(Math.floor(preview.ox), Math.floor(preview.oy), '*', '#e0f2fe');
+      if (preview.ready) {
+        drawCell(Math.floor(preview.tx), Math.floor(preview.ty), '+', '#39ff14');
+      }
+    }
+
+    if (state.pin) {
+      const pinCh = Math.floor(state.time * 4) % 2 === 0 ? '*' : '+';
+      drawCell(Math.floor(state.pin.x), Math.floor(state.pin.y), pinCh, '#facc15');
+    }
+
+    // 5. Traveling Silk Bolt Projectiles & Fizzle Puffs
+    for (const bolt of state.silkBolts) {
+      const tailLen = Math.min(2.8, bolt.traveled);
+      const tx = bolt.x - bolt.dx * tailLen;
+      const ty = bolt.y - bolt.dy * tailLen;
+      const ch = directionalGlyph(bolt.dx, bolt.dy);
+      rasterizeLineCells(tx, ty, bolt.x, bolt.y, (c, r) => {
+        drawCell(c, r, ch, '#38bdf8');
+      });
+      drawCell(Math.floor(bolt.x), Math.floor(bolt.y), '*', '#ffffff');
+    }
+    for (const f of state.fizzles) {
+      const progress = 1 - f.timer / f.maxTimer;
+      const ch = progress < 0.33 ? '*' : (progress < 0.66 ? '·' : '.');
+      drawCell(Math.floor(f.x), Math.floor(f.y), ch, '#94a3b8');
+    }
+
+    // 6. Bugs (Free vs Trapped)
+    for (const b of state.bugs) {
+      const bc = Math.floor(b.x);
+      const br = Math.floor(b.y);
+      if (b.trapped) {
+        const urgent = b.trapTimer < 3.0;
+        const hz = urgent ? 10 : 5;
+        const ch = Math.floor(state.time * hz) % 2 === 0 ? '!' : '*';
+        const color = urgent ? '#ef4444' : '#f472b6';
+        drawCell(bc, br, ch, color, 'rgba(244, 114, 182, 0.18)');
+      } else {
+        const ch = Math.floor(state.time / 0.11 + b.phase) % 2 === 0 ? '%' : 'x';
+        drawCell(bc, br, ch, '#fbbf24');
+      }
+    }
+
+    // 7. Spider
+    const sp = state.spider;
+    let spGlyph = '@';
+    const isCharging = Boolean(preview);
+    if (isCharging) {
+      spGlyph = '@';
+    } else if (sp.clinging) {
+      spGlyph = Math.floor(sp.animTimer / 0.10) % 2 === 0 ? 'X' : 'H';
+    } else if (!sp.onGround) {
+      spGlyph = sp.vy < 0 ? '^' : 'v';
+    } else if (Math.abs(sp.vx) > 0.8) {
+      spGlyph = Math.floor(sp.animTimer / 0.09) % 2 === 0 ? 'm' : 'w';
+    } else {
+      spGlyph = '@';
+    }
+
+    let spColor = '#f8fafc';
+    if (state.hunger < 25) {
+      spColor = Math.floor(state.time * 6) % 2 === 0 ? '#ef4444' : '#fb923c';
+    } else if (isCharging) {
+      spColor = '#7dd3fc';
+    }
+    drawCell(Math.floor(sp.x), Math.floor(sp.y), spGlyph, spColor);
+
+    // 8. Floating +1 MEAL Popups
+    for (const p of state.popups) {
+      const progress = 1 - p.timer / p.maxTimer;
+      const py = p.y - progress * 2.0;
+      const startC = Math.round(p.x - p.text.length * 0.5);
+      const r = Math.floor(py);
+      for (let i = 0; i < p.text.length; i++) {
+        drawCell(startC + i, r, p.text[i], '#4ade80');
+      }
+    }
+
+    // 9. Modal Overlays
+    if (state.mode === GameState.TITLE) {
+      drawOverlayBox([
+        { text: 'I T S Y - B I T S Y   B I T E S', color: '#39ff14' },
+        { text: 'CUTE 8-BIT ASCII WEB-SPINNING ARCADE', color: '#7dd3fc' },
+        { text: '' },
+        { text: 'SPIN WEBS ON GREEN STICKY SURFACES', color: '#e2e8f0' },
+        { text: 'TRAP FLYING BUGS & SNACK TO SURVIVE', color: '#fbbf24' },
+        { text: 'HOLD [B] TO FREEZE & AIM 8-WAY SHOTS', color: '#cbd5e1' },
+        { text: '' },
+        { text: 'PRESS [START / ENTER] TO BEGIN', color: '#39ff14' },
+      ], '#39ff14');
+    } else if (state.mode === GameState.PAUSED) {
+      drawOverlayBox([
+        { text: 'P A U S E D', color: '#7dd3fc' },
+        { text: '' },
+        { text: 'PRESS [START / ENTER] TO RESUME', color: '#e2e8f0' },
+      ], '#7dd3fc');
+    } else if (state.mode === GameState.LEVEL_CLEAR) {
+      const cur = LEVELS[state.levelIndex];
+      const next = LEVELS[state.levelIndex + 1];
+      drawOverlayBox([
+        { text: `LEVEL ${cur.id} CLEAR!`, color: '#39ff14' },
+        { text: `${cur.name.toUpperCase()} CONQUERED`, color: '#fbbf24' },
+        { text: '' },
+        { text: `NEXT: LEVEL ${next.id} - ${next.name.toUpperCase()}`, color: '#7dd3fc' },
+        { text: 'PRESS [START / ENTER] TO CONTINUE', color: '#e2e8f0' },
+      ], '#39ff14');
+    } else if (state.mode === GameState.GAME_OVER) {
+      const cur = LEVELS[state.levelIndex];
+      drawOverlayBox([
+        { text: 'S T A R V E D  —  G A M E   O V E R', color: '#ef4444' },
+        { text: `LEVEL ${cur.id}: ${cur.name.toUpperCase()}`, color: '#94a3b8' },
+        { text: `MEALS EATEN: ${state.meals}/${cur.quota}`, color: '#fbbf24' },
+        { text: '' },
+        { text: 'PRESS [START / ENTER] TO RETRY LEVEL', color: '#39ff14' },
+      ], '#ef4444');
+    } else if (state.mode === GameState.VICTORY) {
+      drawOverlayBox([
+        { text: 'I T S Y - B I T S Y   F E A S T  —  V I C T O R Y !', color: '#39ff14' },
+        { text: 'ALL 3 CANOPY ARENAS CONQUERED', color: '#fbbf24' },
+        { text: '' },
+        { text: 'PRESS [START / ENTER] TO PLAY AGAIN', color: '#7dd3fc' },
+      ], '#39ff14');
+    }
+
+    updateHud(preview);
+  }
+
+  function updateHud(preview) {
+    const level = LEVELS[state.levelIndex];
+    hudLevel.textContent = `LEVEL ${level.id}/${LEVELS.length}: ${level.name.toUpperCase()}`;
+    hudMeals.textContent = `MEALS: ${state.meals}/${level.quota}`;
+
+    const pct = Math.round(state.hunger);
+    const filled = Math.round(pct / 10);
+    const bar = '█'.repeat(filled) + '░'.repeat(10 - filled);
+    hudHunger.textContent = `HUNGER: [${bar}] ${String(pct).padStart(3, ' ')}%`;
+    hudHunger.className = 'hud-hunger ' + (pct < 25 ? 'crit' : (pct < 50 ? 'warn' : 'ok'));
+
+    hudPad.innerHTML = gamepadConnected ? 'PAD: <b style="color:var(--green)">ON</b>' : '';
+    hudWebs.innerHTML = `WEBS: <b>${state.webs.length}/${CONFIG.MAX_WEBS_PER_LEVEL}</b>`;
+    const trappedCount = state.bugs.filter((b) => b.trapped).length;
+    hudTrapped.innerHTML = `TRAPPED: <b>${trappedCount}</b>`;
+    hudTrapped.classList.toggle('trapped', trappedCount > 0);
+
+    // NES strip live highlights
+    keyDpad.classList.toggle('pressed', input.up || input.down || input.left || input.right);
+    keyA.classList.toggle('pressed', input.a);
+    keyB.classList.toggle('pressed', input.b);
+    keyStart.classList.toggle('pressed', input.start);
+
+    // Bottom status line
+    if (preview) {
+      const cells = Math.round(preview.length);
+      const slots = Math.round((preview.length / CONFIG.WEB_MAX_LEN) * 12);
+      const meter = '█'.repeat(slots) + '░'.repeat(12 - slots);
+      const arrow = aimArrow(preview.aimX, preview.aimY);
+      const deg = Math.round(((-preview.aimAngle * 180) / Math.PI + 360) % 360);
+      const tag = preview.ready
+        ? '<span class="status-ready">[ANCHOR READY]</span>'
+        : '<span class="status-hint">[FREE SHOT / STUN]</span>';
+      if (state.spider.webTimeActive) {
+        const wt = state.spider.webTimeRemaining;
+        const wtColor = wt <= 0.25 ? 'var(--red)' : 'var(--amber)';
+        hudStatus.innerHTML =
+          `<span class="status-charge"><span style="color:${wtColor}">WEB TIME ${wt.toFixed(2)}s</span> · SILK: [${meter}] ${cells}/${CONFIG.WEB_MAX_LEN}  AIM ${arrow} ${deg}°</span>${tag}`;
+      } else {
+        hudStatus.innerHTML =
+          `<span class="status-charge">AIM LOCKED · SILK: [${meter}] ${cells}/${CONFIG.WEB_MAX_LEN}  AIM ${arrow} ${deg}°</span>${tag}`;
+      }
+    } else if (state.spider.rewebCooldown > 0) {
+      const cd = state.spider.rewebCooldown;
+      const filled = Math.max(0, Math.round((1 - cd / CONFIG.REWEB_COOLDOWN) * 8));
+      const bar = '█'.repeat(filled) + '░'.repeat(8 - filled);
+      hudStatus.innerHTML =
+        `<span class="status-hint">REWEB COOLDOWN: [${bar}] ${cd.toFixed(2)}s</span>`;
+    } else {
+      hudStatus.innerHTML =
+        '<span class="status-hint">Hold [B] to freeze &amp; aim 8-way · Release to shoot web · [Up/Down] climbs vertical webs · [Down] drops through flat webs.</span>';
+    }
+  }
+
+  // Fixed-timestep 60fps game loop
+  const FIXED_DT = 1 / 60;
+  let accumulator = 0;
+  let lastTs = performance.now();
+
+  function frame(ts) {
+    const dt = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+    syncInputs();
+    if (!mapperOpen) {
+      accumulator += dt;
+      while (accumulator >= FIXED_DT) {
+        stepGame(state, input, FIXED_DT);
+        accumulator -= FIXED_DT;
+      }
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  render();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
