@@ -57,6 +57,7 @@ python3 products/pbip-workbench/feat/pbir-template-engine/delivery/generate_pbip
   --exclude-legacy
 ```
 
-## Review Standard
+## Review Standard & Repo Lifecycle
 
-See [`docs/red-yellow-blue-review-standard.md`](docs/red-yellow-blue-review-standard.md) and [`.agents/skills/red-yellow-blue-audit/SKILL.md`](.agents/skills/red-yellow-blue-audit/SKILL.md).
+- **Audit Gates:** [`docs/red-yellow-blue-review-standard.md`](docs/red-yellow-blue-review-standard.md) and [`.agents/skills/red-yellow-blue-audit/SKILL.md`](.agents/skills/red-yellow-blue-audit/SKILL.md).
+- **Portfolio Lifecycle (Coalesce → Graduate → Retire):** [`docs/repo-lifecycle.md`](docs/repo-lifecycle.md).
