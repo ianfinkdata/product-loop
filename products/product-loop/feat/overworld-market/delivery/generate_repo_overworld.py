@@ -347,7 +347,12 @@ def collect_pbip_tools(
     if mode == "product-loop":
         pbip_product_dir = repo_root / "products" / "pbip-workbench"
         feature_deliveries = (
-            sorted(pbip_product_dir.glob("*/delivery"))
+            sorted(
+                list(pbip_product_dir.glob("feat/*/delivery"))
+                + list(pbip_product_dir.glob("enhance/*/delivery"))
+                + list(pbip_product_dir.glob("fix/*/delivery"))
+                + list(pbip_product_dir.glob("*/delivery"))
+            )
             if pbip_product_dir.is_dir()
             else []
         )
@@ -560,7 +565,10 @@ def collect_product_loop_showcases(
 ) -> Dict[str, Any]:
     bites_dir = repo_root / "products" / "itsy-bitsy-bites"
     feature_indices = (
-        sorted(bites_dir.glob("*/delivery/index.html"))
+        sorted(
+            list(bites_dir.glob("feat/*/delivery/index.html"))
+            + list(bites_dir.glob("*/delivery/index.html"))
+        )
         if bites_dir.is_dir()
         else []
     )
@@ -577,7 +585,7 @@ def collect_product_loop_showcases(
         )
     else:
         bites_index = bites_dir / "index.html"
-        bites_repo_path = "products/itsy-bitsy-bites/v1-spider-sim/delivery/index.html"
+        bites_repo_path = "products/itsy-bitsy-bites/feat/v1-spider-sim/delivery/index.html"
         bites_artifacts = (
             sorted(p.name for p in bites_dir.iterdir() if p.is_file())
             if bites_dir.is_dir() and any(bites_dir.iterdir())
@@ -1569,12 +1577,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     font-size: 0.9rem;
   }
 
-  /* Mind-Map */
+  /* Mind-Map Store Floor Plan */
   .mm-hub {
     text-align: center;
     padding: 10px 14px;
-    margin: 0 auto 14px;
-    max-width: 340px;
+    margin: 0 auto 12px;
+    max-width: 420px;
     border: 2px solid var(--cyan);
     border-radius: 10px;
     background: #122136;
@@ -1582,12 +1590,66 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     font-weight: 700;
     color: var(--cyan);
   }
-  .mm-grid {
+  .mm-floorplan {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background:
+      linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px) 0 0 / 24px 24px,
+      #0c1222;
+  }
+  .mm-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mm-zone-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8fa4d4;
+    padding: 0 2px;
+  }
+  .mm-corridor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 5px 10px;
+    border-top: 1px dashed rgba(56, 189, 248, 0.28);
+    border-bottom: 1px dashed rgba(56, 189, 248, 0.28);
+    background: rgba(18, 33, 54, 0.55);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    border-radius: 6px;
+  }
+  .mm-aisles-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .mm-aisles-row.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mm-grid {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
   }
   .mm-node {
+    width: 100%;
     text-align: left;
     cursor: pointer;
     background: var(--panel-alt);
@@ -1595,13 +1657,51 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-radius: 10px;
     padding: 12px;
     color: var(--text);
-    transition: border-color 0.15s, transform 0.08s;
+    transition: border-color 0.15s, transform 0.08s, box-shadow 0.15s;
   }
   .mm-node:hover, .mm-node:focus-visible { border-color: var(--cyan); transform: translateY(-1px); outline: none; }
   .mm-node.explored { border-color: var(--green); }
   .mm-node.ready { border-color: var(--amber); }
   .mm-node.locked { border-style: dashed; opacity: 0.9; }
-  .mm-node-title { font-family: var(--mono); font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+  .mm-node.here {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28), inset 0 0 18px rgba(56, 189, 248, 0.08);
+  }
+  .mm-node-entrance {
+    background: linear-gradient(135deg, rgba(18, 33, 54, 0.95), rgba(21, 28, 48, 0.95));
+  }
+  .mm-node-counter {
+    background: linear-gradient(135deg, rgba(24, 22, 46, 0.95), rgba(18, 30, 48, 0.95));
+  }
+  .mm-here-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+  .mm-node-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .mm-node-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .mm-node-title { font-family: var(--mono); font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
   .mm-node-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; line-height: 1.4; }
   .mm-leaves { display: flex; flex-wrap: wrap; gap: 4px; }
   .mm-leaf {
@@ -1612,6 +1712,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: #111626;
     border: 1px solid var(--border);
     color: var(--muted);
+  }
+  @media (max-width: 720px) {
+    .mm-aisles-row, .mm-aisles-row.cols-4 {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* Skill Book */
@@ -1964,6 +2069,7 @@ const REPO_DATA = __SNAPSHOT_JSON__;
     if (mmHub && m.hub_label) mmHub.textContent = m.hub_label;
     if (mmLegend && MODE === "product-loop") {
       mmLegend.innerHTML =
+        '<span class="mm-here-pill"># You Are Here (Cart)</span>' +
         '<span class="badge green">● Explored</span>' +
         '<span class="badge amber">○ Ready to Explore</span>';
     }
@@ -2459,7 +2565,7 @@ const REPO_DATA = __SNAPSHOT_JSON__;
         ${categories.map((cat) => `
           <button type="button" class="btn sm ${cat === activeDoorFilter ? "primary" : ""}" data-cat="${esc(cat)}">${esc(cat)}</button>
         `).join("")}
-        <button type="button" class="btn sm amber" id="btn-inspect-all" style="margin-left:auto;">Unlock All Door 1 Skills</button>
+        <button type="button" class="btn sm amber" id="btn-inspect-all" style="margin-left:auto;">Unlock All Skills</button>
       </div>
       <div class="tool-grid">
         ${filtered.map((t) => {
@@ -2512,7 +2618,7 @@ const REPO_DATA = __SNAPSHOT_JSON__;
       inspectAllBtn.addEventListener("click", () => {
         tools.forEach((t) => markToolVisited(t.id, t.skill_id));
         renderDoor1Body(container);
-        setStatus(`<strong>★ All Door 1 Tools Inspected!</strong> Unlocked all 3 PBIP Tools skills in your Skill Book.`, true);
+        setStatus(`<strong>★ All Aisle 1 Tools Inspected!</strong> Unlocked all 3 PBIP Tools skills in your Skill Book.`, true);
       });
     }
     container.querySelectorAll("[data-visit-tool]").forEach((link) => {
@@ -2539,56 +2645,146 @@ const REPO_DATA = __SNAPSHOT_JSON__;
   // Mind-Map Overlay
   // -------------------------------------------------------------------------
 
+  function findClosestAisle() {
+    let closest = REPO_DATA.doors[0] || null;
+    let bestDist = Infinity;
+    for (const d of REPO_DATA.doors) {
+      const dx = Math.abs(player.x - d.x);
+      if (dx < bestDist) {
+        bestDist = dx;
+        closest = d;
+      }
+    }
+    return closest;
+  }
+
+  function createMindMapNode(d, closestId, extraClass) {
+    const explored = progress.doorsExplored.includes(d.id);
+    const isHere = d.id === closestId;
+    const cls = d.status === "open" ? (explored ? "explored" : "ready") : "locked";
+    const statusBadge =
+      d.status === "open"
+        ? (explored ? '<span class="badge green">✓ Explored</span>' : '<span class="badge amber">○ Ready</span>')
+        : '<span class="badge locked">🔒 Shareware</span>';
+    const hereBadge = isHere
+      ? '<span class="mm-here-pill" data-you-are-here="true"># You Are Here</span>'
+      : "";
+
+    let leaves = [];
+    if (d.kind === "product-loop") {
+      leaves = ["prd-brd-requirements", "product-prototype-loop", "red-yellow-blue-audit"];
+    } else if (d.kind === "pbip-workbench" || d.id === "door-1") {
+      leaves = REPO_DATA.pbip_tools.tools.map((t) => t.friendly_name);
+    } else if (d.kind === "itsy-bitsy-bites") {
+      leaves = ["Offline HTML/JS Game", "94-Assertion Suite", "Phase 0-4 Artifacts"];
+    } else if (d.kind === "ut2004-mod") {
+      leaves = ["github.com/ianfinkdata/unreal", "RECALL→REFLECT Loop", "ucc Oracle"];
+    } else if (d.kind === "agent-skills") {
+      leaves = REPO_DATA.skills.map((s) => s.id);
+    } else if (d.id === "door-0") {
+      leaves = ["Plain-English README", "4-Stage Lineage", "Controls Guide"];
+    } else {
+      leaves = [d.repo_folder, d.counts_badge];
+    }
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `mm-node ${cls}${isHere ? " here" : ""}${extraClass ? " " + extraClass : ""}`;
+    card.dataset.doorId = d.id;
+    card.innerHTML = `
+      <div class="mm-node-head">
+        <span class="mm-node-title">Aisle ${d.number}: ${esc(d.title)}</span>
+        <span class="mm-node-badges">${hereBadge}${statusBadge}</span>
+      </div>
+      <div class="mm-node-desc">${esc(d.tagline)}</div>
+      <div class="mm-leaves">
+        ${leaves.slice(0, 4).map((l) => `<span class="mm-leaf">${esc(l)}</span>`).join("")}
+        ${leaves.length > 4 ? `<span class="mm-leaf">+${leaves.length - 4} more</span>` : ""}
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      closeAllOverlays();
+      navigateToDoor(d.id, true);
+    });
+    return card;
+  }
+
   function openMindMap() {
     const grid = document.getElementById("mindmap-grid");
     grid.innerHTML = "";
-    REPO_DATA.doors.forEach((d) => {
-      const explored = progress.doorsExplored.includes(d.id);
-      const cls = d.status === "open" ? (explored ? "explored" : "ready") : "locked";
-      const statusBadge =
-        d.status === "open"
-          ? (explored ? '<span class="badge green">✓ Explored</span>' : '<span class="badge amber">○ Ready</span>')
-          : '<span class="badge locked">🔒 Shareware</span>';
+    const doors = REPO_DATA.doors || [];
+    const closest = findClosestAisle();
+    const closestId = closest ? closest.id : "";
 
-      let leaves = [];
-      if (d.kind === "product-loop") {
-        leaves = ["prd-brd-requirements", "product-prototype-loop", "red-yellow-blue-audit"];
-      } else if (d.kind === "pbip-workbench" || d.id === "door-1") {
-        leaves = REPO_DATA.pbip_tools.tools.map((t) => t.friendly_name);
-      } else if (d.kind === "itsy-bitsy-bites") {
-        leaves = ["Offline HTML/JS Game", "94-Assertion Suite", "Phase 0-4 Artifacts"];
-      } else if (d.kind === "ut2004-mod") {
-        leaves = ["github.com/ianfinkdata/unreal", "RECALL→REFLECT Loop", "ucc Oracle"];
-      } else if (d.kind === "agent-skills") {
-        leaves = REPO_DATA.skills.map((s) => s.id);
-      } else if (d.id === "door-0") {
-        leaves = ["Plain-English README", "4-Stage Lineage", "Controls Guide"];
-      } else {
-        leaves = [d.repo_folder, d.counts_badge];
-      }
+    const floorplan = document.createElement("div");
+    floorplan.className = "mm-floorplan";
+    floorplan.setAttribute("aria-label", "Store Floor Plan");
 
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = `mm-node ${cls}`;
-      card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-          <span class="mm-node-title">Aisle ${d.number}: ${esc(d.title)}</span>
-          ${statusBadge}
-        </div>
-        <div class="mm-node-desc">${esc(d.tagline)}</div>
-        <div class="mm-leaves">
-          ${leaves.slice(0, 4).map((l) => `<span class="mm-leaf">${esc(l)}</span>`).join("")}
-          ${leaves.length > 4 ? `<span class="mm-leaf">+${leaves.length - 4} more</span>` : ""}
+    if (doors.length >= 3) {
+      const entranceDoor = doors[0];
+      const backWallDoor = doors[doors.length - 1];
+      const mainAisles = doors.slice(1, doors.length - 1);
+
+      // Zone 1: Store Entrance / Directory (Front)
+      const entranceZone = document.createElement("section");
+      entranceZone.className = "mm-zone mm-zone-entrance";
+      entranceZone.innerHTML = `
+        <div class="mm-zone-label">
+          <span>Store Entrance &amp; Directory (Front)</span>
+          <span>Start Here</span>
         </div>
       `;
-      card.addEventListener("click", () => {
-        closeAllOverlays();
-        navigateToDoor(d.id, true);
+      entranceZone.appendChild(createMindMapNode(entranceDoor, closestId, "mm-node-entrance"));
+      floorplan.appendChild(entranceZone);
+
+      // Front Walkway Corridor
+      const frontCorridor = document.createElement("div");
+      frontCorridor.className = "mm-corridor";
+      frontCorridor.textContent = "↕ Main Shopping Walkway · Click Any Aisle To Roll #-Cart ↕";
+      floorplan.appendChild(frontCorridor);
+
+      // Zone 2: Main Shopping Floor (Parallel Shelving Aisles)
+      const mainZone = document.createElement("section");
+      mainZone.className = "mm-zone mm-zone-main";
+      mainZone.innerHTML = `
+        <div class="mm-zone-label">
+          <span>Main Shopping Floor (Product Aisles)</span>
+          <span>${mainAisles.length} Parallel Aisles</span>
+        </div>
+      `;
+      const aislesRow = document.createElement("div");
+      aislesRow.className = `mm-aisles-row${mainAisles.length === 4 ? " cols-4" : ""}`;
+      mainAisles.forEach((d) => {
+        aislesRow.appendChild(createMindMapNode(d, closestId, ""));
       });
-      grid.appendChild(card);
-    });
+      mainZone.appendChild(aislesRow);
+      floorplan.appendChild(mainZone);
+
+      // Back Walkway Corridor
+      const backCorridor = document.createElement("div");
+      backCorridor.className = "mm-corridor";
+      backCorridor.textContent = "↕ Back Wall Specialty Counter ↕";
+      floorplan.appendChild(backCorridor);
+
+      // Zone 3: Back Wall / Specialty Counter (Full-Width)
+      const backZone = document.createElement("section");
+      backZone.className = "mm-zone mm-zone-back";
+      backZone.innerHTML = `
+        <div class="mm-zone-label">
+          <span>Back Wall · Specialty Counter</span>
+          <span>Full-Width Counter</span>
+        </div>
+      `;
+      backZone.appendChild(createMindMapNode(backWallDoor, closestId, "mm-node-counter"));
+      floorplan.appendChild(backZone);
+    } else {
+      doors.forEach((d) => floorplan.appendChild(createMindMapNode(d, closestId, "")));
+    }
+
+    grid.appendChild(floorplan);
     openOverlay("map");
-    setStatus(`<strong>Mind-Map Open:</strong> Click any aisle node to roll your cart and browse that shelf.`, false);
+    const whereText = closest ? ` Your #-cart is near <strong>Aisle ${closest.number}</strong>.` : "";
+    setStatus(`<strong>Store Floor Plan Open:</strong>${whereText} Click any aisle to roll your cart directly to that shelf.`, false);
   }
 
   // -------------------------------------------------------------------------
@@ -2799,7 +2995,7 @@ const REPO_DATA = __SNAPSHOT_JSON__;
         player.y = GROUND_Y - REPO_DATA.doors[1].y;
         openDoorModal(REPO_DATA.doors[1]);
         setStatus(
-          `<strong>Found Tool:</strong> ${esc(t.friendly_name)} inside Door 1! Marked discovered &amp; unlocked <code>${esc(t.skill_id)}</code>.`,
+          `<strong>Found Tool:</strong> ${esc(t.friendly_name)} inside Aisle 1! Marked discovered &amp; unlocked <code>${esc(t.skill_id)}</code>.`,
           true
         );
         return;
@@ -2811,7 +3007,7 @@ const REPO_DATA = __SNAPSHOT_JSON__;
       markDoorExplored("door-1");
       REPO_DATA.pbip_tools.tools.forEach((t) => markToolVisited(t.id, t.skill_id));
       openDoorModal(REPO_DATA.doors[1]);
-      setStatus(`<strong>★ All Door 1 tools inspected!</strong> Check your Skill Book (press K).`, true);
+      setStatus(`<strong>★ All Aisle 1 tools inspected!</strong> Check your Skill Book (press K).`, true);
       return;
     }
 

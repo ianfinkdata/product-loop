@@ -155,6 +155,20 @@ class TestGenerateRepoOverworld(unittest.TestCase):
             self.assertIn("AISLE ${d.number}", html_text)
             self.assertIn("cartLeft + cartW * 0.34", html_text)
 
+            # Fix #1: Unlock All Skills button copy (no leftover "Door 1" button label)
+            self.assertIn(">Unlock All Skills</button>", html_text)
+            self.assertNotIn("Unlock All Door 1 Skills", html_text)
+
+            # Enhance #2: Store Floor Plan Mind-Map + live "You Are Here" indicator
+            self.assertIn("mm-floorplan", html_text)
+            self.assertIn("mm-zone-entrance", html_text)
+            self.assertIn("mm-zone-main", html_text)
+            self.assertIn("mm-zone-back", html_text)
+            self.assertIn("mm-corridor", html_text)
+            self.assertIn("findClosestAisle", html_text)
+            self.assertIn('data-you-are-here="true"', html_text)
+            self.assertIn("@media (max-width: 720px)", html_text)
+
             # Aisle 1 relative links to PBIP_Tools
             self.assertGreater(len(snap["pbip_tools"]["tools"]), 0)
             for tool in snap["pbip_tools"]["tools"]:
