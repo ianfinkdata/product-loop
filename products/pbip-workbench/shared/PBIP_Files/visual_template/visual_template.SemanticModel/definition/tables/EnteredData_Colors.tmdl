@@ -1,0 +1,146 @@
+table EnteredData_Colors
+	lineageTag: 0d8b7cc3-4933-4856-9fe9-dbfd0dde1c87
+
+	measure _multicard = ```
+			
+			SWITCH( TRUE(), 
+			SELECTEDVALUE(EnteredData_Colors[Color]) = "Red", [RedSum],
+			SELECTEDVALUE(EnteredData_Colors[Color]) = "Green", [GreenSum],
+			SELECTEDVALUE(EnteredData_Colors[Color]) = "Blue", [BlueSum],
+			SELECTEDVALUE(EnteredData_Colors[Color]) = "Purple", [PurpleSum],
+			BLANK()
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 9bb9de6d-431f-42d2-b053-2d9b24dc67fa
+
+	measure SumExample = SUM(EnteredData_Colors[Value])
+		formatString: 0
+		lineageTag: dc08f1a4-ea3e-469e-a9ef-30cde14f39d8
+
+	measure RedSum = CALCULATE([SumExample], EnteredData_Colors[Color] = "Red")
+		formatString: 0
+		lineageTag: a77d485c-c4da-4a88-8eb1-8efc1544e231
+
+	measure GreenSum = CALCULATE( [SumExample], EnteredData_Colors[Color] = "Green")
+		formatString: 0
+		lineageTag: 51024536-4946-4964-9c72-0be4b4748f6b
+
+	measure BlueSum = CALCULATE([SumExample], EnteredData_Colors[Color] = "Blue")
+		formatString: 0
+		lineageTag: 61eafc01-8933-4028-ae56-434101101d95
+
+	measure PurpleSum = [RedSum] + [BlueSum]
+		formatString: 0
+		lineageTag: 5bdcc6f8-c00b-494e-9ec2-9909f13868a0
+
+	measure SumExampleAllColors = CALCULATE( [SumExample], ALL(EnteredData_Colors[Color]))
+		formatString: 0
+		lineageTag: e7c3404d-a1c5-43dc-9d8b-3b02457c3386
+
+	measure NewColorsSum = ```
+			
+			CALCULATE(
+			    [SumExample], 
+			    FILTER( 
+			        EnteredData_Colors,
+			        EnteredData_Colors[Color] 
+			        IN {"Green", "Purple" }
+			        ))
+			```
+		formatString: 0
+		lineageTag: d9a18967-ca82-43fb-9f80-ed59ad93c29d
+
+	measure LegacyColorsSum = ```
+			
+			CALCULATE(
+			    [SumExample], 
+			    FILTER( 
+			        EnteredData_Colors, 
+			        EnteredData_Colors[Color] <> "Purple"
+			        ))
+			```
+		formatString: 0
+		lineageTag: 86d82e80-b66a-4d53-8811-b772a7e4281d
+
+	measure RedBlueSum = ```
+			
+			CALCULATE(
+			    [SumExample], 
+			    FILTER( 
+			        EnteredData_Colors, 
+			        VALUES(EnteredData_Colors[Color]) 
+			        IN {"Red", "Blue" }
+			        ))
+			```
+		formatString: 0
+		lineageTag: ac9bdba1-95fe-4a54-9637-401493acacd2
+
+	measure 'Legacy-New Toggle Measure' = ```
+			
+			SWITCH( TRUE(), 
+			SELECTEDVALUE('Report Version'[Version]) = "Legacy", [LegacyColorsSum],
+			SELECTEDVALUE('Report Version'[Version]) = "New", [NewColorsSum],
+			BLANK()
+			)
+			
+			```
+		formatString: 0
+		lineageTag: c4aefab4-8710-47f9-bca5-292ff158d9a6
+
+	measure 'Text Measure' =
+			"¯\_(ツ)_/¯
+			
+			TEXT BOX HERE
+			 Use selected value / switch ( true()) patterns to create dynamic headers and subtitles. don't overdo it. keep it simple and find a pattern that is reusable and not super crazy dax."
+		lineageTag: 72d3485a-c9e4-4163-b9d5-4952f31829d8
+
+	column Color
+		dataType: string
+		lineageTag: 72f1c161-7ce2-47ec-b3f5-11e5e1e712f1
+		summarizeBy: none
+		sourceColumn: Color
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: int64
+		formatString: 0
+		lineageTag: 70ae118d-bfc0-409a-9c6e-eaa52ad09fc8
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column Legacy
+		dataType: string
+		lineageTag: 9ba6531e-b0ff-4538-9e0b-a96ac0e4c971
+		summarizeBy: none
+		sourceColumn: Legacy
+
+		annotation SummarizationSetBy = Automatic
+
+	column New
+		dataType: string
+		lineageTag: 23c826ac-cea4-485f-bede-72be71904be1
+		summarizeBy: none
+		sourceColumn: New
+
+		annotation SummarizationSetBy = Automatic
+
+	partition EnteredData_Colors = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCkpNUdJRMgRin9T0xORKIEMpVidayb0oNTUPyDFClvFLLQdLOuWUpgK5xhi6AkqLCnJAUiYgEaiGWAA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Color = _t, Value = _t, Legacy = _t, New = _t]),
+				    #"Replaced Value" = Table.ReplaceValue(Source,"",null,Replacer.ReplaceValue,{"Legacy"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","",null,Replacer.ReplaceValue,{"New"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Replaced Value1",{{"Value", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

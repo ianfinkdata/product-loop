@@ -1,0 +1,25 @@
+table 'Report Version'
+	lineageTag: e8370128-b7c0-44f1-91b0-f10a24d2ddee
+
+	column Version
+		lineageTag: d20ec38c-0701-45f9-9034-f1401912a819
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Version]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Report Version' = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Version", STRING,
+				    {
+				        {"Legacy"},
+				        {"New"}
+				    }
+				)
+
+	annotation PBI_Id = bf5ced9e02504d028ecb32c35f374e80
+

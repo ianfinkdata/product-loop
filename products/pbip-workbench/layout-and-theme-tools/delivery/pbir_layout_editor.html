@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PBIR Visual Layout Editor - 16:9 Canvas Mockup Tool</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6C16.5 6 4 17.6 4 32c0 14.4 12.5 26 28 26 4.8 0 8.5-3.4 8.5-7.8 0-2-.8-3.8-2.1-5.2-1.2-1.3-1.9-2.9-1.9-4.7 0-3.9 3.2-7 7.2-7H48c6.6 0 12-5.1 12-11.5C60 12.6 47.2 6 32 6z' fill='%23f2c811' stroke='%231e1e24' stroke-width='3'/%3E%3Ccircle cx='18' cy='24' r='4.5' fill='%23ef4444'/%3E%3Ccircle cx='28' cy='16' r='4.5' fill='%23118dff'/%3E%3Ccircle cx='41' cy='17' r='4.5' fill='%2322c55e'/%3E%3Ccircle cx='48' cy='26' r='4.5' fill='%23a855f7'/%3E%3Ccircle cx='22' cy='40' r='5' fill='%231e1e24'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-dark: #1e1e24;
+      --bg-panel: #26262e;
+      --bg-panel-alt: #2d2d37;
+      --border-color: #3b3b48;
+      --accent: #f2c811; /* Power BI Yellow */
+      --accent-hover: #ffd83b;
+      --accent-blue: #118dff;
+      --text-main: #f3f3f5;
+      --text-muted: #9e9ea7;
+      --canvas-bg: #ffffff;
+      --canvas-width: 1920px;
+      --canvas-height: 1080px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Toolbar */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+      min-height: 52px;
+      padding: 6px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .pbi-badge {
+      background: var(--accent);
+      color: #111;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #393946;
+      border-color: #555568;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111;
+      border-color: #dab200;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-blue {
+      background: #118dff;
+      color: #fff;
+      border-color: #0077e6;
+    }
+
+    .btn-blue:hover {
+      background: #38a1ff;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Left Sidebar: Layers / Visuals List */
+    .sidebar-left {
+      width: 230px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .layers-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 4px;
+      background: var(--bg-panel-alt);
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: border-color 0.1s;
+    }
+
+    .layer-item:hover {
+      background: #373744;
+    }
+
+    .layer-item.active {
+      border-color: var(--accent);
+      background: #3b3a32;
+    }
+
+    .layer-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .layer-icon {
+      font-size: 13px;
+      opacity: 0.85;
+      width: 16px;
+      text-align: center;
+    }
+
+    .layer-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.5;
+    }
+
+    .layer-item:hover .layer-actions {
+      opacity: 1;
+    }
+
+    .layer-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 4px;
+    }
+
+    .layer-btn:hover {
+      color: #ff6b6b;
+    }
+
+    /* Center: Viewport & Canvas */
+    .viewport {
+      flex: 1;
+      background: #141418;
+      overflow: auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+      border-radius: 4px;
+      transform-origin: center center;
+      transition: transform 0.15s ease-out;
+    }
+
+    .canvas {
+      width: 1920px;
+      height: 1080px;
+      background-color: var(--canvas-bg);
+      position: relative;
+      overflow: hidden;
+      background-size: 20px 20px;
+    }
+
+    .canvas.show-grid {
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    }
+
+    .canvas-aspect-indicator {
+      position: absolute;
+      bottom: -28px;
+      right: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    /* Visual Components on Canvas */
+    .canvas-visual {
+      position: absolute;
+      border: 1px solid #dcdce0;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      cursor: move;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-sizing: border-box;
+      touch-action: none;
+    }
+
+    .canvas-visual.selected {
+      border: 2px solid var(--accent-blue) !important;
+      box-shadow: 0 0 0 1px var(--accent-blue), 0 4px 16px rgba(17, 141, 255, 0.25);
+      z-index: 9999 !important;
+    }
+
+    .visual-header {
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 1px solid #eee;
+      background: #fafafa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .visual-body {
+      flex: 1;
+      padding: 10px;
+      position: relative;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Resize Handles */
+    .resize-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ffffff;
+      border: 2px solid var(--accent-blue);
+      border-radius: 2px;
+      display: none;
+      z-index: 10000;
+      touch-action: none;
+    }
+
+    .canvas-visual.selected .resize-handle {
+      display: block;
+    }
+
+    .handle-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+    .handle-n  { top: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+    .handle-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+    .handle-e  { top: calc(50% - 5px); right: -5px; cursor: ew-resize; }
+    .handle-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+    .handle-s  { bottom: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+    .handle-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+    .handle-w  { top: calc(50% - 5px); left: -5px; cursor: ew-resize; }
+
+    /* Visual Previews: KPI, Slicer, Donut */
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #111;
+      line-height: 1.1;
+    }
+    .kpi-label {
+      font-size: 13px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .slicer-pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .slicer-pill {
+      background: #eef2f6;
+      border: 1px solid #ccd5e0;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #333;
+    }
+    .slicer-pill.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    .donut-mock-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 180px;
+    }
+
+    .textbox-preview {
+      font-size: 13px;
+      color: #222;
+      line-height: 1.4;
+      text-align: left;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* --- Visual Previews: Table / Matrix Grid --- */
+    .table-mock-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      font-size: 11px;
+      border: 1px solid #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .table-mock-header {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1.5fr 1fr;
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 2px solid #cbd5e1;
+      padding: 6px 8px;
+    }
+
+    .table-mock-row {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1.5fr 1fr;
+      padding: 5px 8px;
+      border-bottom: 1px solid #edf2f7;
+      color: #475569;
+    }
+
+    .table-mock-row:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .cell-num {
+      text-align: right;
+      font-family: monospace;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* --- Visual Previews: Filter Panel List (10 Items) --- */
+    .filter-panel-mock {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      gap: 4px;
+      padding: 2px;
+    }
+
+    .filter-panel-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      padding: 2px 4px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .filter-card-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 4px 6px;
+      pointer-events: auto;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .filter-card-item:hover {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+
+    .filter-card-num {
+      font-size: 9px;
+      font-weight: 700;
+      color: #94a3b8;
+      width: 16px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .filter-card-input {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1e293b;
+      padding: 2px 4px;
+      border-radius: 3px;
+      width: 100%;
+      user-select: text;
+    }
+
+    .filter-card-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 1px var(--accent-blue);
+    }
+
+    .filter-card-badge {
+      font-size: 9px;
+      color: #64748b;
+      background: #e2e8f0;
+      padding: 1px 4px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* Right Sidebar: Power BI Formatting Pane */
+    .sidebar-right {
+      width: 340px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      overflow-y: auto;
+    }
+
+    .section-card {
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .input-box {
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: monospace;
+      width: 100%;
+      user-select: text;
+    }
+
+    .input-box:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #31313d;
+    }
+
+    .code-preview {
+      background: #17171d;
+      border: 1px solid #33333f;
+      border-radius: 4px;
+      padding: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11px;
+      color: #9cdcfe;
+      white-space: pre;
+      overflow-x: auto;
+      max-height: 180px;
+      user-select: text;
+    }
+
+    /* Modal / Popups */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      width: 600px;
+      max-width: 90vw;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      height: 240px;
+      background: #181820;
+      border: 1px solid var(--border-color);
+      color: #eee;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 10px;
+      border-radius: 4px;
+      resize: vertical;
+      user-select: text;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 30px 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: #111;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+      font-size: 12px;
+      z-index: 10000;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <header>
+    <div class="brand">
+      <span class="pbi-badge">PBIR</span>
+      <span>Mockup Editor</span>
+      <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">(16:9 Canvas)</span>
+    </div>
+
+    <!-- Visual Insertion Controls -->
+    <div class="toolbar-group">
+      <button class="btn btn-primary" onclick="addVisual('cardVisual')">+ Card</button>
+      <button class="btn btn-primary" onclick="addVisual('advancedSlicerVisual')">+ Slicer</button>
+      <button class="btn btn-primary" onclick="addVisual('donutChart')">+ Donut</button>
+      <button class="btn btn-primary" onclick="addVisual('table')">+ Table / Matrix</button>
+      <button class="btn btn-primary" onclick="addVisual('horizontalComboChart')">+ Combo Chart</button>
+      <button class="btn btn-primary" onclick="addVisual('stackedRankingChart')">+ Stacked Ranking</button>
+      <button class="btn btn-primary" onclick="addVisual('filterPanelList')">+ Filter Panel (10)</button>
+      <button class="btn btn-primary" onclick="addVisual('textbox')">+ Textbox</button>
+      <button class="btn btn-primary" onclick="addVisual('container')">+ Group</button>
+    </div>
+
+    <!-- View & Canvas Settings -->
+    <div class="toolbar-group">
+      <select id="gridSnapSelect" class="btn" onchange="updateGridSnap()">
+        <option value="0">Snap: Off</option>
+        <option value="8">Snap: 8px</option>
+        <option value="10" selected>Snap: 10px</option>
+        <option value="20">Snap: 20px</option>
+      </select>
+
+      <select id="zoomSelect" class="btn" onchange="updateZoom()">
+        <option value="fit" selected>Fit Window</option>
+        <option value="0.5">50%</option>
+        <option value="0.65">65%</option>
+        <option value="0.75">75%</option>
+        <option value="1.0">100%</option>
+      </select>
+
+      <button class="btn" onclick="toggleGridLines()" id="gridLinesBtn">Grid: ON</button>
+      <button class="btn btn-primary" onclick="loadPbirTemplatePreset()">Reset to Template</button>
+      <button class="btn" onclick="loadSolutionScenario2Preset()">Load Scenario 2</button>
+      <button class="btn" onclick="openImportModal()">Import JSON</button>
+      <button class="btn btn-blue" onclick="openExportModal()">Export PBIR JSON</button>
+    </div>
+  </header>
+
+  <!-- Workspace -->
+  <div class="workspace">
+
+    <!-- Left Sidebar: Layer Order & Visual List -->
+    <aside class="sidebar-left">
+      <div class="panel-header">
+        <span>Canvas Visuals</span>
+        <span id="visualCountBadge" style="font-size: 10px; background: #3b3b48; padding: 2px 6px; border-radius: 10px;">0</span>
+      </div>
+      <div class="layers-list" id="layersList">
+        <!-- Rendered dynamically -->
+      </div>
+    </aside>
+
+    <!-- Center Viewport & 16:9 Canvas -->
+    <main class="viewport" id="viewport">
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <div class="canvas show-grid" id="canvas">
+          <!-- Visuals Rendered Here -->
+        </div>
+        <div class="canvas-aspect-indicator">1920 × 1080 (16:9 Ratio)</div>
+      </div>
+    </main>
+
+    <!-- Right Sidebar: Visual Formatting Pane (Power BI Style) -->
+    <aside class="sidebar-right">
+      <div class="panel-header">
+        <span>Format Visual</span>
+        <button class="btn" style="padding: 2px 6px; font-size: 10px;" onclick="duplicateSelectedVisual()">Duplicate</button>
+      </div>
+
+      <!-- Formatting Pane Inputs -->
+      <div id="formattingPaneContent">
+        <div class="empty-state">
+          Select or add a visual on the canvas to configure position and formatting properties.
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Export/Import Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-title" id="modalTitle">Export PBIR Visual Positions</div>
+      <textarea class="modal-textarea" id="modalTextarea" readonly></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" onclick="closeModal()">Close</button>
+        <button class="btn btn-primary" id="modalImportBtn" style="display: none;" onclick="importJsonFromModal()">Apply JSON to Canvas</button>
+        <button class="btn btn-primary" id="modalCopyBtn" onclick="copyModalContent()">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    // --- State Management ---
+    const CANVAS_WIDTH = 1920;
+    const CANVAS_HEIGHT = 1080;
+    let visuals = [];
+    let selectedVisualId = null;
+    let gridSnap = 10;
+    let showGrid = true;
+    let currentScale = 1.0;
+
+    function escHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // DOM Elements
+    const canvas = document.getElementById('canvas');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+    const viewport = document.getElementById('viewport');
+    const layersList = document.getElementById('layersList');
+    const formattingPane = document.getElementById('formattingPaneContent');
+    const visualCountBadge = document.getElementById('visualCountBadge');
+
+    // Preset Default Data
+    const VISUAL_PRESETS = {
+      cardVisual: {
+        title: "Total Units KPI",
+        width: 320,
+        height: 180,
+        render: (v) => `
+          <div class="visual-header"><span>${escHtml(v.title)}</span><span style="opacity: 0.5;">KPI Card</span></div>
+          <div class="visual-body">
+            <div class="kpi-value">124,500</div>
+            <div class="kpi-label">Units Sold (Current Period)</div>
+          </div>
+        `
+      },
+      advancedSlicerVisual: {
+        title: "Category Slicer",
+        width: 388,
+        height: 70,
+        render: (v) => `
+          <div class="visual-header"><span>${escHtml(v.title)}</span><span style="opacity: 0.5;">Button Slicer</span></div>
+          <div class="visual-body" style="align-items: flex-start; justify-content: center;">
+            <div class="slicer-pill-row">
+              <span class="slicer-pill active">All</span>
+              <span class="slicer-pill">Red</span>
+              <span class="slicer-pill">Blue</span>
+              <span class="slicer-pill">Purple</span>
+            </div>
+          </div>
+        `
+      },
+      donutChart: {
+        title: "Color Breakdown",
+        width: 480,
+        height: 325,
+        render: (v) => `
+          <div class="visual-header"><span>${escHtml(v.title)}</span><span style="opacity: 0.5;">Donut Chart</span></div>
+          <div class="visual-body">
+            <svg class="donut-mock-svg" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="38" fill="transparent" stroke="#118dff" stroke-width="16" stroke-dasharray="140 240" stroke-dashoffset="0"></circle>
+              <circle cx="50" cy="50" r="38" fill="transparent" stroke="#e66c37" stroke-width="16" stroke-dasharray="60 240" stroke-dashoffset="-140"></circle>
+              <circle cx="50" cy="50" r="38" fill="transparent" stroke="#744ec2" stroke-width="16" stroke-dasharray="40 240" stroke-dashoffset="-200"></circle>
+            </svg>
+          </div>
+        `
+      },
+      table: {
+        title: "Table / Matrix Grid",
+        width: 560,
+        height: 360,
+        render: (v) => `
+          <div class="visual-header"><span>${escHtml(v.title)}</span><span style="opacity: 0.5;">Table / Matrix</span></div>
+          <div class="visual-body" style="padding: 8px; justify-content: flex-start; align-items: stretch;">
+            <div class="table-mock-container">
+              <div class="table-mock-header">
+                <div>Category</div>
+                <div>Sub-Category</div>
+                <div class="cell-num">Sales Amount</div>
+                <div class="cell-num">% Share</div>
+              </div>
+              <div class="table-mock-row">
+                <div><span class="status-dot" style="background: #118dff;"></span>Beverages</div>
+                <div>Coffee & Tea</div>
+                <div class="cell-num">$42,850</div>
+                <div class="cell-num">34.2%</div>
+              </div>
+              <div class="table-mock-row">
+                <div><span class="status-dot" style="background: #118dff;"></span>Beverages</div>
+                <div>Sparkling Juice</div>
+                <div class="cell-num">$18,420</div>
+                <div class="cell-num">14.7%</div>
+              </div>
+              <div class="table-mock-row">
+                <div><span class="status-dot" style="background: #e66c37;"></span>Bakery</div>
+                <div>Artisan Bread</div>
+                <div class="cell-num">$26,110</div>
+                <div class="cell-num">20.8%</div>
+              </div>
+              <div class="table-mock-row">
+                <div><span class="status-dot" style="background: #e66c37;"></span>Bakery</div>
+                <div>Pastries</div>
+                <div class="cell-num">$15,900</div>
+                <div class="cell-num">12.7%</div>
+              </div>
+              <div class="table-mock-row">
+                <div><span class="status-dot" style="background: #744ec2;"></span>Produce</div>
+                <div>Organic Fruits</div>
+                <div class="cell-num">$22,040</div>
+                <div class="cell-num">17.6%</div>
+              </div>
+              <div class="table-mock-row" style="background: #f1f5f9; font-weight: 700; border-top: 1px solid #cbd5e1;">
+                <div>Total</div>
+                <div>All Items</div>
+                <div class="cell-num">$125,320</div>
+                <div class="cell-num">100.0%</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      horizontalComboChart: {
+        title: "Monthly Line & Bar Combo",
+        width: 600,
+        height: 320,
+        render: (v) => `
+          <div class="visual-header"><span>${escHtml(v.title)}</span><span style="opacity: 0.5;">Combo (Time Series Jan - Dec)</span></div>
+          <div class="visual-body" style="padding: 10px; justify-content: flex-start; align-items: stretch;">
+            <div style="display: flex; justify-content: flex-end; gap: 14px; font-size: 10px; color: #64748b; margin-bottom: 6px;">
+              <span><span style="display:inline-block; width:10px; height:8px; background:#118dff; border-radius:1px; margin-right:4px;"></span>Monthly Units (Bar)</span>
+              <span><span style="display:inline-block; width:12px; height:2px; background:#e66c37; vertical-align:middle; margin-right:4px;"></span>Target / Trend (Line)</span>
+            </div>
+            <svg viewBox="0 0 540 220" style="width: 100%; height: 100%;">
+              <!-- Background Horizontal Grid lines -->
+              <line x1="35" y1="35" x2="525" y2="35" stroke="#f1f5f9" stroke-width="1"/>
+              <line x1="35" y1="80" x2="525" y2="80" stroke="#f1f5f9" stroke-width="1"/>
+              <line x1="35" y1="125" x2="525" y2="125" stroke="#f1f5f9" stroke-width="1"/>
+              <line x1="35" y1="170" x2="525" y2="170" stroke="#cbd5e1" stroke-width="1.5"/>
+
+              <!-- Left Y-Axis Labels -->
+              <text x="28" y="39" font-size="9" fill="#94a3b8" text-anchor="end">150</text>
+              <text x="28" y="84" font-size="9" fill="#94a3b8" text-anchor="end">100</text>
+              <text x="28" y="129" font-size="9" fill="#94a3b8" text-anchor="end">50</text>
+              <text x="28" y="174" font-size="9" fill="#94a3b8" text-anchor="end">0</text>
+
+              <!-- Monthly Vertical Bars (Jan - Dec) -->
+              <!-- Jan -->
+              <rect x="46" y="115" width="18" height="55" rx="2" fill="#118dff"/>
+              <text x="55" y="186" font-size="9" fill="#64748b" text-anchor="middle">Jan</text>
+
+              <!-- Feb -->
+              <rect x="86" y="100" width="18" height="70" rx="2" fill="#118dff"/>
+              <text x="95" y="186" font-size="9" fill="#64748b" text-anchor="middle">Feb</text>
+
+              <!-- Mar -->
+              <rect x="126" y="75" width="18" height="95" rx="2" fill="#118dff"/>
+              <text x="135" y="186" font-size="9" fill="#64748b" text-anchor="middle">Mar</text>
+
+              <!-- Apr -->
+              <rect x="166" y="90" width="18" height="80" rx="2" fill="#118dff"/>
+              <text x="175" y="186" font-size="9" fill="#64748b" text-anchor="middle">Apr</text>
+
+              <!-- May -->
+              <rect x="206" y="60" width="18" height="110" rx="2" fill="#118dff"/>
+              <text x="215" y="186" font-size="9" fill="#64748b" text-anchor="middle">May</text>
+
+              <!-- Jun -->
+              <rect x="246" y="45" width="18" height="125" rx="2" fill="#118dff"/>
+              <text x="255" y="186" font-size="9" fill="#64748b" text-anchor="middle">Jun</text>
+
+              <!-- Jul -->
+              <rect x="286" y="55" width="18" height="115" rx="2" fill="#118dff"/>
+              <text x="295" y="186" font-size="9" fill="#64748b" text-anchor="middle">Jul</text>
+
+              <!-- Aug -->
+              <rect x="326" y="35" width="18" height="135" rx="2" fill="#118dff"/>
+              <text x="335" y="186" font-size="9" fill="#64748b" text-anchor="middle">Aug</text>
+
+              <!-- Sep -->
+              <rect x="366" y="45" width="18" height="125" rx="2" fill="#118dff"/>
+              <text x="375" y="186" font-size="9" fill="#64748b" text-anchor="middle">Sep</text>
+
+              <!-- Oct -->
+              <rect x="406" y="25" width="18" height="145" rx="2" fill="#118dff"/>
+              <text x="415" y="186" font-size="9" fill="#64748b" text-anchor="middle">Oct</text>
+
+              <!-- Nov -->
+              <rect x="446" y="20" width="18" height="150" rx="2" fill="#118dff"/>
+              <text x="455" y="186" font-size="9" fill="#64748b" text-anchor="middle">Nov</text>
+
+              <!-- Dec -->
+              <rect x="486" y="10" width="18" height="160" rx="2" fill="#118dff"/>
+              <text x="495" y="186" font-size="9" fill="#64748b" text-anchor="middle">Dec</text>
+
+              <!-- Time Series Continuous Combo Line across Jan - Dec -->
+              <polyline points="55,110 95,95 135,70 175,85 215,55 255,40 295,50 335,30 375,40 415,20 455,16 495,8" 
+                fill="none" stroke="#e66c37" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Data Markers along the Line -->
+              <circle cx="55" cy="110" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="95" cy="95" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="135" cy="70" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="175" cy="85" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="215" cy="55" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="255" cy="40" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="295" cy="50" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="335" cy="30" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="375" cy="40" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="415" cy="20" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="455" cy="16" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="495" cy="8" r="4" fill="#e66c37" stroke="#fff" stroke-width="1.5"/>
+            </svg>
+          </div>
+        `
+      },
+      stackedRankingChart: {
+        title: "Stacked Ranking",
+        width: 480,
+        height: 300,
+        render: (v) => `
+          <div class="visual-header"><span>${escHtml(v.title)}</span><span style="opacity: 0.5;">Stacked Ranking (Ordered)</span></div>
+          <div class="visual-body" style="padding: 10px; justify-content: flex-start; align-items: stretch;">
+            <svg viewBox="0 0 420 220" style="width: 100%; height: 100%;">
+              <!-- Y-Axis Category Labels -->
+              <text x="102" y="37" font-size="13" font-weight="500" fill="#525f7f" text-anchor="end">Government</text>
+              <text x="102" y="73" font-size="13" font-weight="500" fill="#525f7f" text-anchor="end">Nonprofit</text>
+              <text x="102" y="109" font-size="13" font-weight="500" fill="#525f7f" text-anchor="end">Foundation</text>
+              <text x="102" y="145" font-size="13" font-weight="500" fill="#525f7f" text-anchor="end">Consulting</text>
+              <text x="102" y="181" font-size="13" font-weight="500" fill="#525f7f" text-anchor="end">Other</text>
+
+              <!-- Ranked Horizontal Bars -->
+              <!-- #1: Government (89) -->
+              <rect x="110" y="20" width="218" height="25" rx="2" fill="#2b73db"/>
+              <text x="335" y="32" font-size="15" font-weight="800" fill="#2b73db">89</text>
+              <text x="335" y="44" font-size="11" font-weight="700" fill="#2b73db">people</text>
+
+              <!-- #2: Nonprofit (57) -->
+              <rect x="110" y="56" width="140" height="25" rx="2" fill="#2b73db"/>
+              <text x="257" y="74" font-size="15" font-weight="800" fill="#2b73db">57</text>
+
+              <!-- #3: Foundation (37) -->
+              <rect x="110" y="92" width="91" height="25" rx="2" fill="#2b73db"/>
+              <text x="208" y="110" font-size="15" font-weight="800" fill="#2b73db">37</text>
+
+              <!-- #4: Consulting (28) -->
+              <rect x="110" y="128" width="69" height="25" rx="2" fill="#2b73db"/>
+              <text x="186" y="146" font-size="15" font-weight="800" fill="#2b73db">28</text>
+
+              <!-- #5: Other (19) -->
+              <rect x="110" y="164" width="47" height="25" rx="2" fill="#2b73db"/>
+              <text x="164" y="182" font-size="15" font-weight="800" fill="#2b73db">19</text>
+
+              <!-- Bottom X-Axis line & ticks -->
+              <line x1="110" y1="196" x2="355" y2="196" stroke="#cbd5e1" stroke-width="1.5"/>
+              <line x1="110" y1="196" x2="110" y2="201" stroke="#cbd5e1" stroke-width="1.5"/>
+              <line x1="232" y1="196" x2="232" y2="201" stroke="#cbd5e1" stroke-width="1.5"/>
+              <line x1="355" y1="196" x2="355" y2="201" stroke="#cbd5e1" stroke-width="1.5"/>
+
+              <text x="110" y="213" font-size="11" fill="#718096" text-anchor="middle">0</text>
+              <text x="355" y="213" font-size="11" fill="#718096" text-anchor="middle">100</text>
+            </svg>
+          </div>
+        `
+      },
+      filterPanelList: {
+        title: "Filter Panel Mockup",
+        width: 270,
+        height: 540,
+        render: (v) => {
+          const items = v.items || [
+            'Column 1', 'Column 2', 'Column 3', 'Column 4', 'Column 5',
+            'Column 6', 'Column 7', 'Column 8', 'Column 9', 'Column 10'
+          ];
+          const cardsHtml = items.map((item, idx) => `
+            <div class="filter-card-item">
+              <span class="filter-card-num">#${idx + 1}</span>
+              <input type="text" class="filter-card-input" data-index="${idx}" value="${escHtml(item)}">
+              <span class="filter-card-badge">All</span>
+            </div>
+          `).join('');
+
+          return `
+            <div class="visual-header" style="background: #eef2f6;">
+              <span>${escHtml(v.title)}</span>
+              <span style="font-size: 10px; background: #cbd5e1; padding: 1px 6px; border-radius: 8px;">10 Filters</span>
+            </div>
+            <div class="visual-body" style="padding: 8px; justify-content: flex-start; align-items: stretch;">
+              <div class="filter-panel-mock">
+                <div class="filter-panel-header">
+                  <span>Filters on this page</span>
+                  <span style="font-size: 10px; color: #94a3b8;">✎ Type to edit</span>
+                </div>
+                ${cardsHtml}
+              </div>
+            </div>
+          `;
+        }
+      },
+      textbox: {
+        title: "Report Notes",
+        width: 480,
+        height: 200,
+        render: (v) => {
+          if (v.height <= 50) {
+            return `
+              <div class="visual-header" style="height: 100%; border-bottom: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-weight: 700; font-size: 13px; background: #f8fafc;">
+                <span>${escHtml(v.title)}</span>
+                <span style="opacity: 0.5; font-size: 11px; font-weight: normal;">Textbox Header / Footer</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="visual-header"><span>${escHtml(v.title)}</span><span style="opacity: 0.5;">Textbox</span></div>
+            <div class="visual-body">
+              <div class="textbox-preview">
+                <strong>Executive Summary:</strong><br>
+                Performance metrics across all regions reflect ongoing optimization. Cross-filtering isolated via visual interactions.
+              </div>
+            </div>
+          `;
+        }
+      },
+      container: {
+        title: "Visual Group Container",
+        width: 600,
+        height: 400,
+        render: (v) => `
+          <div class="visual-header" style="background: rgba(17,141,255,0.06);"><span>${escHtml(v.title)}</span><span style="opacity: 0.5;">Group</span></div>
+          <div class="visual-body" style="background: rgba(240,244,248,0.3); border: 2px dashed #b5c7da;">
+            <span style="font-size: 11px; color: #8898aa;">Group Bounding Box</span>
+          </div>
+        `
+      }
+    };
+
+    // --- Helper: Generate 20-char Hex ID (Power BI Format) ---
+    function generatePbiId() {
+      const chars = '0123456789abcdef';
+      let result = '';
+      for (let i = 0; i < 20; i++) {
+        result += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return result;
+    }
+
+    // --- Add Visual ---
+    function addVisual(type = 'cardVisual', customProps = {}) {
+      const preset = VISUAL_PRESETS[type] || VISUAL_PRESETS.cardVisual;
+      const count = visuals.length + 1;
+      const id = customProps.id || generatePbiId();
+
+      // Cascade position nicely
+      const offset = (visuals.length % 8) * 30;
+      const newVisual = {
+        id: id,
+        type: type,
+        title: customProps.title || `${preset.title} ${count}`,
+        x: customProps.x !== undefined ? customProps.x : snap(60 + offset),
+        y: customProps.y !== undefined ? customProps.y : snap(60 + offset),
+        width: customProps.width || preset.width,
+        height: customProps.height || preset.height,
+        z: customProps.z || (visuals.length + 1) * 1000,
+        tabOrder: customProps.tabOrder || (visuals.length + 1) * 1000,
+        items: customProps.items ? [...customProps.items] : (type === 'filterPanelList' ? [
+          'Column 1', 'Column 2', 'Column 3', 'Column 4', 'Column 5',
+          'Column 6', 'Column 7', 'Column 8', 'Column 9', 'Column 10'
+        ] : undefined)
+      };
+
+      visuals.push(newVisual);
+      renderVisualElement(newVisual);
+      selectVisual(newVisual.id);
+      updateLayersList();
+      showToast(`Added ${newVisual.title}`);
+    }
+
+    // --- Render Visual DOM Element ---
+    function renderVisualElement(v) {
+      let el = document.getElementById(`vis-${v.id}`);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = `vis-${v.id}`;
+        el.className = 'canvas-visual';
+        el.setAttribute('data-id', v.id);
+
+        // Add 8 resize handles
+        ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach(dir => {
+          const handle = document.createElement('div');
+          handle.className = `resize-handle handle-${dir}`;
+          handle.setAttribute('data-dir', dir);
+          el.appendChild(handle);
+        });
+
+        // Event Listeners for Dragging & Handle Resizing
+        el.addEventListener('pointerdown', (e) => onVisualPointerDown(e, v.id));
+        canvas.appendChild(el);
+      }
+
+      // Update Styles & Position
+      el.style.left = `${v.x}px`;
+      el.style.top = `${v.y}px`;
+      el.style.width = `${v.width}px`;
+      el.style.height = `${v.height}px`;
+      el.style.zIndex = v.z;
+
+      // Render Inner Visual Content
+      const preset = VISUAL_PRESETS[v.type] || VISUAL_PRESETS.cardVisual;
+      const innerContent = preset.render(v);
+      
+      // Preserve handles while updating content
+      const handles = Array.from(el.querySelectorAll('.resize-handle'));
+      el.innerHTML = innerContent;
+      handles.forEach(h => el.appendChild(h));
+      el.querySelectorAll('.filter-card-input').forEach(inp => {
+        const idx = parseInt(inp.getAttribute('data-index'), 10);
+        inp.addEventListener('pointerdown', (e) => e.stopPropagation());
+        inp.addEventListener('mousedown', (e) => e.stopPropagation());
+        inp.addEventListener('input', () => updateFilterItem(v.id, idx, inp.value));
+      });
+
+      if (v.id === selectedVisualId) {
+        el.classList.add('selected');
+      } else {
+        el.classList.remove('selected');
+      }
+    }
+
+    // --- Selection ---
+    function selectVisual(id) {
+      selectedVisualId = id;
+      document.querySelectorAll('.canvas-visual').forEach(el => {
+        el.classList.toggle('selected', el.getAttribute('data-id') === id);
+      });
+      updateLayersList();
+      updateFormattingPane();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.target === canvas) {
+        selectedVisualId = null;
+        document.querySelectorAll('.canvas-visual').forEach(el => el.classList.remove('selected'));
+        updateLayersList();
+        updateFormattingPane();
+      }
+    });
+
+    // --- Pointer Drag & Resize Engine ---
+    let dragAction = null; // { mode: 'move'|'resize', id, startX, startY, origX, origY, origW, origH, dir }
+
+    function onVisualPointerDown(e, id) {
+      // Don't drag if user is typing or clicking into an input box
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+        selectVisual(id);
+        return;
+      }
+
+      e.stopPropagation();
+      selectVisual(id);
+
+      const target = e.target;
+      const v = visuals.find(item => item.id === id);
+      if (!v) return;
+
+      const isHandle = target.classList.contains('resize-handle');
+      const dir = isHandle ? target.getAttribute('data-dir') : null;
+
+      dragAction = {
+        mode: isHandle ? 'resize' : 'move',
+        id: id,
+        dir: dir,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: v.x,
+        origY: v.y,
+        origW: v.width,
+        origH: v.height
+      };
+
+      window.addEventListener('pointermove', onWindowPointerMove);
+      window.addEventListener('pointerup', onWindowPointerUp);
+    }
+
+    function onWindowPointerMove(e) {
+      if (!dragAction) return;
+
+      const v = visuals.find(item => item.id === dragAction.id);
+      if (!v) return;
+
+      // Account for canvas scale factor
+      const deltaX = (e.clientX - dragAction.startX) / currentScale;
+      const deltaY = (e.clientY - dragAction.startY) / currentScale;
+
+      if (dragAction.mode === 'move') {
+        let newX = dragAction.origX + deltaX;
+        let newY = dragAction.origY + deltaY;
+
+        // Apply grid snapping & clamping
+        newX = snap(newX);
+        newY = snap(newY);
+
+        v.x = Math.max(0, Math.min(CANVAS_WIDTH - v.width, newX));
+        v.y = Math.max(0, Math.min(CANVAS_HEIGHT - v.height, newY));
+      } else if (dragAction.mode === 'resize') {
+        const dir = dragAction.dir;
+        let newX = dragAction.origX;
+        let newY = dragAction.origY;
+        let newW = dragAction.origW;
+        let newH = dragAction.origH;
+
+        if (dir.includes('e')) newW = Math.max(50, snap(dragAction.origW + deltaX));
+        if (dir.includes('s')) newH = Math.max(40, snap(dragAction.origH + deltaY));
+        if (dir.includes('w')) {
+          const potW = Math.max(50, snap(dragAction.origW - deltaX));
+          newX = snap(dragAction.origX + (dragAction.origW - potW));
+          newW = potW;
+        }
+        if (dir.includes('n')) {
+          const potH = Math.max(40, snap(dragAction.origH - deltaY));
+          newY = snap(dragAction.origY + (dragAction.origH - potH));
+          newH = potH;
+        }
+
+        v.x = Math.max(0, newX);
+        v.y = Math.max(0, newY);
+        v.width = newW;
+        v.height = newH;
+      }
+
+      // Live Update Element & Formatting Pane Inputs
+      const el = document.getElementById(`vis-${v.id}`);
+      if (el) {
+        el.style.left = `${v.x}px`;
+        el.style.top = `${v.y}px`;
+        el.style.width = `${v.width}px`;
+        el.style.height = `${v.height}px`;
+      }
+      syncFormattingPaneInputs(v);
+    }
+
+    function onWindowPointerUp() {
+      if (dragAction) {
+        window.removeEventListener('pointermove', onWindowPointerMove);
+        window.removeEventListener('pointerup', onWindowPointerUp);
+        dragAction = null;
+        updateFormattingPane();
+      }
+    }
+
+    // --- Grid Snapping ---
+    function snap(val) {
+      if (!gridSnap || gridSnap <= 1) return Math.round(val);
+      return Math.round(val / gridSnap) * gridSnap;
+    }
+
+    function updateGridSnap() {
+      gridSnap = parseInt(document.getElementById('gridSnapSelect').value, 10);
+    }
+
+    function toggleGridLines() {
+      showGrid = !showGrid;
+      canvas.classList.toggle('show-grid', showGrid);
+      document.getElementById('gridLinesBtn').innerText = `Grid: ${showGrid ? 'ON' : 'OFF'}`;
+    }
+
+    // --- Zoom Engine ---
+    function updateZoom() {
+      const val = document.getElementById('zoomSelect').value;
+      if (val === 'fit') {
+        fitCanvasToWindow();
+      } else {
+        setCanvasScale(parseFloat(val));
+      }
+    }
+
+    function fitCanvasToWindow() {
+      const padding = 80;
+      const availW = viewport.clientWidth - padding;
+      const availH = viewport.clientHeight - padding;
+      const scaleX = availW / CANVAS_WIDTH;
+      const scaleY = availH / CANVAS_HEIGHT;
+      const scale = Math.min(scaleX, scaleY, 1.0);
+      setCanvasScale(scale);
+    }
+
+    function setCanvasScale(scale) {
+      currentScale = scale;
+      canvasWrapper.style.transform = `scale(${scale})`;
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('zoomSelect').value === 'fit') {
+        fitCanvasToWindow();
+      }
+    });
+
+    // --- Left Sidebar: Layers List ---
+    function updateLayersList() {
+      visualCountBadge.innerText = visuals.length;
+      layersList.innerHTML = '';
+
+      if (visuals.length === 0) {
+        layersList.innerHTML = '<div class="empty-state">No visuals on canvas.</div>';
+        return;
+      }
+
+      // Sort layers by z-index descending (top visuals first)
+      const sorted = [...visuals].sort((a, b) => b.z - a.z);
+
+      sorted.forEach(v => {
+        const item = document.createElement('div');
+        item.className = `layer-item ${v.id === selectedVisualId ? 'active' : ''}`;
+        item.onclick = () => selectVisual(v.id);
+
+        let icon = '📊';
+        if (v.type === 'cardVisual') icon = '💳';
+        if (v.type === 'advancedSlicerVisual') icon = '🎛️';
+        if (v.type === 'donutChart') icon = '🍩';
+        if (v.type === 'table') icon = '▦';
+        if (v.type === 'horizontalComboChart') icon = '☲';
+        if (v.type === 'stackedRankingChart') icon = '📶';
+        if (v.type === 'filterPanelList') icon = '🏷️';
+        if (v.type === 'textbox') icon = '📝';
+        if (v.type === 'container') icon = '🔲';
+
+        item.innerHTML = `
+          <div class="layer-info">
+            <span class="layer-icon">${icon}</span>
+            <span style="font-weight: 500;">${escHtml(v.title)}</span>
+          </div>
+          <div class="layer-actions">
+            <button class="layer-btn" title="Delete">✕</button>
+          </div>
+        `;
+        const delBtn = item.querySelector('.layer-btn');
+        if (delBtn) {
+          delBtn.addEventListener('click', (event) => deleteVisual(v.id, event));
+        }
+        layersList.appendChild(item);
+      });
+    }
+
+    // --- Filter Panel Items 2-Way Sync ---
+    function updateFilterItem(id, index, val) {
+      const v = visuals.find(item => item.id === id);
+      if (!v || !v.items) return;
+      v.items[index] = val;
+
+      // Update Canvas Input if not active
+      const canvasInput = document.querySelector(`#vis-${id} .filter-card-input[data-index="${index}"]`);
+      if (canvasInput && canvasInput !== document.activeElement) {
+        canvasInput.value = val;
+      }
+
+      // Update Formatting Pane Input if not active
+      const paneInput = document.getElementById(`paneFilterItem-${index}`);
+      if (paneInput && paneInput !== document.activeElement) {
+        paneInput.value = val;
+      }
+    }
+
+    // --- Formatting Pane (Power BI Style Two-Way Binding) ---
+    function updateFormattingPane() {
+      const v = visuals.find(item => item.id === selectedVisualId);
+      if (!v) {
+        formattingPane.innerHTML = `
+          <div class="empty-state">
+            Select or add a visual on the canvas to configure position and formatting properties.
+          </div>
+        `;
+        return;
+      }
+
+      const pbirPosJson = JSON.stringify({
+        position: {
+          x: v.x,
+          y: v.y,
+          z: v.z,
+          height: v.height,
+          width: v.width,
+          tabOrder: v.tabOrder
+        }
+      }, null, 2);
+
+      let filterPanelSection = '';
+      if (v.type === 'filterPanelList' && v.items) {
+        const filterRows = v.items.map((item, idx) => `
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); width: 22px; text-align: right;">#${idx + 1}</span>
+            <input type="text" id="paneFilterItem-${idx}" data-filter-idx="${idx}" class="input-box" value="${escHtml(item)}">
+          </div>
+        `).join('');
+
+        filterPanelSection = `
+          <div class="section-card">
+            <div class="section-title">Filter Panel Fields (10 Items)</div>
+            <div style="display: flex; flex-direction: column;">
+              ${filterRows}
+            </div>
+          </div>
+        `;
+      }
+
+      formattingPane.innerHTML = `
+        <div class="section-card">
+          <div class="section-title">Visual Identity</div>
+          <div class="form-group full" style="margin-bottom: 10px;">
+            <label>Visual Title / Display Label</label>
+            <input type="text" id="propTitle" class="input-box" value="${escHtml(v.title)}" oninput="onPropChange('title', this.value)">
+          </div>
+          <div class="form-group full">
+            <label>Visual Type</label>
+            <select id="propType" class="input-box" onchange="onPropChange('type', this.value)">
+              <option value="cardVisual" ${v.type === 'cardVisual' ? 'selected' : ''}>Card (KPI)</option>
+              <option value="advancedSlicerVisual" ${v.type === 'advancedSlicerVisual' ? 'selected' : ''}>Button Slicer</option>
+              <option value="donutChart" ${v.type === 'donutChart' ? 'selected' : ''}>Donut Chart</option>
+              <option value="table" ${v.type === 'table' ? 'selected' : ''}>Table / Matrix Grid</option>
+              <option value="horizontalComboChart" ${v.type === 'horizontalComboChart' ? 'selected' : ''}>Horizontal Line / Bar Combo</option>
+              <option value="stackedRankingChart" ${v.type === 'stackedRankingChart' ? 'selected' : ''}>Vertical Stacked Ranking</option>
+              <option value="filterPanelList" ${v.type === 'filterPanelList' ? 'selected' : ''}>Filter Panel (10 Items)</option>
+              <option value="textbox" ${v.type === 'textbox' ? 'selected' : ''}>Textbox</option>
+              <option value="container" ${v.type === 'container' ? 'selected' : ''}>Group Container</option>
+            </select>
+          </div>
+        </div>
+
+        ${filterPanelSection}
+
+        <div class="section-card">
+          <div class="section-title">Position & Size (Canvas Units)</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Horizontal (X px)</label>
+              <input type="number" id="propX" class="input-box" value="${v.x}" step="1" oninput="onPropChange('x', parseFloat(this.value))">
+            </div>
+            <div class="form-group">
+              <label>Vertical (Y px)</label>
+              <input type="number" id="propY" class="input-box" value="${v.y}" step="1" oninput="onPropChange('y', parseFloat(this.value))">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Width (px)</label>
+              <input type="number" id="propW" class="input-box" value="${v.width}" min="20" step="1" oninput="onPropChange('width', parseFloat(this.value))">
+            </div>
+            <div class="form-group">
+              <label>Height (px)</label>
+              <input type="number" id="propH" class="input-box" value="${v.height}" min="20" step="1" oninput="onPropChange('height', parseFloat(this.value))">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Layer Order (Z)</label>
+              <input type="number" id="propZ" class="input-box" value="${v.z}" step="1000" oninput="onPropChange('z', parseInt(this.value, 10))">
+            </div>
+            <div class="form-group">
+              <label>Tab Order</label>
+              <input type="number" id="propTab" class="input-box" value="${v.tabOrder}" step="1000" oninput="onPropChange('tabOrder', parseInt(this.value, 10))">
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">PBIR Container JSON</div>
+          <div class="code-preview" id="codePreviewBox">${escHtml(pbirPosJson)}</div>
+          <div style="margin-top: 10px; display: flex; gap: 6px;">
+            <button class="btn btn-primary" style="flex: 1; justify-content: center;" onclick="copyPbirPositionJson()">Copy Position JSON</button>
+            <button class="btn" id="btnDeleteSelectedVisual" style="color: #ff6b6b;">Delete</button>
+          </div>
+        </div>
+      `;
+      formattingPane.querySelectorAll('[data-filter-idx]').forEach(inp => {
+        const idx = parseInt(inp.getAttribute('data-filter-idx'), 10);
+        inp.addEventListener('input', () => updateFilterItem(v.id, idx, inp.value));
+      });
+      const delSelectedBtn = document.getElementById('btnDeleteSelectedVisual');
+      if (delSelectedBtn) {
+        delSelectedBtn.addEventListener('click', () => deleteVisual(v.id));
+      }
+    }
+
+    function syncFormattingPaneInputs(v) {
+      const propX = document.getElementById('propX');
+      const propY = document.getElementById('propY');
+      const propW = document.getElementById('propW');
+      const propH = document.getElementById('propH');
+      const codeBox = document.getElementById('codePreviewBox');
+
+      if (propX) propX.value = Math.round(v.x);
+      if (propY) propY.value = Math.round(v.y);
+      if (propW) propW.value = Math.round(v.width);
+      if (propH) propH.value = Math.round(v.height);
+
+      if (codeBox) {
+        codeBox.innerText = JSON.stringify({
+          position: {
+            x: Math.round(v.x * 10) / 10,
+            y: Math.round(v.y * 10) / 10,
+            z: v.z,
+            height: Math.round(v.height * 10) / 10,
+            width: Math.round(v.width * 10) / 10,
+            tabOrder: v.tabOrder
+          }
+        }, null, 2);
+      }
+    }
+
+    function onPropChange(prop, val) {
+      const v = visuals.find(item => item.id === selectedVisualId);
+      if (!v) return;
+
+      if (prop === 'title') v.title = val;
+      if (prop === 'type') {
+        v.type = val;
+        if (v.type === 'filterPanelList' && !v.items) {
+          v.items = [
+            'Column 1', 'Column 2', 'Column 3', 'Column 4', 'Column 5',
+            'Column 6', 'Column 7', 'Column 8', 'Column 9', 'Column 10'
+          ];
+        }
+        updateFormattingPane();
+      }
+      if (prop === 'x') v.x = Math.max(0, isNaN(val) ? 0 : val);
+      if (prop === 'y') v.y = Math.max(0, isNaN(val) ? 0 : val);
+      if (prop === 'width') v.width = Math.max(20, isNaN(val) ? 40 : val);
+      if (prop === 'height') v.height = Math.max(20, isNaN(val) ? 30 : val);
+      if (prop === 'z') v.z = isNaN(val) ? 1000 : val;
+      if (prop === 'tabOrder') v.tabOrder = isNaN(val) ? 1000 : val;
+
+      renderVisualElement(v);
+      updateLayersList();
+
+      const codeBox = document.getElementById('codePreviewBox');
+      if (codeBox) {
+        codeBox.innerText = JSON.stringify({
+          position: {
+            x: v.x,
+            y: v.y,
+            z: v.z,
+            height: v.height,
+            width: v.width,
+            tabOrder: v.tabOrder
+          }
+        }, null, 2);
+      }
+    }
+
+    // --- Delete & Duplicate ---
+    function deleteVisual(id, event) {
+      if (event) event.stopPropagation();
+      visuals = visuals.filter(v => v.id !== id);
+      const el = document.getElementById(`vis-${id}`);
+      if (el) el.remove();
+
+      if (selectedVisualId === id) {
+        selectedVisualId = visuals.length > 0 ? visuals[0].id : null;
+      }
+      updateLayersList();
+      updateFormattingPane();
+      showToast("Visual removed");
+    }
+
+    function duplicateSelectedVisual() {
+      const v = visuals.find(item => item.id === selectedVisualId);
+      if (!v) return;
+
+      addVisual(v.type, {
+        title: `${v.title} (Copy)`,
+        x: Math.min(CANVAS_WIDTH - v.width, v.x + 30),
+        y: Math.min(CANVAS_HEIGHT - v.height, v.y + 30),
+        width: v.width,
+        height: v.height,
+        z: v.z + 1000,
+        tabOrder: v.tabOrder + 1000,
+        items: v.items ? [...v.items] : undefined
+      });
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+      if (selectedVisualId) {
+        const v = visuals.find(item => item.id === selectedVisualId);
+        if (!v) return;
+
+        const shift = e.shiftKey ? 10 : 1;
+        if (e.key === 'ArrowLeft') { v.x = Math.max(0, v.x - shift); renderVisualElement(v); syncFormattingPaneInputs(v); e.preventDefault(); }
+        if (e.key === 'ArrowRight') { v.x = Math.min(CANVAS_WIDTH - v.width, v.x + shift); renderVisualElement(v); syncFormattingPaneInputs(v); e.preventDefault(); }
+        if (e.key === 'ArrowUp') { v.y = Math.max(0, v.y - shift); renderVisualElement(v); syncFormattingPaneInputs(v); e.preventDefault(); }
+        if (e.key === 'ArrowDown') { v.y = Math.min(CANVAS_HEIGHT - v.height, v.y + shift); renderVisualElement(v); syncFormattingPaneInputs(v); e.preventDefault(); }
+        if (e.key === 'Delete' || e.key === 'Backspace') { deleteVisual(selectedVisualId); e.preventDefault(); }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'd') { duplicateSelectedVisual(); e.preventDefault(); }
+      }
+    });
+
+    // --- Template Data from PBIR_template.json ---
+    const PBIR_TEMPLATE_DATA = {
+      canvas: {
+        width: 1920,
+        height: 1080,
+        aspectRatio: "16:9"
+      },
+      visuals: [
+        {
+          name: "a31d22ffdaddc7920d3c",
+          title: "Filter Panel",
+          visualType: "filterPanelList",
+          position: {
+            x: 1650,
+            y: 0,
+            z: 1000,
+            height: 1080,
+            width: 270,
+            tabOrder: 1000
+          },
+          items: [
+            "Column 1",
+            "Column 2",
+            "Column 3",
+            "Column 4",
+            "Column 5",
+            "Column 6",
+            "Column 7",
+            "Column 8",
+            "Column 9",
+            "Column 10"
+          ]
+        },
+        {
+          name: "17bf27454c8b458636e7",
+          title: "Report Title",
+          visualType: "textbox",
+          position: {
+            x: 0,
+            y: 0,
+            z: 2000,
+            height: 40,
+            width: 1650,
+            tabOrder: 2000
+          }
+        },
+        {
+          name: "646b153d3e8bb7cfa4a2",
+          title: "Refresh, sensitivity and contact info",
+          visualType: "textbox",
+          position: {
+            x: 0,
+            y: 1040,
+            z: 3000,
+            height: 40,
+            width: 1650,
+            tabOrder: 3000
+          }
+        },
+        {
+          name: "8dc38097404627b4155c",
+          title: "Total Units KPI 4",
+          visualType: "cardVisual",
+          position: {
+            x: 10,
+            y: 80,
+            z: 4000,
+            height: 180,
+            width: 320,
+            tabOrder: 4000
+          }
+        },
+        {
+          name: "df03830045bdc6d7278a",
+          title: "Total Units KPI 5",
+          visualType: "cardVisual",
+          position: {
+            x: 10,
+            y: 310,
+            z: 5000,
+            height: 180,
+            width: 320,
+            tabOrder: 5000
+          }
+        },
+        {
+          name: "3551550e5a496af1ce95",
+          title: "Monthly Line & Bar Combo 7",
+          visualType: "horizontalComboChart",
+          position: {
+            x: 360,
+            y: 80,
+            z: 7000,
+            height: 440,
+            width: 860,
+            tabOrder: 7000
+          }
+        },
+        {
+          name: "ba49ac109ca4ed1880b4",
+          title: "Stacked Ranking 7",
+          visualType: "stackedRankingChart",
+          position: {
+            x: 10,
+            y: 570,
+            z: 7000,
+            height: 460,
+            width: 320,
+            tabOrder: 7000
+          }
+        },
+        {
+          name: "17da1c6f676ab2edddcb",
+          title: "Color Breakdown 8",
+          visualType: "donutChart",
+          position: {
+            x: 1240,
+            y: 80,
+            z: 8000,
+            height: 440,
+            width: 380,
+            tabOrder: 8000
+          }
+        },
+        {
+          name: "f40c6d0b607c57d41e9a",
+          title: "Table / Matrix Grid 9",
+          visualType: "table",
+          position: {
+            x: 360,
+            y: 570,
+            z: 9000,
+            height: 460,
+            width: 1260,
+            tabOrder: 9000
+          }
+        }
+      ]
+    };
+
+    function clearCanvasVisuals() {
+      visuals.forEach(v => {
+        const el = document.getElementById(`vis-${v.id}`);
+        if (el) el.remove();
+      });
+      visuals = [];
+      selectedVisualId = null;
+      updateLayersList();
+      updateFormattingPane();
+    }
+
+    function loadFromTemplateData(data) {
+      clearCanvasVisuals();
+      if (!data || !data.visuals || !Array.isArray(data.visuals)) return;
+
+      data.visuals.forEach(item => {
+        const pos = item.position || {};
+        addVisual(item.visualType || 'cardVisual', {
+          id: item.name,
+          title: item.title,
+          x: pos.x !== undefined ? pos.x : 0,
+          y: pos.y !== undefined ? pos.y : 0,
+          width: pos.width,
+          height: pos.height,
+          z: pos.z,
+          tabOrder: pos.tabOrder,
+          items: item.items
+        });
+      });
+
+      if (data.visuals.length > 0) {
+        selectVisual(data.visuals[0].name);
+      }
+    }
+
+    // --- Preset: Default PBIR Template Layout ---
+    function loadPbirTemplatePreset() {
+      loadFromTemplateData(PBIR_TEMPLATE_DATA);
+      showToast("Loaded PBIR Template Layout");
+
+      if (window.location.protocol.startsWith('http')) {
+        fetch('templates/PBIR_template.json')
+          .then(res => res.ok ? res.json() : null)
+          .then(json => {
+            if (json && json.visuals) {
+              loadFromTemplateData(json);
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    // --- Preset: Solution Scenario 2 Layout ---
+    function loadSolutionScenario2Preset() {
+      clearCanvasVisuals();
+
+      // Add Solution Scenario 2 Visuals
+      addVisual('advancedSlicerVisual', { id: '3468e0e8cc29943fdf10', title: 'Top Category Slicer', x: 15, y: 29, width: 388, height: 69, z: 1000 });
+      addVisual('cardVisual',           { id: '16f429e7927e9e352725', title: 'Top KPI Card',         x: 18, y: 161, width: 638, height: 322, z: 2000 });
+      addVisual('donutChart',           { id: '0208a8e20462180717db', title: 'Top Donut Breakdown',  x: 712, y: 159, width: 480, height: 324, z: 3000 });
+      addVisual('textbox',              { id: '10e2994915eafd48932a', title: 'Solution Explanation', x: 1226, y: 130, width: 651, height: 324, z: 4000 });
+      addVisual('advancedSlicerVisual', { id: 'a87c57df77f106a690fe', title: 'Bottom Category Slicer', x: 389, y: 524, width: 388, height: 69, z: 5000 });
+      addVisual('cardVisual',           { id: 'ba013d9f7a151ef06e60', title: 'Bottom KPI Card',      x: 389, y: 620, width: 628, height: 294, z: 6000 });
+      addVisual('donutChart',           { id: '9299ffa468af4796fa93', title: 'Bottom Donut Breakdown', x: 1069, y: 597, width: 480, height: 325, z: 7000 });
+
+      selectVisual('3468e0e8cc29943fdf10');
+      showToast("Loaded Scenario 2 Solution Layout");
+    }
+
+    // --- Export / Import PBIR Modal ---
+    function openExportModal() {
+      const exportData = {
+        canvas: { width: CANVAS_WIDTH, height: CANVAS_HEIGHT, aspectRatio: "16:9" },
+        visuals: visuals.map(v => ({
+          name: v.id,
+          title: v.title,
+          visualType: v.type,
+          position: {
+            x: Math.round(v.x * 10) / 10,
+            y: Math.round(v.y * 10) / 10,
+            z: v.z,
+            height: Math.round(v.height * 10) / 10,
+            width: Math.round(v.width * 10) / 10,
+            tabOrder: v.tabOrder
+          },
+          items: v.items ? v.items : undefined
+        }))
+      };
+
+      document.getElementById('modalTitle').innerText = "PBIR Visual Positions Export";
+      const ta = document.getElementById('modalTextarea');
+      ta.readOnly = true;
+      ta.value = JSON.stringify(exportData, null, 2);
+      document.getElementById('modalImportBtn').style.display = 'none';
+      document.getElementById('modalCopyBtn').style.display = 'inline-flex';
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function openImportModal() {
+      document.getElementById('modalTitle').innerText = "Import PBIR Layout JSON";
+      const ta = document.getElementById('modalTextarea');
+      ta.readOnly = false;
+      ta.value = "";
+      ta.placeholder = "Paste PBIR layout JSON here (e.g., from PBIR_template.json)...";
+      document.getElementById('modalImportBtn').style.display = 'inline-flex';
+      document.getElementById('modalCopyBtn').style.display = 'none';
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function importJsonFromModal() {
+      try {
+        const text = document.getElementById('modalTextarea').value.trim();
+        if (!text) return;
+        const data = JSON.parse(text);
+        if (!data.visuals || !Array.isArray(data.visuals)) {
+          alert("Invalid layout JSON: Expected a root object with a 'visuals' array.");
+          return;
+        }
+        loadFromTemplateData(data);
+        closeModal();
+        showToast("Imported PBIR layout successfully!");
+      } catch (err) {
+        alert("Failed to parse JSON: " + err.message);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').style.display = 'none';
+    }
+
+    function copyModalContent() {
+      const text = document.getElementById('modalTextarea').value;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("JSON copied to clipboard!");
+      });
+    }
+
+    function copyPbirPositionJson() {
+      const v = visuals.find(item => item.id === selectedVisualId);
+      if (!v) return;
+
+      const pos = {
+        position: {
+          x: Math.round(v.x * 10) / 10,
+          y: Math.round(v.y * 10) / 10,
+          z: v.z,
+          height: Math.round(v.height * 10) / 10,
+          width: Math.round(v.width * 10) / 10,
+          tabOrder: v.tabOrder
+        }
+      };
+
+      navigator.clipboard.writeText(JSON.stringify(pos, null, 2)).then(() => {
+        showToast("Position block copied!");
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // --- Init ---
+    fitCanvasToWindow();
+    loadPbirTemplatePreset();
+  </script>
+</body>
+</html>

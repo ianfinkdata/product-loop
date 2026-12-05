@@ -1,0 +1,134 @@
+/// State machine lookup table defining the 6 canonical lifecycle states, stage progression, and cross-filter eligibility flags.
+table dim_opportunity_status
+	lineageTag: f8515758-6407-4b69-a4cb-f54e98ac9207
+
+	/// Primary key for the lifecycle stage (values 1 through 6).
+	column status_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 94dc035f-db83-4e5b-8b2a-3259663c86ad
+		summarizeBy: none
+		sourceColumn: status_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique uppercase programmatic code identifying the stage (e.g., DISCOVERY, SOLUTIONING, CLOSED_WON).
+	column status_code
+		dataType: string
+		lineageTag: 97713eeb-8662-4a06-a1e4-50cdc7e70309
+		summarizeBy: none
+		sourceColumn: status_code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Descriptive business label for the lifecycle stage displayed in user-facing reports.
+	column status_name
+		dataType: string
+		lineageTag: 80603ad3-fc51-4dfe-baea-39d47a1866d1
+		summarizeBy: none
+		sourceColumn: status_name
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"dim_opportunity_status","TableItemName":"Opportunity Status Group","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	/// High-level workflow group: Active Pipeline, Closed Won, Post-Pipeline Operational, or Inactive / Lost.
+	column lifecycle_group
+		dataType: string
+		lineageTag: 973b1278-674d-45f8-8a1f-5b278a70d98c
+		summarizeBy: none
+		sourceColumn: lifecycle_group
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Binary flag indicating whether opportunities in this status represent active open pipeline deals (1) or inactive/closed deals (0).
+	column is_in_active_pipeline
+		dataType: int64
+		formatString: 0
+		lineageTag: c32b968d-0b6d-41af-8d5c-9b158c984bee
+		summarizeBy: none
+		sourceColumn: is_in_active_pipeline
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Indicator flag designating successful closed-won stages (CLOSED_WON and ONBOARDED).
+	column is_closed_won
+		dataType: string
+		lineageTag: c7871bc5-7cd8-4000-860b-ace654df7783
+		summarizeBy: none
+		sourceColumn: is_closed_won
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Indicator flag specifying whether opportunities in this status participate in operational workflow action queues.
+	column has_open_actions
+		dataType: string
+		lineageTag: 7422c928-0d4d-4e52-9a99-e01a64f11901
+		summarizeBy: none
+		sourceColumn: has_open_actions
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Numeric sort order ensuring chronological lifecycle progression across visual axes and slicers.
+	column sort_order
+		dataType: string
+		lineageTag: 2702881e-f45b-4ec4-8c1e-74967daf9ac4
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Opportunity Status Group' =
+			SWITCH(
+				TRUE,
+				ISBLANK('dim_opportunity_status'[status_name]),
+				"(Blank)",
+				'dim_opportunity_status'[status_name] IN {"Closed Lost"},
+				"Closed Lost",
+				'dim_opportunity_status'[status_name] IN {"Onboarded - Active Customer"},
+				"W-Active",
+				'dim_opportunity_status'[status_name] IN {"Closed Won - Pending Onboarding"},
+				"W-Pending OB",
+				"Pipeline"
+			)
+		lineageTag: 9da38a71-6339-4856-b7a5-76518e7288ca
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata =
+				{
+				  "version": 0,
+				  "groupedColumns": [
+				    {
+				      "Column": {
+				        "Expression": {
+				          "SourceRef": {
+				            "Entity": "dim_opportunity_status"
+				          }
+				        },
+				        "Property": "status_name"
+				      }
+				    }
+				  ]
+				}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"d","Entity":"dim_opportunity_status"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"status_name"}}],"GroupItems":[{"DisplayName":"(Blank)","BlankDefaultPlaceholder":true},{"DisplayName":"Closed Lost","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"status_name"}}],"Values":[[{"Literal":{"Value":"'Closed Lost'"}}]]}}},{"DisplayName":"W-Active","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"status_name"}}],"Values":[[{"Literal":{"Value":"'Onboarded - Active Customer'"}}]]}}},{"DisplayName":"W-Pending OB","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"status_name"}}],"Values":[[{"Literal":{"Value":"'Closed Won - Pending Onboarding'"}}]]}}},{"DisplayName":"Pipeline"}]}
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_opportunity_status = m
+		mode: import
+		source =
+				let
+				    Source = DbTables,
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_opportunity_status")),
+				    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"status_id", "status_code", "status_name", "lifecycle_group", "is_in_active_pipeline", "is_closed_won", "has_open_actions", "sort_order"}, {"status_id", "status_code", "status_name", "lifecycle_group", "is_in_active_pipeline", "is_closed_won", "has_open_actions", "sort_order"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"status_id", Int64.Type}, {"is_in_active_pipeline", Int64.Type}, {"status_code", type text}, {"status_name", type text}, {"lifecycle_group", type text}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"status_id", "status_code", "status_name", "lifecycle_group", "is_in_active_pipeline", "is_closed_won", "has_open_actions", "sort_order"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

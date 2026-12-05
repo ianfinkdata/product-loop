@@ -1,0 +1,121 @@
+/// Financial outcome satellite table capturing booked ARR, recognized revenue schedules, and billing frequencies. Sparsely populated for Closed-Won, Onboarded, and late-stage deals.
+table dim_revenue
+	lineageTag: 10fb8f5e-495e-4dd4-8080-8ec4dcc758a9
+
+	/// Primary key for each revenue recognition schedule line item.
+	column revenue_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 126d25fc-a5ef-4022-ae78-ab777bd48ac2
+		summarizeBy: sum
+		sourceColumn: revenue_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Foreign key linking revenue records back to the central fact_opportunities spine.
+	column opportunity_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 02ca5945-c8c2-4829-a0df-a6247e131e50
+		summarizeBy: none
+		sourceColumn: opportunity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product revenue stream classification (e.g., Subscription ARR, Professional Services, Platform Add-on).
+	column revenue_stream
+		dataType: string
+		lineageTag: 8906ad45-2cd2-4e8e-a870-a6db47741c3b
+		summarizeBy: none
+		sourceColumn: revenue_stream
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoicing and billing frequency cadence (e.g., Annual, Quarterly, Monthly).
+	column billing_frequency
+		dataType: string
+		lineageTag: 48541154-b275-4778-a470-7ab8f397e525
+		summarizeBy: none
+		sourceColumn: billing_frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Accounting recognition status (e.g., Recognized, Scheduled, Deferred).
+	column recognition_status
+		dataType: string
+		lineageTag: 961960f6-1403-4561-871e-4825c87d8418
+		summarizeBy: none
+		sourceColumn: recognition_status
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Integer datekey (YYYYMMDD) specifying when revenue recognition occurs; joins to dim_calendar.
+	column recognition_datekey
+		dataType: int64
+		formatString: 0
+		lineageTag: e3c68552-062b-4854-9a2e-8755fcabb22e
+		summarizeBy: sum
+		sourceColumn: recognition_datekey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Commercial contract commitment term duration in months.
+	column contract_term_months
+		dataType: int64
+		formatString: 0
+		lineageTag: 09ad8aa0-a969-4303-9ada-24c0d0c43244
+		summarizeBy: sum
+		sourceColumn: contract_term_months
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Annual Recurring Revenue (ARR) contractually committed upon deal close.
+	column booked_arr
+		dataType: double
+		lineageTag: 42c78661-6852-427c-8850-381945ebf51a
+		summarizeBy: sum
+		sourceColumn: booked_arr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Monetary revenue recognized to date under standard revenue recognition policies.
+	column recognized_revenue
+		dataType: double
+		lineageTag: fef34331-f5c9-4b42-9ab7-991d888ac418
+		summarizeBy: sum
+		sourceColumn: recognized_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Balance of unearned revenue scheduled for recognition across future periods.
+	column deferred_revenue
+		dataType: double
+		lineageTag: ee5d26ad-d259-4146-8084-5cfdd4ba03f4
+		summarizeBy: sum
+		sourceColumn: deferred_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_revenue = m
+		mode: import
+		source =
+				let
+				    Source = DbTables,
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_revenue")),
+				    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"revenue_id", "opportunity_id", "revenue_stream", "billing_frequency", "recognition_status", "recognition_datekey", "contract_term_months", "booked_arr", "recognized_revenue", "deferred_revenue"}, {"revenue_id", "opportunity_id", "revenue_stream", "billing_frequency", "recognition_status", "recognition_datekey", "contract_term_months", "booked_arr", "recognized_revenue", "deferred_revenue"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"revenue_id", Int64.Type}, {"opportunity_id", Int64.Type}, {"recognition_datekey", Int64.Type}, {"contract_term_months", Int64.Type}, {"revenue_stream", type text}, {"billing_frequency", type text}, {"recognition_status", type text}, {"booked_arr", type number}, {"recognized_revenue", type number}, {"deferred_revenue", type number}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"revenue_id", "opportunity_id", "revenue_stream", "billing_frequency", "recognition_status", "recognition_datekey", "contract_term_months", "booked_arr", "recognized_revenue", "deferred_revenue"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.9.0/schema.json",
+  "position": {
+    "x": 1,
+    "y": 296,
+    "z": 3,
+    "height": 120,
+    "width": 323
+  },
+  "objects": {
+    "smallMultiplesLayout": [],
+    "value": [],
+    "layout": [],
+    "cardCalloutArea": [],
+    "label": [
+      {
+        "properties": {
+          "show": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ]
+  }
+}

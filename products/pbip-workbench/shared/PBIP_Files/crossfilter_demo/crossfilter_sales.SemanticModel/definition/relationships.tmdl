@@ -1,0 +1,25 @@
+relationship AutoDetected_7545cbc9-9abe-4968-a69b-c44e6ba2eebb
+	fromColumn: dim_comp.opportunity_id
+	toColumn: fact_opportunities.opportunity_id
+
+relationship AutoDetected_64e6b072-a7ca-417e-8754-00fa629c798f
+	fromColumn: dim_opportunity_actions.opportunity_id
+	toColumn: fact_opportunities.opportunity_id
+
+relationship AutoDetected_33ddc530-c33a-4bb4-a306-1045e5774dc8
+	fromColumn: dim_revenue.opportunity_id
+	toColumn: fact_opportunities.opportunity_id
+
+relationship AutoDetected_7c2da7c1-d726-46e8-b205-a642458548fa
+	fromColumn: fact_opportunities.status_id
+	toColumn: dim_opportunity_status.status_id
+
+relationship 0f82dd89-3209-cb0f-3dfb-77ce256a96ab
+	fromColumn: fact_opportunities.close_datekey
+	toColumn: dim_calendar.datekey
+
+relationship 98b77288-29dd-ca1f-3150-7c33bff7da91
+	isActive: false
+	fromColumn: fact_opportunities.created_datekey
+	toColumn: dim_calendar.datekey
+

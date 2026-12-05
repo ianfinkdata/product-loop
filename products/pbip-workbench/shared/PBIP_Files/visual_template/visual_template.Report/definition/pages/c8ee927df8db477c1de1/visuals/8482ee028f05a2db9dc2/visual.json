@@ -1,0 +1,303 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "8482ee028f05a2db9dc2",
+  "position": {
+    "x": 1610,
+    "y": 465,
+    "z": 12003,
+    "height": 465,
+    "width": 310,
+    "tabOrder": 12003
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Report Version"
+                    }
+                  },
+                  "Property": "Version"
+                }
+              },
+              "queryRef": "Report Version.Version",
+              "nativeQueryRef": "Version"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EnteredData_Colors"
+                    }
+                  },
+                  "Property": "BlueSum"
+                }
+              },
+              "queryRef": "EnteredData_Colors.BlueSum",
+              "nativeQueryRef": "Blue",
+              "displayName": "Blue"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EnteredData_Colors"
+                    }
+                  },
+                  "Property": "RedSum"
+                }
+              },
+              "queryRef": "EnteredData_Colors.RedSum",
+              "nativeQueryRef": "Red",
+              "displayName": "Red"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EnteredData_Colors"
+                    }
+                  },
+                  "Property": "GreenSum"
+                }
+              },
+              "queryRef": "EnteredData_Colors.GreenSum",
+              "nativeQueryRef": "Green",
+              "displayName": "Green"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EnteredData_Colors"
+                    }
+                  },
+                  "Property": "PurpleSum"
+                }
+              },
+              "queryRef": "EnteredData_Colors.PurpleSum",
+              "nativeQueryRef": "Purple",
+              "displayName": "Purple"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnFormatting": [
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "EnteredData_Colors.BlueSum"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "EnteredData_Colors.RedSum"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "EnteredData_Colors.GreenSum"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "EnteredData_Colors.PurpleSum"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'this visual has edit interactions turned off.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "e21f29797086f82022a3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Report Version"
+              }
+            },
+            "Property": "Version"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "7de39a11772490f0af56",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "EnteredData_Colors"
+              }
+            },
+            "Property": "BlueSum"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "16a14f203c4ca443a5e0",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "EnteredData_Colors"
+              }
+            },
+            "Property": "GreenSum"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0f68de12069b6db2ebbc",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "EnteredData_Colors"
+              }
+            },
+            "Property": "PurpleSum"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ea771e9ddf3d93c41f68",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "EnteredData_Colors"
+              }
+            },
+            "Property": "RedSum"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

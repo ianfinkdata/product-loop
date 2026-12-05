@@ -1,0 +1,125 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 287.24026913687408,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "dim_calendar",
+          "nodeLineageTag": "65e5d105-d081-4382-887d-d4e29fb39f90",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 866.9069358035407,
+            "y": 658.10739017015385
+          },
+          "nodeIndex": "dim_comp",
+          "nodeLineageTag": "b7ba4566-8aac-455a-aa07-850d4d221a16",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 30,
+            "y": 468.4830847375938
+          },
+          "nodeIndex": "dim_opportunity_actions",
+          "nodeLineageTag": "e76ccc6d-107c-47cb-8f1d-a4e774e6a2c1",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 825.36115241987966,
+            "y": 11.666666666666668
+          },
+          "nodeIndex": "dim_opportunity_status",
+          "nodeLineageTag": "f8515758-6407-4b69-a4cb-f54e98ac9207",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 489.8555533735385,
+            "y": 834.7660206950469
+          },
+          "nodeIndex": "dim_revenue",
+          "nodeLineageTag": "10fb8f5e-495e-4dd4-8080-8ec4dcc758a9",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 444.6289385224693,
+            "y": 392.0388892168541
+          },
+          "nodeIndex": "fact_opportunities",
+          "nodeLineageTag": "cd471ef8-ecf8-4843-b7ba-27d1f5381f1e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1150.9069358035408,
+            "y": 515.3830103475234
+          },
+          "nodeIndex": "_measures",
+          "nodeLineageTag": "b6cd9e08-2164-4721-b8d0-66b92cfbebc6",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1434.9069358035408,
+            "y": 467.3830103475234
+          },
+          "nodeIndex": "__metadata",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": true,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

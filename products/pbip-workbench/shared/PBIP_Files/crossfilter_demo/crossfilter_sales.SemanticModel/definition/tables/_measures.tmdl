@@ -1,0 +1,249 @@
+table _measures
+	lineageTag: b6cd9e08-2164-4721-b8d0-66b92cfbebc6
+
+	/// Returns the numeric day of the month for the currently selected date.
+	measure 'day number' =
+			
+			DAY( SELECTEDVALUE(dim_calendar[date]))
+		formatString: 0
+		lineageTag: be5db30a-d20b-49bb-a51e-f6e87c1720a2
+
+	/// Binary indicator returning 1 if the selected date equals the start of the month.
+	measure 'start of month indicator' = ```
+			
+			VAR som = SELECTEDVALUE(dim_calendar[Start of Month]) 
+			RETURN SWITCH(TRUE(), som = SELECTEDVALUE(dim_calendar[date]), 1)
+			```
+		formatString: 0
+		lineageTag: ac498b50-4f2d-4efd-b3a5-640c570c9e98
+
+	/// Binary indicator returning 1 if the selected date equals the start of the quarter.
+	measure 'start of quarter indicator' = VAR soq = SELECTEDVALUE(dim_calendar[Start of Quarter]) RETURN SWITCH(TRUE(), soq = SELECTEDVALUE(dim_calendar[date]), 1)
+		formatString: 0
+		lineageTag: bff014f0-694e-4511-8de7-26e48f40e776
+
+	/// Average commission rate percentage across compensation splits.
+	measure 'avg commission rate' = AVERAGE(dim_comp[commission_rate_pct])
+		formatString: 0.0%
+		lineageTag: 4ebc3354-5dda-4035-a883-37348c648291
+
+	/// Total commission payout evaluated with upstream cross-filtering active from dim_opportunity_actions through fact_opportunities.
+	measure 'commission payout with actions' = CALCULATE([total commission payout], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 900b0592-79f8-4a65-af36-568dc5b95515
+
+	/// Total sales commission payout earned across credited representatives.
+	measure 'total commission payout' = SUM(dim_comp[commission_payout])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 44cac0ae-b586-426a-9c89-30fc3d75c5f3
+
+	/// Total deal baseline value eligible for commission calculations.
+	measure 'total commissionable value' = SUM(dim_comp[commissionable_value])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 69c60702-c246-4cd4-bf87-1cfa9e69f30c
+
+	/// Percentage of workflow tasks that have reached completed status.
+	measure 'action completion rate' = DIVIDE(CALCULATE(COUNTROWS(dim_opportunity_actions), dim_opportunity_actions[action_status] = "Completed"), COUNTROWS(dim_opportunity_actions), 0)
+		formatString: 0.0%
+		lineageTag: 3106dcb0-736e-4d03-aa29-78cbafab9d43
+
+	/// Average number of days tasks have remained open, measuring operational task aging.
+	measure 'avg action days open' = AVERAGE(dim_opportunity_actions[days_open])
+		formatString: 0.0
+		lineageTag: f2568291-c77c-4515-9923-b5bcf1964999
+
+	/// Count of active, uncompleted workflow tasks flagged as critical blockers halting deal progression.
+	measure 'open blocker actions' = CALCULATE(COUNTROWS(dim_opportunity_actions), dim_opportunity_actions[is_blocker] = 1, dim_opportunity_actions[action_status] <> "Completed")
+		formatString: #,0
+		lineageTag: b0d047d8-bca8-488e-96eb-2d076a830392
+
+	/// Total count of operational workflow tasks across all tracked opportunities.
+	measure 'total actions' = COUNTROWS(dim_opportunity_actions)
+		formatString: #,0
+		lineageTag: 7f3466ad-d51e-409f-8d4e-f6097ab13738
+
+	/// Total Annual Recurring Revenue (ARR) contractually committed upon deal close.
+	measure 'booked revenue' = sum(dim_revenue[booked_arr])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 9036b4c2-c187-4fbd-a478-cc39093b95ce
+
+	/// Booked ARR evaluated with bidirectional cross-filtering active from dim_opportunity_actions upstream through fact_opportunities.
+	measure 'booked revenue with actions' = CALCULATE([booked revenue], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: d48bc486-8543-462f-9443-c8bb6b3ff97d
+
+	/// Current calendar year-to-date recognized revenue through today's date.
+	measure 'cy recognized revenue' = CALCULATE([recognized revenue], FILTER(dim_calendar,  dim_calendar[year] = YEAR( TODAY()) && dim_calendar[date] <= TODAY()))
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 7706cf92-b92f-4add-9077-78591f73984c
+
+	/// Projected calendar year revenue target set at 125% of prior year recognized revenue.
+	measure 'cy target revenue' = [ly recognized revenue] * 1.25
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b8ab065b-1330-4d1f-a05d-def6c72a999f
+
+	/// Total balance of unearned revenue scheduled for recognition across future accounting periods.
+	measure 'deferred revenue' = SUM(dim_revenue[deferred_revenue])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 84ca8f6e-71ca-45b1-a81d-755867dfd839
+
+	/// Recognized revenue for the same period in the prior calendar year.
+	measure 'ly recognized revenue' = CALCULATE([recognized revenue], SAMEPERIODLASTYEAR(dim_calendar[date]))
+		lineageTag: 5ca86371-d7e8-4b6e-8238-ef209006bc2a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Total revenue recognized to date under standard accounting recognition schedules.
+	measure 'recognized revenue' = sum(dim_revenue[recognized_revenue])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 439c6dc3-eaaf-4a29-a25c-7ca68e25784a
+
+	/// Recognized revenue evaluated with bidirectional cross-filtering active from dim_opportunity_actions upstream through fact_opportunities.
+	measure 'recognized revenue with actions' = CALCULATE([recognized revenue], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: d0121b9b-8af6-40d0-a402-27d8316721f2
+
+	/// Recognized revenue associated with opportunities currently encumbered by active blocker workflow actions.
+	measure 'revenue with active blockers' = CALCULATE([recognized revenue], dim_opportunity_actions[is_blocker] = 1, CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: efcd6b4f-9077-4029-a29e-dae2a685534a
+
+	/// Estimated deal value for opportunities currently progressing through active pipeline stages (Discovery, Solutioning, Negotiation).
+	measure 'active pipeline value' = CALCULATE(SUM(fact_opportunities[estimated_deal_value]), dim_opportunity_status[is_in_active_pipeline] = 1)
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b6587baa-6463-48cf-b0f9-51718ad3294f
+
+	/// Average unweighted deal size across opportunities in the current filter context.
+	measure 'average deal size' = AVERAGE(fact_opportunities[estimated_deal_value])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 2e43214d-7cda-4881-a1b0-82021c0ad326
+
+	/// Average stage-based closure probability percentage across opportunities in the current context.
+	measure 'average win probability' = AVERAGE(fact_opportunities[stage_probability_pct])
+		formatString: 0.0%
+		lineageTag: 56eb897b-23bd-4d85-b023-09fe15f6c375
+
+	/// Total count of opportunities marked as Closed Lost.
+	measure 'closed lost count' = CALCULATE([distinct opportunities], dim_opportunity_status[status_code] = "CLOSED_LOST")
+		formatString: #,0
+		lineageTag: 1c4d4514-57cf-4f7f-8a37-096cbb9d16a5
+
+	/// Total count of resolved opportunities across both won and lost terminal states.
+	measure 'closed opportunities count' = CALCULATE([distinct opportunities], dim_opportunity_status[status_code] IN {"CLOSED_WON", "ONBOARDED", "CLOSED_LOST"})
+		formatString: #,0
+		lineageTag: 0c9eb937-f4bf-4bf5-adf1-7cdf72b4831c
+
+	/// Total count of successful opportunities that have closed won or fully onboarded.
+	measure 'closed won count' = CALCULATE([distinct opportunities], dim_opportunity_status[status_code] IN {"CLOSED_WON", "ONBOARDED"})
+		formatString: #,0
+		lineageTag: a726ab88-dd39-4ae3-b923-d39174043dc3
+
+	/// Count of opportunities analyzed by created date rather than the active close date relationship.
+	measure 'created opportunities' = CALCULATE([distinct opportunities], USERELATIONSHIP(fact_opportunities[created_datekey], dim_calendar[datekey]))
+		formatString: #,0
+		lineageTag: 2b89ed29-bc13-4c03-adb0-275c438ccb47
+
+	/// Total count of unique opportunity entities in the current filter context.
+	measure 'distinct opportunities' = DISTINCTCOUNTNOBLANK(fact_opportunities[opportunity_id])
+		formatString: 0
+		lineageTag: ba7a3859-79de-42b2-a4bb-b1a888917402
+
+	/// Reusable virtual-filter crossfilter upstream template measure evaluating spine records constrained to selected satellite action keys.
+	measure 'opportunities crossfilter upstream' =
+			
+			CALCULATE(
+				[distinct opportunities],
+				KEEPFILTERS(
+					FILTER(
+						ALLSELECTED(fact_opportunities[opportunity_id]),
+						fact_opportunities[opportunity_id] IN VALUES(dim_opportunity_actions[opportunity_id])
+					)
+				)
+			)
+		formatString: #,0
+		lineageTag: 5017f9ef-08f1-44f2-bc39-e4447a4ba0d2
+
+	/// Counts distinct opportunities while propagating filter context upstream from dim_opportunity_actions through fact_opportunities.
+	measure 'opportunities with actions' = CALCULATE([distinct opportunities], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: #,0
+		lineageTag: d21d418f-e21f-4002-84bd-759b537e0d12
+
+	/// Distinct count of opportunities encumbered by one or more active blocker workflow actions.
+	measure 'opportunities with blockers' = CALCULATE([distinct opportunities], dim_opportunity_actions[is_blocker] = 1, CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: #,0
+		lineageTag: 57751ece-355d-402f-b1e7-3e49d0679500
+
+	/// Percentage of active pipeline value that is currently stalled behind blocker workflow tasks.
+	measure 'pct pipeline blocked' = DIVIDE([pipeline value blocked], [active pipeline value], 0)
+		formatString: 0.0%
+		lineageTag: 7ec891bc-4350-437a-b5f0-93d9cdcbbd10
+
+	/// Total estimated deal value currently at risk or stalled by blocker workflow actions.
+	measure 'pipeline value blocked' = CALCULATE([total estimated deal value], dim_opportunity_actions[is_blocker] = 1, CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 4d4e39fa-885b-41c0-81fd-020d70930b9a
+
+	/// Evaluates total estimated deal value with upstream cross-filtering active from dim_opportunity_actions to fact_opportunities.
+	measure 'pipeline value with actions' = CALCULATE([total estimated deal value], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: a3bf6820-c0ca-4f42-aa1f-1c8301723baa
+
+	/// Total unweighted pipeline value across opportunities.
+	measure 'total estimated deal value' = SUM(fact_opportunities[estimated_deal_value])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 940d5fad-5287-4e03-ac79-7b659179f67a
+
+	/// Total probability-weighted pipeline value calculated from stage probabilities.
+	measure 'weighted pipeline value' = SUM(fact_opportunities[weighted_pipeline_value])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 4a4fc571-7a6c-444f-a987-359472fa5448
+
+	/// Evaluates weighted pipeline value with upstream cross-filtering active from dim_opportunity_actions to fact_opportunities.
+	measure 'weighted pipeline with actions' = CALCULATE([weighted pipeline value], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: ab8c4e9e-d3f6-4ba8-aea8-1bf0163c4a00
+
+	/// Win rate percentage computed as Won Opportunities divided by Total Resolved (Won + Lost) Opportunities.
+	measure 'win rate' = DIVIDE([closed won count], [closed opportunities count], 0)
+		formatString: 0.0%
+		lineageTag: 11be0ffe-c4f3-470e-9e69-73fc919437a5
+
+	/// Value-weighted win rate computed as Won Estimated Value divided by Total Resolved Estimated Value.
+	measure 'win rate by value' =
+			
+			VAR won_val = CALCULATE(SUM(fact_opportunities[estimated_deal_value]), dim_opportunity_status[status_code] IN {"CLOSED_WON", "ONBOARDED"})
+			VAR resolved_val = CALCULATE(SUM(fact_opportunities[estimated_deal_value]), dim_opportunity_status[status_code] IN {"CLOSED_WON", "ONBOARDED", "CLOSED_LOST"})
+			RETURN DIVIDE(won_val, resolved_val, 0)
+		formatString: 0.0%
+		lineageTag: 0b8abe36-7971-453b-9993-2c90b12958a2
+
+	measure 'cy stretch revenue' = [ly recognized revenue] * 1.45
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0c794569-edda-4c18-a326-3af7d6c2e8b6
+
+	measure 'selected start of month' = FORMAT(MAX(dim_calendar[Start of Month]), "mmm 'yy")
+		lineageTag: fd2814dd-7fa0-4f2e-972f-08bf135dbc03
+
+	column zcolumn
+		dataType: string
+		isHidden
+		lineageTag: 5011d6ad-ee41-428a-bf07-a6b7d494285a
+		summarizeBy: none
+		sourceColumn: zcolumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "zcolumn"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

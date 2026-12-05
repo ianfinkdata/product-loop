@@ -1,0 +1,25 @@
+name: File Size Guard
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-file-sizes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fail if any tracked file exceeds 5 MB
+        run: |
+          oversized=$(git ls-files -z | xargs -0 -r -I{} find "{}" -maxdepth 0 -size +5M 2>/dev/null || true)
+          if [ -n "$oversized" ]; then
+            echo "::error::Files exceeding 5 MB limit detected:"
+            echo "$oversized"
+            exit 1
+          fi
+          echo "All tracked files are within the 5 MB limit."

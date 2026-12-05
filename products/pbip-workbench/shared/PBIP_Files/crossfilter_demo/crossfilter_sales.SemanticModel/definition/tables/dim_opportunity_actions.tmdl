@@ -1,0 +1,107 @@
+/// Operational workflow satellite table containing task queues, milestones, and blocker actions. Sparsely populated only for active pipeline and pending onboarding opportunities.
+table dim_opportunity_actions
+	lineageTag: e76ccc6d-107c-47cb-8f1d-a4e774e6a2c1
+
+	/// Unique primary key for each operational workflow task.
+	column action_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 109730cb-1b00-4647-b38b-375a22f28587
+		summarizeBy: sum
+		sourceColumn: action_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Foreign key joining downstream workflow tasks back to the central fact_opportunities spine.
+	column opportunity_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ef5d0915-29c3-48df-9b9e-780bd3301023
+		summarizeBy: none
+		sourceColumn: opportunity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Category of workflow task (e.g., Technical POC, Security Review, Legal Redlines, Executive Sponsor Meeting).
+	column action_type
+		dataType: string
+		lineageTag: 2cc81128-89c4-4c47-ae19-f24ee68b211e
+		summarizeBy: none
+		sourceColumn: action_type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Cross-functional department accountable for task execution (e.g., Sales, Solutions Architecture, Legal, Customer Success).
+	column action_owner_team
+		dataType: string
+		lineageTag: 2eadef1c-5b10-4943-9e36-b06401af98de
+		summarizeBy: none
+		sourceColumn: action_owner_team
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Relative urgency level of the action (e.g., Low, Medium, High, Critical).
+	column priority
+		dataType: string
+		lineageTag: 47866fb9-d7e4-4e34-bf63-5f60689db445
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Current execution state of the task (e.g., Pending, In Progress, Blocked, Completed).
+	column action_status
+		dataType: string
+		lineageTag: f0e3ca1d-99ab-4cbc-8e0b-af9ce7a72804
+		summarizeBy: none
+		sourceColumn: action_status
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Integer datekey (YYYYMMDD) indicating target completion deadline; joins inactively to dim_calendar.
+	column due_datekey
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c0c1e95-dbe8-4767-b9ff-3ddec111ef0d
+		summarizeBy: sum
+		sourceColumn: due_datekey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Number of elapsed calendar days since task creation, tracking action aging.
+	column days_open
+		dataType: int64
+		formatString: 0
+		lineageTag: 082be6e3-7922-455b-ae69-42c994b0a1ba
+		summarizeBy: sum
+		sourceColumn: days_open
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Critical indicator flag: 1 if this action is an active blocker stalling deal progression, 0 otherwise.
+	column is_blocker
+		dataType: int64
+		formatString: 0
+		lineageTag: 953ec750-7e17-4365-b390-473ffd394768
+		summarizeBy: sum
+		sourceColumn: is_blocker
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_opportunity_actions = m
+		mode: import
+		source =
+				let
+				    Source = DbTables,
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_opportunity_actions")),
+				    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"action_id", "opportunity_id", "action_type", "action_owner_team", "priority", "action_status", "due_datekey", "days_open", "is_blocker"}, {"action_id", "opportunity_id", "action_type", "action_owner_team", "priority", "action_status", "due_datekey", "days_open", "is_blocker"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"action_id", Int64.Type}, {"opportunity_id", Int64.Type}, {"days_open", Int64.Type}, {"is_blocker", Int64.Type}, {"action_type", type text}, {"action_owner_team", type text}, {"priority", type text}, {"action_status", type text}, {"due_datekey", Int64.Type}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"action_id", "opportunity_id", "action_type", "action_owner_team", "priority", "action_status", "due_datekey", "days_open", "is_blocker"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

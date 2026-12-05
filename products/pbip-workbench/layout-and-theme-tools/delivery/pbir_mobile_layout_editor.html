@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PBIR Mobile Layout Editor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='16' y='4' width='32' height='56' rx='6' fill='%231f2937' stroke='%23f2c811' stroke-width='3'/%3E%3Cline x1='28' y1='7.5' x2='36' y2='7.5' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='20' y='11' width='24' height='39' rx='2' fill='%23111827'/%3E%3Crect x='23' y='14' width='18' height='9' rx='1.5' fill='%23118dff'/%3E%3Crect x='23' y='26' width='8' height='10' rx='1.5' fill='%23f2c811'/%3E%3Crect x='33' y='26' width='8' height='10' rx='1.5' fill='%2322c55e'/%3E%3Crect x='23' y='39' width='18' height='8' rx='1.5' fill='%2338bdf8'/%3E%3Ccircle cx='32' cy='55' r='2.2' fill='%23f2c811'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #111827;
+      --bg-2: #1f2937;
+      --panel: #1b1f2a;
+      --panel-2: #232b39;
+      --panel-3: #2c3445;
+      --line: rgba(148, 163, 184, 0.24);
+      --text: #edf2ff;
+      --muted: #a3b1c7;
+      --primary: #f2c811;
+      --primary-2: #ffd84d;
+      --blue: #118dff;
+      --blue-2: #5aa9ff;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --shadow: 0 16px 38px rgba(0,0,0,0.34);
+      --canvas-w: 1000;
+      --canvas-h: 700;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      overscroll-behavior: none;
+    }
+
+    button, select {
+      font: inherit;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      background: linear-gradient(180deg, #111827 0%, #0c111a 100%);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      padding: 10px 14px;
+      background: rgba(27, 31, 42, 0.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #111827;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chip, .action-btn, .fab {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+
+    .chip:hover, .action-btn:hover, .fab:hover {
+      background: var(--panel-3);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .chip.primary, .action-btn.primary {
+      background: linear-gradient(180deg, var(--primary), var(--primary-2));
+      color: #111827;
+      border-color: rgba(242, 200, 17, 0.8);
+    }
+
+    .chip.blue, .action-btn.blue {
+      background: linear-gradient(180deg, var(--blue), var(--blue-2));
+      color: white;
+      border-color: rgba(17, 141, 255, 0.7);
+    }
+
+    .workspace {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .canvas-shell {
+      position: relative;
+      flex: 1;
+      padding: 10px 10px 96px 10px;
+      overflow: hidden;
+      background: #0f1727;
+    }
+
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #f6f7f9 0%, #edf2f7 100%);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+      touch-action: none;
+    }
+
+    .canvas-surface {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1000px;
+      height: 700px;
+      transform: translate(-50%, -50%) scale(1);
+      transform-origin: center center;
+      background:
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        #ffffff;
+      background-size: 24px 24px, 24px 24px, auto;
+      border-radius: 12px;
+      box-shadow: 0 20px 42px rgba(15,23,42,0.16);
+      overflow: hidden;
+    }
+
+    .visual {
+      position: absolute;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .visual.selected {
+      border-color: rgba(17, 141, 255, 0.9);
+      box-shadow: 0 0 0 2px rgba(17,141,255,0.22), 0 16px 26px rgba(17,141,255,0.18);
+    }
+
+    .visual-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid rgba(15,23,42,0.08);
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      pointer-events: none;
+    }
+
+    .visual-body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(100% - 34px);
+      padding: 12px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .kpi-value {
+      font-size: clamp(22px, 4vw, 36px);
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.0;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 5px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #edf2ff;
+      color: #334155;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(148,163,184,0.25);
+    }
+
+    .pill.active {
+      background: var(--blue);
+      color: white;
+      border-color: transparent;
+    }
+
+    .donut {
+      width: 100%;
+      height: 100%;
+      max-height: 160px;
+    }
+
+    .table-grid {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(148,163,184,0.5);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 10px;
+      color: #334155;
+    }
+
+    .table-grid .row {
+      display: grid;
+      grid-template-columns: 1.3fr 1.3fr 1fr 0.8fr;
+      border-bottom: 1px solid rgba(148,163,184,0.18);
+      background: white;
+    }
+
+    .table-grid .row.header {
+      background: #eef4ff;
+      font-weight: 800;
+    }
+
+    .table-grid .cell {
+      padding: 6px 8px;
+      overflow: hidden;
+    }
+
+    .table-grid .cell.numeric {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar-bottom {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(17, 24, 39, 0.82);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 8px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar-segment {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+
+    .toolbar-segment::-webkit-scrollbar { display: none; }
+
+    .fab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--panel-2), var(--panel-3));
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.22);
+    }
+
+    .action-btn {
+      padding: 10px 12px;
+      min-height: 40px;
+    }
+
+    .sheet, .drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(9, 12, 18, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      z-index: 20;
+    }
+
+    .sheet.visible, .drawer.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #111827;
+      border-top: 1px solid var(--line);
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px 24px;
+      box-shadow: 0 -16px 32px rgba(0,0,0,0.28);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .drawer-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: min(84vw, 360px);
+      background: rgba(17, 24, 39, 0.96);
+      border-right: 1px solid var(--line);
+      padding: 16px 14px 20px;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.18s ease;
+    }
+
+    .drawer.visible .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .sheet-header, .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title, .drawer-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .close-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      min-height: 42px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 14px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .list-item.active {
+      border-color: rgba(17,141,255,0.8);
+      background: rgba(17,141,255,0.08);
+    }
+
+    .list-item .meta {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--success);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      z-index: 30;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.visible {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: min(92vw, 620px);
+      background: #111827;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 16px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-panel textarea {
+      width: 100%;
+      min-height: 240px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      resize: vertical;
+      background: rgba(15, 23, 42, 0.7);
+      color: #dfeafc;
+      padding: 12px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 700px) {
+      .app {
+        max-width: 1200px;
+        margin: 0 auto;
+        border-left: 1px solid rgba(148,163,184,0.2);
+        border-right: 1px solid rgba(148,163,184,0.2);
+      }
+
+      .workspace {
+        padding: 12px;
+      }
+
+      .canvas-shell {
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">PBIR</span>
+        <span>Layout Editor</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="chip" id="templatePresetBtn">Templates</button>
+        <button class="chip primary" id="addVisualBtn">+ Add</button>
+        <button class="chip" id="layersBtn">Layers</button>
+        <button class="chip blue" id="exportBtn">Export</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="canvas-shell">
+        <div class="viewport" id="viewport">
+          <div class="canvas-surface" id="canvasSurface"></div>
+        </div>
+      </div>
+
+      <div class="toolbar-bottom">
+        <div class="toolbar-segment">
+          <button class="fab" data-type="kpi" title="Add KPI">KPI</button>
+          <button class="fab" data-type="slicer" title="Add Slicer">Slicer</button>
+          <button class="fab" data-type="donut" title="Add Donut">Donut</button>
+          <button class="fab" data-type="table" title="Add Table">Table</button>
+          <button class="fab" data-type="text" title="Add Text">Text</button>
+        </div>
+        <button class="action-btn" id="zoomOutBtn">−</button>
+        <button class="action-btn" id="zoomInBtn">＋</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-title">Layers</div>
+        <button class="close-btn" aria-label="Close" id="closeLayersBtn">×</button>
+      </div>
+      <div class="list" id="layerList"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-title">Format Visual</div>
+        <button class="close-btn" aria-label="Close" id="closeFormatBtn">×</button>
+      </div>
+
+      <div class="sheet-grid">
+        <div class="field">
+          <label>Title</label>
+          <input id="formatTitle" />
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <select id="formatType">
+            <option value="kpi">KPI</option>
+            <option value="slicer">Slicer</option>
+            <option value="donut">Donut</option>
+            <option value="table">Table</option>
+            <option value="text">Text</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Width</label>
+          <input id="formatWidth" type="number" min="80" />
+        </div>
+        <div class="field">
+          <label>Height</label>
+          <input id="formatHeight" type="number" min="60" />
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 16px;">
+        <button class="chip" id="duplicateBtn">Duplicate</button>
+        <button class="chip primary" id="deleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="exportModal">
+    <div class="modal-panel">
+      <div class="sheet-header">
+        <div class="sheet-title">PBIR JSON</div>
+        <button class="close-btn" aria-label="Close" id="closeExportBtn">×</button>
+      </div>
+      <textarea id="jsonOutput" readonly></textarea>
+      <div class="modal-actions">
+        <button class="chip" id="copyJsonBtn">Copy</button>
+        <button class="chip primary" id="closeJsonBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="templateModal">
+    <div class="modal-panel">
+      <div class="sheet-header">
+        <div class="sheet-title">Layout Templates & Import</div>
+        <button class="close-btn" aria-label="Close" id="closeTemplateBtn">×</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+        <label style="font-size:12px; font-weight:600; color:var(--muted);">Load Preset Template:</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="chip primary" id="loadPresetTemplateBtn" style="font-size:12px;">Mobile Template (templates/pbir_mobile_template.json · 6 Visuals)</button>
+          <button class="chip" id="loadPresetPhoneBtn" style="font-size:12px;">Phone Canvas 323px (Vertical Stack)</button>
+        </div>
+        <hr style="border:none; border-top:1px solid var(--line); margin:6px 0;" />
+        <label style="font-size:12px; font-weight:600; color:var(--muted);">Or Paste JSON Layout (PBIR or Mobile Template):</label>
+        <textarea id="importJsonInput" placeholder='Paste { "canvas": {...}, "visuals": [...] } or Fabric visualContainerMobileState JSON here...' style="width:100%; height:160px; background:#0f172a; border:1px solid var(--line); border-radius:8px; color:#38bdf8; font-family:monospace; font-size:11px; padding:10px;"></textarea>
+      </div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button class="chip blue" id="applyImportBtn">Apply JSON</button>
+        <button class="chip" id="closeTemplateModalBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvasSurface = document.getElementById('canvasSurface');
+    const layerList = document.getElementById('layerList');
+    const drawer = document.getElementById('drawer');
+    const sheet = document.getElementById('sheet');
+    const exportModal = document.getElementById('exportModal');
+    const jsonOutput = document.getElementById('jsonOutput');
+
+    const templateModal = document.getElementById('templateModal');
+    const importJsonInput = document.getElementById('importJsonInput');
+
+    const PRESET_MOBILE_TEMPLATE = {
+      canvas: { width: 1000, height: 700 },
+      visuals: [
+        { id: "v1", type: "kpi", title: "Total units", x: 374, y: 21, width: 250, height: 170 },
+        { id: "v2", type: "slicer", title: "Category slicer", x: 31, y: 29, width: 310, height: 90 },
+        { id: "v3", type: "donut", title: "Color breakdown", x: 23, y: 149, width: 310, height: 240 },
+        { id: "v4", type: "table", title: "Sales table", x: 378, y: 207, width: 230, height: 250 },
+        { id: "v1792946109819", type: "table", title: "KPI Card", x: 684, y: 28, width: 260, height: 170 },
+        { id: "v1792946115531", type: "text", title: "KPI Card", x: 714, y: 213, width: 260, height: 250 }
+      ]
+    };
+
+    const PRESET_PHONE_CANVAS = {
+      canvas: { width: 323, height: 780 },
+      visuals: [
+        { id: "phone_v1", type: "slicer", title: "Category Slicer", x: 0, y: 10, width: 323, height: 80 },
+        { id: "phone_v2", type: "kpi", title: "Total Units Sold", x: 0, y: 100, width: 323, height: 130 },
+        { id: "phone_v3", type: "donut", title: "Category Breakdown", x: 0, y: 240, width: 323, height: 220 },
+        { id: "phone_v4", type: "table", title: "Product Detail Table", x: 0, y: 470, width: 323, height: 280 }
+      ]
+    };
+
+    const state = {
+      canvas: { width: 1000, height: 700 },
+      visuals: [
+        { id: "v1", type: "kpi", title: "Total units", x: 374, y: 21, width: 250, height: 170 },
+        { id: "v2", type: "slicer", title: "Category slicer", x: 31, y: 29, width: 310, height: 90 },
+        { id: "v3", type: "donut", title: "Color breakdown", x: 23, y: 149, width: 310, height: 240 },
+        { id: "v4", type: "table", title: "Sales table", x: 378, y: 207, width: 230, height: 250 },
+        { id: "v1792946109819", type: "table", title: "KPI Card", x: 684, y: 28, width: 260, height: 170 },
+        { id: "v1792946115531", type: "text", title: "KPI Card", x: 714, y: 213, width: 260, height: 250 }
+      ],
+      selectedId: 'v1',
+      scale: 1,
+      drag: null,
+      zoomMin: 0.6,
+      zoomMax: 1.6
+    };
+
+    function escHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function getVisualById(id) {
+      return state.visuals.find(v => v.id === id) || null;
+    }
+
+    function renderVisualContent(v) {
+      const safeTitle = escHtml(v.title);
+      switch (v.type) {
+        case 'kpi':
+          return `
+            <div class="visual-header"><span>${safeTitle}</span><span>Card</span></div>
+            <div class="visual-body" style="flex-direction: column; justify-content:center;">
+              <div class="kpi-value">124,500</div>
+              <div class="kpi-label">Units sold</div>
+            </div>
+          `;
+        case 'slicer':
+          return `
+            <div class="visual-header"><span>${safeTitle}</span><span>Slicer</span></div>
+            <div class="visual-body" style="justify-content:center; align-items:flex-start;">
+              <div class="pill-row">
+                <span class="pill active">All</span>
+                <span class="pill">North</span>
+                <span class="pill">West</span>
+                <span class="pill">South</span>
+              </div>
+            </div>
+          `;
+        case 'donut':
+          return `
+            <div class="visual-header"><span>${safeTitle}</span><span>Donut</span></div>
+            <div class="visual-body">
+              <svg class="donut" viewBox="0 0 100 100" aria-label="donut">
+                <circle cx="50" cy="50" r="33" fill="none" stroke="#dbeafe" stroke-width="18"></circle>
+                <circle cx="50" cy="50" r="33" fill="none" stroke="#118dff" stroke-width="18" stroke-dasharray="75 100" stroke-dashoffset="0" transform="rotate(-90 50 50)"></circle>
+                <circle cx="50" cy="50" r="33" fill="none" stroke="#e66c37" stroke-width="18" stroke-dasharray="45 100" stroke-dashoffset="-75" transform="rotate(-90 50 50)"></circle>
+                <circle cx="50" cy="50" r="33" fill="none" stroke="#8b5cf6" stroke-width="18" stroke-dasharray="30 100" stroke-dashoffset="-120" transform="rotate(-90 50 50)"></circle>
+              </svg>
+            </div>
+          `;
+        case 'table':
+          return `
+            <div class="visual-header"><span>${safeTitle}</span><span>Table</span></div>
+            <div class="visual-body" style="padding: 8px;">
+              <div class="table-grid">
+                <div class="row header">
+                  <div class="cell">Category</div>
+                  <div class="cell">Segment</div>
+                  <div class="cell numeric">Value</div>
+                  <div class="cell numeric">%</div>
+                </div>
+                <div class="row">
+                  <div class="cell">Beverages</div>
+                  <div class="cell">Coffee</div>
+                  <div class="cell numeric">$42k</div>
+                  <div class="cell numeric">34%</div>
+                </div>
+                <div class="row">
+                  <div class="cell">Bakery</div>
+                  <div class="cell">Bread</div>
+                  <div class="cell numeric">$26k</div>
+                  <div class="cell numeric">21%</div>
+                </div>
+              </div>
+            </div>
+          `;
+        case 'text':
+          return `
+            <div class="visual-header"><span>${safeTitle}</span><span>Text</span></div>
+            <div class="visual-body" style="justify-content:flex-start; align-items:flex-start; text-align:left;">
+              <div style="font-size:12px; line-height:1.5; color:#334155;">Quarterly summary<br/>Revenue up 18% YoY.</div>
+            </div>
+          `;
+        default:
+          return `<div class="visual-header"><span>${safeTitle}</span></div>`;
+      }
+    }
+
+    function renderCanvas() {
+      canvasSurface.innerHTML = '';
+      state.visuals.forEach(v => {
+        const el = document.createElement('div');
+        el.className = 'visual' + (state.selectedId === v.id ? ' selected' : '');
+        el.dataset.id = v.id;
+        el.style.left = `${v.x}px`;
+        el.style.top = `${v.y}px`;
+        el.style.width = `${v.width}px`;
+        el.style.height = `${v.height}px`;
+        el.innerHTML = renderVisualContent(v);
+        el.addEventListener('pointerdown', onVisualPointerDown);
+        canvasSurface.appendChild(el);
+      });
+    }
+
+    function renderLayers() {
+      layerList.innerHTML = '';
+      state.visuals.forEach(v => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'list-item' + (state.selectedId === v.id ? ' active' : '');
+        item.innerHTML = `
+          <div>
+            <div>${escHtml(v.title)}</div>
+            <div class="meta">${escHtml(v.type)}</div>
+          </div>
+          <div class="status">On</div>
+        `;
+        item.addEventListener('click', () => {
+          state.selectedId = v.id;
+          openFormatSheet();
+          renderCanvas();
+          renderLayers();
+        });
+        layerList.appendChild(item);
+      });
+    }
+
+    function openDrawer() {
+      drawer.classList.add('visible');
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove('visible');
+    }
+
+    function openFormatSheet() {
+      const v = getVisualById(state.selectedId);
+      if (!v) return;
+
+      document.getElementById('formatTitle').value = v.title;
+      document.getElementById('formatType').value = v.type;
+      document.getElementById('formatWidth').value = v.width;
+      document.getElementById('formatHeight').value = v.height;
+
+      sheet.classList.add('visible');
+    }
+
+    function closeFormatSheet() {
+      sheet.classList.remove('visible');
+    }
+
+    function openExportModal() {
+      const payload = {
+        canvas: { ...state.canvas },
+        visuals: state.visuals.map(v => ({ ...v }))
+      };
+      jsonOutput.value = JSON.stringify(payload, null, 2);
+      exportModal.classList.add('visible');
+    }
+
+    function closeExportModal() {
+      exportModal.classList.remove('visible');
+    }
+
+    function openTemplateModal() {
+      templateModal.classList.add('visible');
+    }
+
+    function closeTemplateModal() {
+      templateModal.classList.remove('visible');
+    }
+
+    function loadLayout(layout) {
+      if (!layout || !Array.isArray(layout.visuals)) return;
+      if (layout.canvas) {
+        state.canvas.width = layout.canvas.width || 1000;
+        state.canvas.height = layout.canvas.height || 700;
+        canvasSurface.style.width = state.canvas.width + 'px';
+        canvasSurface.style.height = state.canvas.height + 'px';
+      }
+      state.visuals = layout.visuals.map(v => ({
+        id: v.id || v.name || ('v_' + Date.now()),
+        type: v.type || v.visualType || 'kpi',
+        title: v.title || 'Visual',
+        x: Number(v.x !== undefined ? v.x : (v.position?.x || 20)),
+        y: Number(v.y !== undefined ? v.y : (v.position?.y || 20)),
+        width: Number(v.width !== undefined ? v.width : (v.position?.width || 250)),
+        height: Number(v.height !== undefined ? v.height : (v.position?.height || 160))
+      }));
+      state.selectedId = state.visuals[0]?.id || null;
+      renderCanvas();
+      renderLayers();
+      openFormatSheet();
+    }
+
+    function applyImportJson() {
+      const txt = importJsonInput.value.trim();
+      if (!txt) return;
+      try {
+        const parsed = JSON.parse(txt);
+        if (parsed.visualContainers && typeof parsed.visualContainers === 'object') {
+          // Format from generate_mockup.py mobile export
+          const visuals = Object.entries(parsed.visualContainers).map(([id, info]) => {
+            const mpos = info.mobileState?.position || {};
+            return {
+              id: id,
+              type: info.visualType || 'kpi',
+              title: info.visualType || id,
+              x: mpos.x || 0,
+              y: mpos.y || 0,
+              width: mpos.width || 323,
+              height: mpos.height || 160
+            };
+          });
+          loadLayout({
+            canvas: { width: parsed.mobileCanvasWidth || 323, height: 800 },
+            visuals: visuals
+          });
+        } else if (Array.isArray(parsed.visuals)) {
+          loadLayout(parsed);
+        } else if (Array.isArray(parsed)) {
+          loadLayout({ visuals: parsed });
+        } else if (parsed.position) {
+          // Single visual container
+          loadLayout({
+            canvas: { width: 323, height: 600 },
+            visuals: [{
+              id: 'v_imported',
+              type: 'kpi',
+              title: 'Imported Visual',
+              x: parsed.position.x || 0,
+              y: parsed.position.y || 0,
+              width: parsed.position.width || 323,
+              height: parsed.position.height || 160
+            }]
+          });
+        }
+        closeTemplateModal();
+      } catch (err) {
+        alert('Failed to parse JSON: ' + err.message);
+      }
+    }
+
+    function addVisual(type) {
+      const typeMap = {
+        kpi: { title: 'KPI Card', width: 260, height: 170 },
+        slicer: { title: 'Slicer', width: 320, height: 90 },
+        donut: { title: 'Donut Chart', width: 280, height: 220 },
+        table: { title: 'Table', width: 360, height: 250 },
+        text: { title: 'Text Box', width: 260, height: 150 }
+      };
+
+      const preset = typeMap[type] || typeMap.kpi;
+      const visual = {
+        id: `v${Date.now()}`,
+        type,
+        title: preset.title,
+        x: 80 + state.visuals.length * 20,
+        y: 80 + state.visuals.length * 18,
+        width: preset.width,
+        height: preset.height
+      };
+
+      state.visuals.push(visual);
+      state.selectedId = visual.id;
+      renderCanvas();
+      renderLayers();
+      openFormatSheet();
+    }
+
+    function applySelectedFormatting() {
+      const selected = getVisualById(state.selectedId);
+      if (!selected) return;
+
+      selected.title = document.getElementById('formatTitle').value || selected.title;
+      selected.type = document.getElementById('formatType').value;
+      selected.width = clamp(Number(document.getElementById('formatWidth').value) || selected.width, 80, 600);
+      selected.height = clamp(Number(document.getElementById('formatHeight').value) || selected.height, 60, 500);
+
+      renderCanvas();
+      renderLayers();
+    }
+
+    function deleteSelectedVisual() {
+      if (!state.selectedId) return;
+      state.visuals = state.visuals.filter(v => v.id !== state.selectedId);
+      state.selectedId = state.visuals[0]?.id || null;
+      renderCanvas();
+      renderLayers();
+      closeFormatSheet();
+    }
+
+    function duplicateSelectedVisual() {
+      const selected = getVisualById(state.selectedId);
+      if (!selected) return;
+      const copy = { ...selected, id: `v${Date.now()}`, x: selected.x + 20, y: selected.y + 20 };
+      state.visuals.push(copy);
+      state.selectedId = copy.id;
+      renderCanvas();
+      renderLayers();
+      openFormatSheet();
+    }
+
+    function onVisualPointerDown(event) {
+      const id = event.currentTarget.dataset.id;
+      state.selectedId = id;
+      const v = getVisualById(id);
+      if (!v) return;
+
+      const rect = canvasSurface.getBoundingClientRect();
+      state.drag = {
+        id,
+        startX: event.clientX,
+        startY: event.clientY,
+        originX: v.x,
+        originY: v.y
+      };
+
+      renderCanvas();
+      renderLayers();
+
+      function onPointerMove(moveEvent) {
+        if (!state.drag) return;
+        const dx = (moveEvent.clientX - state.drag.startX) / state.scale;
+        const dy = (moveEvent.clientY - state.drag.startY) / state.scale;
+        const target = getVisualById(state.drag.id);
+        if (!target) return;
+        target.x = clamp(state.drag.originX + dx, 10, 920);
+        target.y = clamp(state.drag.originY + dy, 10, 620);
+        renderCanvas();
+      }
+
+      function onPointerUp() {
+        state.drag = null;
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        openFormatSheet();
+      }
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+    }
+
+    function updateScale(delta) {
+      state.scale = clamp(state.scale + delta, state.zoomMin, state.zoomMax);
+      canvasSurface.style.transform = `translate(-50%, -50%) scale(${state.scale})`;
+    }
+
+    document.getElementById('addVisualBtn').addEventListener('click', () => addVisual('kpi'));
+    document.querySelectorAll('.fab').forEach(btn => {
+      btn.addEventListener('click', () => addVisual(btn.dataset.type));
+    });
+
+    document.getElementById('layersBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeLayersBtn').addEventListener('click', closeDrawer);
+    document.getElementById('closeFormatBtn').addEventListener('click', closeFormatSheet);
+    document.getElementById('exportBtn').addEventListener('click', openExportModal);
+    document.getElementById('closeExportBtn').addEventListener('click', closeExportModal);
+    document.getElementById('closeJsonBtn').addEventListener('click', closeExportModal);
+    document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(jsonOutput.value);
+      document.getElementById('copyJsonBtn').textContent = 'Copied';
+      setTimeout(() => document.getElementById('copyJsonBtn').textContent = 'Copy', 1000);
+    });
+
+    document.getElementById('formatTitle').addEventListener('input', applySelectedFormatting);
+    document.getElementById('formatType').addEventListener('change', applySelectedFormatting);
+    document.getElementById('formatWidth').addEventListener('input', applySelectedFormatting);
+    document.getElementById('formatHeight').addEventListener('input', applySelectedFormatting);
+    document.getElementById('duplicateBtn').addEventListener('click', duplicateSelectedVisual);
+    document.getElementById('deleteBtn').addEventListener('click', deleteSelectedVisual);
+
+    document.getElementById('zoomInBtn').addEventListener('click', () => updateScale(0.12));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => updateScale(-0.12));
+
+    drawer.addEventListener('click', (event) => {
+      if (event.target === drawer) closeDrawer();
+    });
+
+    sheet.addEventListener('click', (event) => {
+      if (event.target === sheet) closeFormatSheet();
+    });
+
+    document.getElementById('exportModal').addEventListener('click', (event) => {
+      if (event.target === exportModal) closeExportModal();
+    });
+
+    document.getElementById('templatePresetBtn').addEventListener('click', openTemplateModal);
+    document.getElementById('closeTemplateBtn').addEventListener('click', closeTemplateModal);
+    document.getElementById('closeTemplateModalBtn').addEventListener('click', closeTemplateModal);
+    document.getElementById('templateModal').addEventListener('click', (event) => {
+      if (event.target === templateModal) closeTemplateModal();
+    });
+    document.getElementById('loadPresetTemplateBtn').addEventListener('click', () => {
+      loadLayout(PRESET_MOBILE_TEMPLATE);
+      closeTemplateModal();
+    });
+    document.getElementById('loadPresetPhoneBtn').addEventListener('click', () => {
+      loadLayout(PRESET_PHONE_CANVAS);
+      closeTemplateModal();
+    });
+    document.getElementById('applyImportBtn').addEventListener('click', applyImportJson);
+
+    renderCanvas();
+    renderLayers();
+    openFormatSheet();
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "bdf3033b44ee85cd9fbb",
+  "position": {
+    "x": 26.758237156401279,
+    "y": 475.47329100989964,
+    "z": 0,
+    "height": 563.98130621953464,
+    "width": 1850.4350156619039,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Completely Human Written Problem Scenario",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "18pt",
+                      "textDecoration": "underline"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "We used Power BI Desktop to build up the desktop version of the page in Solution Scenario 2. Your goal is to take this existing solution and develop it into a mobile-friendly version.",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Think like a mobile user: optimize for narrow portrait viewports, clear vertical hierarchy, thumb-accessible interactive slicers, and readable card/donut dimensions. Hold yourself to observing the current-state code and tracking how the layout coordinates and visual containers adapt for mobile.",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

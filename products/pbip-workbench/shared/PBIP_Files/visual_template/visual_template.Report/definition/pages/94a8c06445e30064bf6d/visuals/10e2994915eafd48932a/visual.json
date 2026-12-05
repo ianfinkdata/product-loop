@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "10e2994915eafd48932a",
+  "position": {
+    "x": 26.758237156401279,
+    "y": 475.47329100989964,
+    "z": 0,
+    "height": 563.98130621953464,
+    "width": 1850.4350156619039,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Completely Human Written Solution",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "18pt",
+                      "textDecoration": "underline"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "I want users to be able to decide how to view the data. There may also be cases where purple needs to be split out. I didnt want to have to maintain a bunch of bookmarks and created a simple data table + selection measure that dynamically switches visuals according to the selection. The secret is to force a single selection. I split the page and used edit interactions to control the two sections independently.",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

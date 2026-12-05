@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PBIR Mobile Theme Studio — 2/3 Matrix &amp; Contrast Preview + 1/3 Touch Dock</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6C16.5 6 4 17.6 4 32c0 14.4 12.5 26 28 26 4.8 0 8.5-3.4 8.5-7.8 0-2-.8-3.8-2.1-5.2-1.2-1.3-1.9-2.9-1.9-4.7 0-3.9 3.2-7 7.2-7H48c6.6 0 12-5.1 12-11.5C60 12.6 47.2 6 32 6z' fill='%23f2c811' stroke='%231e1e24' stroke-width='3'/%3E%3Ccircle cx='18' cy='24' r='4.5' fill='%23ef4444'/%3E%3Ccircle cx='28' cy='16' r='4.5' fill='%23118dff'/%3E%3Ccircle cx='41' cy='17' r='4.5' fill='%2322c55e'/%3E%3Ccircle cx='48' cy='26' r='4.5' fill='%23a855f7'/%3E%3Ccircle cx='22' cy='40' r='5' fill='%231e1e24'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-dark: #14141b;
+      --bg-panel: #1f1f29;
+      --bg-panel-alt: #282836;
+      --border-color: #38384a;
+      --accent: #f2c811;
+      --accent-blue: #118dff;
+      --text-main: #f4f4f7;
+      --text-muted: #9e9ea9;
+      --good: #22c55e;
+      --warn: #eab308;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0e0e14;
+      color: var(--text-main);
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Mobile Shell Container (centered phone frame on desktop, full width on mobile) */
+    .mobile-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      background: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    /* =========================================================================
+       TOP 2/3 VIEWPORT: Compact Header + Drift Status + Matrix + Contrast Bar
+       ========================================================================= */
+    .top-two-thirds {
+      height: 65dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .mobile-topbar {
+      padding: 8px 12px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-compact {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .brand-tag {
+      background: var(--accent);
+      color: #111;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-select {
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .btn-sm {
+      background: var(--accent-blue);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Compact Drift Coach Strip */
+    .drift-strip {
+      padding: 7px 12px;
+      background: rgba(34, 197, 94, 0.12);
+      border-bottom: 1px solid rgba(34, 197, 94, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .drift-strip.level-mild {
+      background: rgba(234, 179, 8, 0.14);
+      border-color: rgba(234, 179, 8, 0.4);
+    }
+
+    .drift-strip.level-high {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.45);
+    }
+
+    .drift-strip.level-way-off {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+    }
+
+    .drift-strip-text {
+      flex: 1;
+      line-height: 1.3;
+      color: #f3f3f7;
+    }
+
+    .drift-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--good);
+      color: #052610;
+    }
+
+    /* Live Power BI Report Mockup Area (Scrollable inside top 2/3 if needed) */
+    .mockup-stage {
+      flex: 1;
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .pbi-card {
+      border-radius: 7px;
+      padding: 10px 11px;
+      border: 1px solid rgba(128,128,128,0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pbi-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .pbi-table th {
+      text-align: left;
+      padding: 5px 6px;
+      border-bottom: 2px solid;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .pbi-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(128,128,128,0.16);
+    }
+
+    .pbi-table tr.active-row {
+      outline: 2px solid #f2c811;
+      outline-offset: -1px;
+    }
+
+    .series-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 10.5px;
+      font-family: monospace;
+    }
+
+    /* 100% Stacked Contrast Check Bar */
+    .stacked-bar {
+      height: 30px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(128,128,128,0.3);
+    }
+
+    .stacked-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.92);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease;
+    }
+
+    .stacked-seg.active-seg {
+      box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #111;
+    }
+
+    /* =========================================================================
+       BOTTOM 1/3 VIEWPORT: Touch Selection Dock (Series + Slider + Swatches)
+       ========================================================================= */
+    .bottom-one-third {
+      height: 35dvh;
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      padding: 9px 12px 10px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* 8 Series Selector Strip */
+    .slot-strip {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .slot-pill {
+      height: 30px;
+      border-radius: 5px;
+      border: 2px solid rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+
+    .slot-pill.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(242, 200, 17, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .slot-pill.flagged::after {
+      content: "!";
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #111;
+    }
+
+    /* Single Drift Tolerance Slider Bar */
+    .slider-bar {
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .slider-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Scrollable Swatch Grid inside Bottom 1/3 */
+    .dock-swatches-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .dock-family-group {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-family-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-swatch-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .dock-swatch-btn {
+      height: 24px;
+      border-radius: 4px;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      cursor: pointer;
+    }
+
+    .dock-swatch-btn.selected {
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 1px #000;
+    }
+
+    .dock-swatch-btn:disabled {
+      opacity: 0.14;
+      cursor: not-allowed;
+      filter: grayscale(45%);
+    }
+
+    /* JSON Export Sheet Modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 80dvh;
+      background: var(--bg-panel);
+      border-top: 2px solid var(--accent);
+      border-radius: 12px 12px 0 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .json-pre {
+      background: #121218;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #d8dee9;
+      overflow: auto;
+      max-height: 48dvh;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-shell">
+    <!-- =====================================================================
+         TOP 2/3: Live Matrix + Contrast Check Bar + Drift Coach
+         ===================================================================== -->
+    <section class="top-two-thirds">
+      <header class="mobile-topbar">
+        <div class="brand-compact">
+          <span class="brand-tag">PBIR</span>
+          <span>Mobile Theme Studio</span>
+        </div>
+        <div class="top-actions">
+          <select class="preset-select" id="presetSelect" onchange="loadVibe(this.value)">
+            <option value="citypark">City Park (Default)</option>
+            <option value="oakhaven">Oakhaven Canopy</option>
+            <option value="fjord">Nordic Fjord</option>
+            <option value="sunset">Pacific Sunset</option>
+          </select>
+          <button class="btn-sm" onclick="toggleJsonModal(true)">JSON</button>
+        </div>
+      </header>
+
+      <!-- Live Drift Coach Strip -->
+      <div class="drift-strip" id="driftStrip">
+        <div class="drift-strip-text" id="driftStripText">Grounded in best practices — tap any row or bar below to customize.</div>
+        <span class="drift-pill" id="driftPill">0% DRIFT</span>
+      </div>
+
+      <!-- Visual Mockups Canvas -->
+      <div class="mockup-stage" id="mockupStage">
+        <!-- Matrix Visual (All 8 Data Series + Data Points + Contrast Ratio) -->
+        <div class="pbi-card" id="matrixCard">
+          <div class="card-header-row">
+            <div>
+              <div style="font-size:12.5px; font-weight:800;" id="matrixTitle">Category Revenue &amp; Margin Matrix</div>
+              <div style="font-size:10px;" id="matrixSub">Tap any row (#1–#8) to select its color slot in the bottom dock</div>
+            </div>
+          </div>
+          <table class="pbi-table" id="matrixTable"></table>
+        </div>
+
+        <!-- 100% Stacked Contrast Check Bar -->
+        <div class="pbi-card" id="contrastCard">
+          <div class="card-header-row">
+            <span style="font-size:11px; font-weight:800;">100% Stacked Contrast Check Bar (#1 – #8)</span>
+            <span style="font-size:10px;" id="contrastSub">Adjacent Series Separation</span>
+          </div>
+          <div class="stacked-bar" id="stackedBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         BOTTOM 1/3: Series Selector + Single Drift Tolerance Slider + Swatches
+         ===================================================================== -->
+    <section class="bottom-one-third">
+      <!-- 8 Series Thumb Selector -->
+      <div class="slot-strip" id="slotStrip"></div>
+
+      <!-- Single Drift Tolerance Slider -->
+      <div class="slider-bar">
+        <div class="slider-meta">
+          <span id="activeSlotTitle">Series #1 · Drift Tolerance: 2/10</span>
+          <span id="unlockedSummary" style="color:var(--accent); font-family:monospace;">18/56 unlocked</span>
+        </div>
+        <input
+          type="range"
+          id="toleranceSlider"
+          min="0"
+          max="10"
+          step="1"
+          value="2"
+          oninput="onToleranceChange(parseInt(this.value, 10))"
+        >
+      </div>
+
+      <!-- Tolerance-Filtered Color Picker Grid -->
+      <div class="dock-swatches-scroll" id="dockSwatches"></div>
+    </section>
+
+    <!-- JSON Export Bottom Sheet -->
+    <div class="modal-backdrop" id="jsonModal" onclick="if(event.target===this) toggleJsonModal(false)">
+      <div class="modal-sheet">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:800; font-size:13px;">Power BI Theme JSON (26-Line Schema)</span>
+          <button class="btn-sm" style="background:#38384a;" onclick="toggleJsonModal(false)">Close</button>
+        </div>
+        <pre class="json-pre" id="jsonPre"></pre>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-sm" style="flex:1; padding:8px;" id="copyBtn" onclick="copyThemeJson()">Copy JSON</button>
+          <button class="btn-sm" style="flex:1; padding:8px; background:var(--accent); color:#111;" onclick="downloadThemeJson()">Download .json</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VIBES = {
+      citypark: {
+        id: 'citypark',
+        theme: {
+          name: "Accessible City park",
+          dataColors: ["#59A33A", "#2D386D", "#AD8F21", "#7B1C25", "#5C97D2", "#661F89", "#E56E1D", "#14482C"],
+          foreground: "#111111",
+          background: "#FFFFFF",
+          foregroundNeutralSecondary: "#5D5C60",
+          backgroundLight: "#F0EEF8",
+          foregroundNeutralTertiary: "#8E8C93",
+          backgroundNeutral: "#EFEDFB",
+          tableAccent: "#2D8509",
+          maximum: "#14482C",
+          center: "#7758C9",
+          minimum: "#AC1D2A",
+          bad: "#E56E1D",
+          neutral: "#2464B1",
+          good: "#27A481"
+        }
+      },
+      oakhaven: {
+        id: 'oakhaven',
+        theme: {
+          name: "Oakhaven Canopy",
+          dataColors: ["#1E6B52", "#2B4C8C", "#C85A17", "#7A287C", "#9C7A00", "#B8253E", "#117A8B", "#5B4228"],
+          foreground: "#141619",
+          background: "#FFFFFF",
+          foregroundNeutralSecondary: "#52565E",
+          backgroundLight: "#F4F6F9",
+          foregroundNeutralTertiary: "#767B85",
+          backgroundNeutral: "#EAECEF",
+          tableAccent: "#1E6B52",
+          maximum: "#165B4C",
+          center: "#6C4FB8",
+          minimum: "#B8253E",
+          bad: "#C93B2B",
+          neutral: "#1F64AD",
+          good: "#1E7E55"
+        }
+      },
+      fjord: {
+        id: 'fjord',
+        theme: {
+          name: "Nordic Fjord & Amber",
+          dataColors: ["#0F5C8C", "#C45100", "#1F7A54", "#832B68", "#4A439A", "#9A7400", "#B32424", "#157878"],
+          foreground: "#101820",
+          background: "#FFFFFF",
+          foregroundNeutralSecondary: "#4A5568",
+          backgroundLight: "#EDF2F7",
+          foregroundNeutralTertiary: "#718096",
+          backgroundNeutral: "#E2E8F0",
+          tableAccent: "#0F5C8C",
+          maximum: "#0F5C8C",
+          center: "#6B46C1",
+          minimum: "#B32424",
+          bad: "#C53030",
+          neutral: "#2B6CB0",
+          good: "#1F7A54"
+        }
+      },
+      sunset: {
+        id: 'sunset',
+        theme: {
+          name: "Pacific Sunset",
+          dataColors: ["#3B3898", "#C84326", "#17795B", "#8E2464", "#1A6699", "#9E7200", "#614226", "#326F22"],
+          foreground: "#1B1618",
+          background: "#FFFFFF",
+          foregroundNeutralSecondary: "#5A5255",
+          backgroundLight: "#F7F2EA",
+          foregroundNeutralTertiary: "#857A7E",
+          backgroundNeutral: "#EFE7DC",
+          tableAccent: "#3B3898",
+          maximum: "#17795B",
+          center: "#7B3FA0",
+          minimum: "#C84326",
+          bad: "#C83226",
+          neutral: "#2364AA",
+          good: "#17795B"
+        }
+      }
+    };
+
+    const CANDIDATE_PALETTE_BANK = [
+      { family: "Green",       swatches: ["#14482C", "#1E6B52", "#2D8509", "#2E8B57", "#59A33A", "#3CB371", "#8CE071"] },
+      { family: "Blue",        swatches: ["#1B2A59", "#2D386D", "#0F5C8C", "#2464B1", "#3B7DD8", "#5C97D2", "#9BC4F2"] },
+      { family: "Gold/Ochre",  swatches: ["#6E5200", "#8A6800", "#9C7A00", "#AD8F21", "#C7A222", "#E0BD3E", "#F5DF8B"] },
+      { family: "Red/Crimson", swatches: ["#5E1219", "#7B1C25", "#9E1F2C", "#B8253E", "#D13B4B", "#E66875", "#F7A8B0"] },
+      { family: "Teal/Cyan",   swatches: ["#0B4F59", "#116978", "#157878", "#1A8C9C", "#27A481", "#45B8C7", "#9CE5EE"] },
+      { family: "Purple",      swatches: ["#3F1259", "#661F89", "#7A287C", "#6B46C1", "#7758C9", "#987CE0", "#CBB8F7"] },
+      { family: "Terracotta",  swatches: ["#7A2E0A", "#A33E0E", "#C85A17", "#E56E1D", "#F08536", "#F7A361", "#FCD0AC"] },
+      { family: "Neutral",     swatches: ["#3B2A1A", "#5B4228", "#4A5568", "#6E5840", "#718096", "#9E9EA7", "#CBD5E0"] }
+    ];
+
+    const MATRIX_ROWS = [
+      { name: "Enterprise Cloud", rev: "$4.2M", yoy: "+24.1%", share: 18 },
+      { name: "Data Platform",    rev: "$3.8M", yoy: "+18.4%", share: 16 },
+      { name: "Analytics BI",     rev: "$3.1M", yoy: "+14.2%", share: 14 },
+      { name: "AI Copilot",       rev: "$2.7M", yoy: "+31.0%", share: 13 },
+      { name: "Security Ops",     rev: "$2.2M", yoy: "+9.5%",  share: 12 },
+      { name: "Edge IoT",         rev: "$1.8M", yoy: "+6.1%",  share: 10 },
+      { name: "Developer Tools",  rev: "$1.4M", yoy: "+4.3%",  share: 9 },
+      { name: "Advisory Svcs",    rev: "$1.1M", yoy: "-2.4%",  share: 8 }
+    ];
+
+    let activeVibeId = 'citypark';
+    let currentTheme = JSON.parse(JSON.stringify(VIBES.citypark.theme));
+    let driftTolerance = 2;
+    let activeSlotIndex = 0;
+
+    function hexToRgb(hex) {
+      const num = parseInt(hex.replace('#', '').trim(), 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function relativeLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const tr = (v) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * tr(r) + 0.7152 * tr(g) + 0.0722 * tr(b);
+    }
+
+    function contrastRatio(hex1, hex2) {
+      const l1 = relativeLuminance(hex1), l2 = relativeLuminance(hex2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    function colorDistance(hex1, hex2) {
+      const a = hexToRgb(hex1), b = hexToRgb(hex2);
+      const dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
+      return Math.sqrt(0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db);
+    }
+
+    function classifyHueFamily(hex) {
+      const upper = hex.toUpperCase();
+      for (const group of CANDIDATE_PALETTE_BANK) {
+        if (group.swatches.includes(upper)) return group.family;
+      }
+      return "Custom";
+    }
+
+    function getToleranceRules(tol) {
+      if (tol === 0) return { minContrast: 2.3, maxSameFamily: 2, lockToDefault: true };
+      if (tol <= 3) {
+        const minC = tol === 1 ? 3.5 : (tol === 2 ? 3.1 : 2.8);
+        return { minContrast: minC, maxSameFamily: tol <= 2 ? 1 : 2, lockToDefault: false };
+      }
+      if (tol <= 6) {
+        const minC = tol === 4 ? 2.5 : (tol === 5 ? 2.2 : 1.9);
+        return { minContrast: minC, maxSameFamily: 2, lockToDefault: false };
+      }
+      if (tol <= 9) {
+        const minC = tol === 7 ? 1.6 : (tol === 8 ? 1.35 : 1.15);
+        const maxFam = tol === 7 ? 3 : (tol === 8 ? 4 : 6);
+        return { minContrast: minC, maxSameFamily: maxFam, lockToDefault: false };
+      }
+      return { minContrast: 1.0, maxSameFamily: 8, lockToDefault: false };
+    }
+
+    function checkCandidateEligibility(candidateHex, slotIdx, tol) {
+      const upper = candidateHex.toUpperCase();
+      const defaultHex = VIBES[activeVibeId].theme.dataColors[slotIdx].toUpperCase();
+      if (tol === 0) return { allowed: upper === defaultHex };
+
+      const rules = getToleranceRules(tol);
+      const cr = contrastRatio(upper, currentTheme.background);
+      if (cr < rules.minContrast) return { allowed: false };
+
+      const candFamily = classifyHueFamily(upper);
+      const otherSameFamily = [];
+      currentTheme.dataColors.forEach((hex, idx) => {
+        if (idx !== slotIdx && classifyHueFamily(hex) === candFamily) {
+          otherSameFamily.push({ idx, hex });
+        }
+      });
+
+      if (otherSameFamily.length + 1 > rules.maxSameFamily) return { allowed: false };
+
+      if (tol < 8) {
+        for (const other of otherSameFamily) {
+          if (colorDistance(upper, other.hex) < 35) return { allowed: false };
+        }
+      }
+      return { allowed: true };
+    }
+
+    function evaluateBestPracticeDrift(theme) {
+      const flaggedIndices = new Set();
+      let driftScore = 0;
+      let headline = "Grounded in best practices — accessible & distinct.";
+      const bg = theme.background;
+
+      const familyMap = {};
+      theme.dataColors.forEach((hex, idx) => {
+        const fam = classifyHueFamily(hex);
+        if (!familyMap[fam]) familyMap[fam] = [];
+        familyMap[fam].push({ idx, hex });
+      });
+
+      let worstFamilyMsg = null;
+      Object.entries(familyMap).forEach(([fam, list]) => {
+        if (list.length >= 3) {
+          driftScore += 55 + (list.length - 3) * 20;
+          list.forEach(i => flaggedIndices.add(i.idx));
+          worstFamilyMsg = `🚨 Way Off Base: ${list.length} shades of ${fam} (${list.map(i => '#' + (i.idx + 1)).join(', ')})! Grounded best practice avoids 3+ shades in the same family.`;
+        } else if (list.length === 2 && colorDistance(list[0].hex, list[1].hex) < 46) {
+          driftScore += 22;
+          flaggedIndices.add(list[0].idx);
+          flaggedIndices.add(list[1].idx);
+          if (!worstFamilyMsg) {
+            worstFamilyMsg = `⚠️ Series #${list[0].idx + 1} & #${list[1].idx + 1} are crowded ${fam} shades.`;
+          }
+        }
+      });
+
+      const lowContrast = [];
+      theme.dataColors.forEach((hex, idx) => {
+        const cr = contrastRatio(hex, bg);
+        if (cr < 2.2) {
+          driftScore += 22;
+          flaggedIndices.add(idx);
+          lowContrast.push(`#${idx + 1} (${cr.toFixed(1)}:1)`);
+        }
+      });
+
+      if (worstFamilyMsg) {
+        headline = worstFamilyMsg;
+      } else if (lowContrast.length > 0) {
+        headline = `👁️ Low contrast on ${lowContrast.join(', ')} vs ${bg} (target ≥ 3.0:1).`;
+      }
+
+      driftScore = Math.min(100, driftScore);
+      return { driftScore, headline, flaggedIndices };
+    }
+
+    function onToleranceChange(newTol) {
+      driftTolerance = newTol;
+      if (driftTolerance === 0) {
+        currentTheme = JSON.parse(JSON.stringify(VIBES[activeVibeId].theme));
+      } else {
+        currentTheme.dataColors.forEach((hex, idx) => {
+          if (!checkCandidateEligibility(hex, idx, driftTolerance).allowed) {
+            const fallback = VIBES[activeVibeId].theme.dataColors[idx];
+            if (checkCandidateEligibility(fallback, idx, driftTolerance).allowed) {
+              currentTheme.dataColors[idx] = fallback;
+            }
+          }
+        });
+      }
+      renderAll();
+    }
+
+    function loadVibe(vibeId) {
+      activeVibeId = vibeId;
+      currentTheme = JSON.parse(JSON.stringify(VIBES[vibeId].theme));
+      renderAll();
+    }
+
+    function selectSlot(idx) {
+      activeSlotIndex = idx;
+      renderAll();
+    }
+
+    function pickColor(hex) {
+      currentTheme.dataColors[activeSlotIndex] = hex.toUpperCase();
+      if (activeSlotIndex === 0) currentTheme.tableAccent = currentTheme.dataColors[0];
+      renderAll();
+    }
+
+    function toggleJsonModal(open) {
+      document.getElementById('jsonModal').classList.toggle('open', open);
+    }
+
+    function getFormattedThemeJson() {
+      return JSON.stringify(currentTheme, null, 2);
+    }
+
+    function copyThemeJson() {
+      navigator.clipboard.writeText(getFormattedThemeJson());
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = 'Copy JSON'; }, 1500);
+    }
+
+    function downloadThemeJson() {
+      const slug = (currentTheme.name || 'CustomTheme').replace(/[^a-zA-Z0-9_-]+/g, '');
+      const blob = new Blob([getFormattedThemeJson() + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug || 'CustomTheme'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      const t = currentTheme;
+      const evalResult = evaluateBestPracticeDrift(t);
+
+      // 1. Drift Strip
+      const strip = document.getElementById('driftStrip');
+      const stripText = document.getElementById('driftStripText');
+      const pill = document.getElementById('driftPill');
+      strip.className = 'drift-strip';
+      stripText.textContent = evalResult.headline;
+      pill.textContent = `${evalResult.driftScore}% DRIFT`;
+
+      if (evalResult.driftScore <= 16) {
+        pill.style.background = '#22c55e';
+        pill.style.color = '#062410';
+      } else if (evalResult.driftScore < 45) {
+        strip.classList.add('level-mild');
+        pill.style.background = '#eab308';
+        pill.style.color = '#1f1600';
+      } else if (evalResult.driftScore < 65) {
+        strip.classList.add('level-high');
+        pill.style.background = '#f97316';
+        pill.style.color = '#fff';
+      } else {
+        strip.classList.add('level-way-off');
+        pill.style.background = '#ef4444';
+        pill.style.color = '#fff';
+      }
+
+      // 2. Top 2/3 Mockup Stage (Matrix + Contrast Bar)
+      const stage = document.getElementById('mockupStage');
+      stage.style.background = t.background;
+      stage.style.color = t.foreground;
+
+      const matrixCard = document.getElementById('matrixCard');
+      matrixCard.style.background = t.backgroundLight;
+      document.getElementById('matrixSub').style.color = t.foregroundNeutralSecondary;
+
+      document.getElementById('matrixTable').innerHTML = `
+        <thead>
+          <tr>
+            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Category</th>
+            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Rev</th>
+            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Series Color</th>
+            <th style="border-color:${t.tableAccent}; color:${t.foreground}; text-align:right;">WCAG</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${MATRIX_ROWS.map((r, idx) => {
+            const hex = t.dataColors[idx];
+            const cr = contrastRatio(hex, t.backgroundLight);
+            const isSel = idx === activeSlotIndex;
+            return `
+              <tr class="${isSel ? 'active-row' : ''}" onclick="selectSlot(${idx})" style="cursor:pointer; background:${isSel ? t.backgroundNeutral : 'transparent'};">
+                <td style="color:${t.foreground}; font-weight:${isSel ? '800' : '600'};">${idx + 1}. ${r.name}</td>
+                <td style="color:${t.foregroundNeutralSecondary}; font-family:monospace;">${r.rev}</td>
+                <td>
+                  <span class="series-badge" style="background:${hex};">
+                    ${hex}
+                  </span>
+                </td>
+                <td style="text-align:right; font-family:monospace; font-weight:700; color:${cr >= 2.8 ? t.foreground : '#c92a2a'};">
+                  ${cr.toFixed(1)}:1
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      `;
+
+      const contrastCard = document.getElementById('contrastCard');
+      contrastCard.style.background = t.backgroundLight;
+      document.getElementById('contrastSub').style.color = t.foregroundNeutralSecondary;
+
+      document.getElementById('stackedBar').innerHTML = t.dataColors.map((hex, idx) => `
+        <div
+          class="stacked-seg ${idx === activeSlotIndex ? 'active-seg' : ''}"
+          style="flex:${MATRIX_ROWS[idx].share}; background:${hex};"
+          onclick="selectSlot(${idx})"
+        >#${idx + 1}</div>
+      `).join('');
+
+      // 3. Bottom 1/3 Dock: 8 Slot Pills + Tolerance Slider + Swatch Rows
+      document.getElementById('slotStrip').innerHTML = t.dataColors.map((hex, idx) => `
+        <button
+          class="slot-pill ${idx === activeSlotIndex ? 'active' : ''} ${evalResult.flaggedIndices.has(idx) ? 'flagged' : ''}"
+          style="background:${hex};"
+          onclick="selectSlot(${idx})"
+        >#${idx + 1}</button>
+      `).join('');
+
+      const activeHex = t.dataColors[activeSlotIndex];
+      document.getElementById('activeSlotTitle').textContent = `Series #${activeSlotIndex + 1} (${classifyHueFamily(activeHex)}) · Drift Tolerance: ${driftTolerance}/10`;
+
+      let total = 0, unlocked = 0;
+      document.getElementById('dockSwatches').innerHTML = CANDIDATE_PALETTE_BANK.map(group => {
+        const rowHtml = group.swatches.map(sw => {
+          total++;
+          const check = checkCandidateEligibility(sw, activeSlotIndex, driftTolerance);
+          if (check.allowed) unlocked++;
+          const isSel = sw.toUpperCase() === activeHex.toUpperCase();
+          return `
+            <button
+              class="dock-swatch-btn ${isSel ? 'selected' : ''}"
+              style="background:${sw};"
+              ${check.allowed ? '' : 'disabled'}
+              onclick="pickColor('${sw}')"
+            ></button>
+          `;
+        }).join('');
+        return `
+          <div class="dock-family-group">
+            <span class="dock-family-name">${group.family}</span>
+            <div class="dock-swatch-row">${rowHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('unlockedSummary').textContent = `${unlocked}/${total} unlocked`;
+      document.getElementById('jsonPre').textContent = getFormattedThemeJson();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

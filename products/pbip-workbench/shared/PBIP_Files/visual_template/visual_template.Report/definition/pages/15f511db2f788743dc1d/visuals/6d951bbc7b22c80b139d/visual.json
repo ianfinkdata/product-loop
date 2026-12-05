@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "6d951bbc7b22c80b139d",
+  "position": {
+    "x": 26.758237156401279,
+    "y": 475.47329100989964,
+    "z": 3000,
+    "height": 327.2738236821387,
+    "width": 1850.4350156619039,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "AI Modified Problem Scenario",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "18pt",
+                      "textDecoration": "underline"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Following the recent semantic model release, customers report that Blue is no longer visible in the visual breakdowns. Additionally, stray testing visual(s) displaying raw purple sums remain on the canvas.",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Your goal is to think like a coder and get a better understanding around how your visual canvas changes in power bi update the code and where.  Use whatever methods you feel comfortable with to update the visuals to address the customer's issues.  hold yourself to recording the \"current state\" code and comparing the after version.",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

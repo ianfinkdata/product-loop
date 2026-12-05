@@ -1,0 +1,62 @@
+{
+  "canvas": {
+    "width": 1000,
+    "height": 700
+  },
+  "visuals": [
+    {
+      "id": "v1",
+      "type": "kpi",
+      "title": "Total units",
+      "x": 374,
+      "y": 21,
+      "width": 250,
+      "height": 170
+    },
+    {
+      "id": "v2",
+      "type": "slicer",
+      "title": "Category slicer",
+      "x": 31,
+      "y": 29,
+      "width": 310,
+      "height": 90
+    },
+    {
+      "id": "v3",
+      "type": "donut",
+      "title": "Color breakdown",
+      "x": 23,
+      "y": 149,
+      "width": 310,
+      "height": 240
+    },
+    {
+      "id": "v4",
+      "type": "table",
+      "title": "Sales table",
+      "x": 378,
+      "y": 207,
+      "width": 230,
+      "height": 250
+    },
+    {
+      "id": "v1792946109819",
+      "type": "table",
+      "title": "KPI Card",
+      "x": 684,
+      "y": 28,
+      "width": 260,
+      "height": 170
+    },
+    {
+      "id": "v1792946115531",
+      "type": "text",
+      "title": "KPI Card",
+      "x": 714,
+      "y": 213,
+      "width": 260,
+      "height": 250
+    }
+  ]
+}

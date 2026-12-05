@@ -1,0 +1,1058 @@
+createOrReplace
+
+	/// main date table in use for this semantic model
+	table dim_calendar
+		lineageTag: 65e5d105-d081-4382-887d-d4e29fb39f90
+		dataCategory: Time
+
+		/// Returns the numeric day of the month for the currently selected date.
+		measure 'day number' =
+
+				DAY( SELECTEDVALUE(dim_calendar[date]))
+			formatString: 0
+			lineageTag: be5db30a-d20b-49bb-a51e-f6e87c1720a2
+
+		/// Binary indicator returning 1 if the selected date equals the start of the quarter.
+		measure 'start of quarter indicator' = VAR soq = SELECTEDVALUE(dim_calendar[Start of Quarter]) RETURN SWITCH(TRUE(), soq = SELECTEDVALUE(dim_calendar[date]), 1)
+			formatString: 0
+			lineageTag: bff014f0-694e-4511-8de7-26e48f40e776
+
+		/// Binary indicator returning 1 if the selected date equals the start of the month.
+		measure 'start of month indicator' = ```
+
+				VAR som = SELECTEDVALUE(dim_calendar[Start of Month]) 
+				RETURN SWITCH(TRUE(), som = SELECTEDVALUE(dim_calendar[date]), 1)
+				```
+			formatString: 0
+			lineageTag: ac498b50-4f2d-4efd-b3a5-640c570c9e98
+
+		/// a numeric representation of the date column. can be used as a primary key on larger datasets since numeric primary keys are more efficient.
+		column datekey
+			dataType: int64
+			formatString: 0
+			lineageTag: 790712de-ceb0-4d9f-8469-40b81a32b87a
+			summarizeBy: none
+			sourceColumn: datekey
+
+			annotation SummarizationSetBy = Automatic
+
+		/// the primary date value, formatted as mm/dd/yy
+		column date
+			dataType: dateTime
+			isKey
+			formatString: mm/dd/yy
+			lineageTag: 26346efe-3252-4c09-ad4b-7c1fd36cb460
+			summarizeBy: none
+			sourceColumn: date
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+			annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		/// Calendar year as a 4-digit integer (e.g., 2025, 2026).
+		column year
+			dataType: int64
+			formatString: 0
+			lineageTag: 468bfc84-ec7d-4e59-abf8-d08bbd6ab449
+			summarizeBy: none
+			sourceColumn: year
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Calendar quarter indicator formatted as Q1, Q2, Q3, or Q4.
+		column quarter
+			dataType: string
+			lineageTag: 695e837f-04a2-4dd0-bbab-3fed1b260cf8
+			summarizeBy: none
+			sourceColumn: quarter
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Fiscal quarter code with 2-digit fiscal year suffix (e.g., FQ1-25).
+		column fiscal_quarter
+			dataType: string
+			lineageTag: 21e07ade-c4d2-41e7-b93c-141e2f4c45ae
+			summarizeBy: none
+			sourceColumn: fiscal_quarter
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Calendar month number ranging from 1 (January) to 12 (December).
+		column month
+			dataType: int64
+			formatString: 0
+			lineageTag: 9c9fe958-52af-48d6-8d08-8990c72c1dff
+			summarizeBy: none
+			sourceColumn: month
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Full name of the calendar month (e.g., January, February). Sorted by month number.
+		column month_name
+			dataType: string
+			lineageTag: 58b5498e-b0f7-4dcf-bbb4-f5ad72966701
+			summarizeBy: none
+			sourceColumn: month_name
+			sortByColumn: month
+
+			changedProperty = SortByColumn
+
+			annotation SummarizationSetBy = Automatic
+
+		/// ISO day index of the week, ranging from 1 (Monday) to 7 (Sunday).
+		column day_of_week
+			dataType: int64
+			formatString: 0
+			lineageTag: bfccff87-1a17-4d5d-9c10-9f2b886478cb
+			summarizeBy: none
+			sourceColumn: day_of_week
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Full day of week name (e.g., Monday, Tuesday). Sorted by day_of_week.
+		column day_name
+			dataType: string
+			lineageTag: 887b5b23-c40b-4560-97a5-bb2efab3aceb
+			summarizeBy: none
+			sourceColumn: day_name
+			sortByColumn: day_of_week
+
+			changedProperty = SortByColumn
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Binary indicator for weekend days: 1 for Saturday and Sunday, 0 for weekdays.
+		column is_weekend
+			dataType: int64
+			formatString: 0
+			lineageTag: 902e5e5a-bfe5-4847-9572-4f2e917f3340
+			summarizeBy: none
+			sourceColumn: is_weekend
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Date representing the beginning (Monday) of the calendar week.
+		column 'Start of Week'
+			dataType: dateTime
+			formatString: mm/dd/yy
+			lineageTag: dea27470-15de-4542-adda-3fec0364e3aa
+			summarizeBy: none
+			sourceColumn: Start of Week
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+			annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		/// Date representing the first calendar day of the month.
+		column 'Start of Month'
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: 83ec0526-04c3-4bd6-a33d-8e6cfafde6df
+			summarizeBy: none
+			sourceColumn: Start of Month
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		/// Date representing the first calendar day of the quarter.
+		column 'Start of Quarter'
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: 0535ceee-f224-40e6-b5a2-63aec4e67c8b
+			summarizeBy: none
+			sourceColumn: Start of Quarter
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		partition dim_calendar = m
+			mode: import
+			source =
+					let
+					    Source = DbTables,
+					    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_calendar")),
+					    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"datekey", "date", "year", "quarter", "fiscal_quarter", "month", "month_name", "day_of_week", "day_name", "is_weekend"}, {"datekey", "date", "year", "quarter", "fiscal_quarter", "month", "month_name", "day_of_week", "day_name", "is_weekend"}),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"datekey", Int64.Type}, {"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"fiscal_quarter", type text}, {"month", Int64.Type}, {"month_name", type text}, {"day_of_week", Int64.Type}, {"day_name", type text}, {"is_weekend", Int64.Type}}),
+					    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"datekey", "date", "year", "quarter", "fiscal_quarter", "month", "month_name", "day_of_week", "day_name", "is_weekend"}),
+					    #"Inserted Start of Week" = Table.AddColumn(#"Removed Other Columns", "Start of Week", each Date.StartOfWeek([date],1), type date),
+					    #"Inserted Start of Month" = Table.AddColumn(#"Inserted Start of Week", "Start of Month", each Date.StartOfMonth([date]), type date),
+					    #"Inserted Start of Quarter" = Table.AddColumn(#"Inserted Start of Month", "Start of Quarter", each Date.StartOfQuarter([date]), type date)
+					in
+					    #"Inserted Start of Quarter"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
+	/// Attribution and compensation satellite table detailing commission payouts and split percentages across sales and technical reps. Sparsely populated for won and onboarded deals.
+	table dim_comp
+		lineageTag: b7ba4566-8aac-455a-aa07-850d4d221a16
+
+		/// Total sales commission payout earned across credited representatives.
+		measure 'total commission payout' = SUM(dim_comp[commission_payout])
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: 44cac0ae-b586-426a-9c89-30fc3d75c5f3
+
+		/// Total deal baseline value eligible for commission calculations.
+		measure 'total commissionable value' = SUM(dim_comp[commissionable_value])
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: 69c60702-c246-4cd4-bf87-1cfa9e69f30c
+
+		/// Average commission rate percentage across compensation splits.
+		measure 'avg commission rate' = AVERAGE(dim_comp[commission_rate_pct])
+			formatString: 0.0%
+			lineageTag: 4ebc3354-5dda-4035-a883-37348c648291
+
+		/// Total commission payout evaluated with upstream cross-filtering active from dim_opportunity_actions through fact_opportunities.
+		measure 'commission payout with actions' = CALCULATE([total commission payout], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: 900b0592-79f8-4a65-af36-568dc5b95515
+
+		/// Primary key identifying each sales compensation split record.
+		column comp_id
+			dataType: int64
+			formatString: 0
+			lineageTag: 25902705-1847-4752-95e6-30da76beec6a
+			summarizeBy: sum
+			sourceColumn: comp_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Foreign key linking compensation records back to the central fact_opportunities spine.
+		column opportunity_id
+			dataType: int64
+			formatString: 0
+			lineageTag: fefbdad8-d0ce-4517-a905-935b029d6608
+			summarizeBy: none
+			sourceColumn: opportunity_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Unique identifier of the sales representative or overlay credited with the split.
+		column rep_id
+			dataType: int64
+			formatString: 0
+			lineageTag: 7b465b06-6d2f-43fd-a203-80b5612674ea
+			summarizeBy: sum
+			sourceColumn: rep_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Full name of the credited sales representative.
+		column rep_name
+			dataType: string
+			lineageTag: 340cca81-0acb-4042-90af-5b6ad947ea06
+			summarizeBy: none
+			sourceColumn: rep_name
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Role for incentive distribution (e.g., Primary Owner, Technical Specialist, Overlay).
+		column comp_role
+			dataType: string
+			lineageTag: c8aea753-0b71-4575-bb2c-3509bac22955
+			summarizeBy: none
+			sourceColumn: comp_role
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Compensation incentive tier governing commission rates (e.g., Tier 1 - Standard, Tier 2 - Accelerator, President's Club).
+		column comp_plan_tier
+			dataType: string
+			lineageTag: acb23b95-a16d-4c57-b08b-c87769314763
+			summarizeBy: none
+			sourceColumn: comp_plan_tier
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Percentage share of deal credit allocated to this representative (0% to 100%).
+		column split_pct
+			dataType: double
+			lineageTag: e0b64a20-fd4b-44b5-9365-05a79964635d
+			summarizeBy: sum
+			sourceColumn: split_pct
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Incentive commission rate percentage applied against commissionable value.
+		column commission_rate_pct
+			dataType: double
+			lineageTag: 7e0fae0c-3176-4961-a6a5-686d1d55e2c6
+			summarizeBy: sum
+			sourceColumn: commission_rate_pct
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Monetary deal value baseline subject to commission calculation.
+		column commissionable_value
+			dataType: double
+			lineageTag: c66ddb7c-adbb-4101-8a9b-1109f059aef8
+			summarizeBy: sum
+			sourceColumn: commissionable_value
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Calculated sales commission dollar payout earned.
+		column commission_payout
+			dataType: double
+			lineageTag: b42e806f-5f47-4669-aee0-d14339d1f624
+			summarizeBy: sum
+			sourceColumn: commission_payout
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Payment processing status (e.g., Pending Approval, Approved, Paid).
+		column payout_status
+			dataType: string
+			lineageTag: d54e9612-0a7b-4841-94fc-388526ce8cec
+			summarizeBy: none
+			sourceColumn: payout_status
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Integer datekey (YYYYMMDD) for the scheduled or completed payout; joins to dim_calendar.
+		column payout_datekey
+			dataType: int64
+			formatString: 0
+			lineageTag: bfd7c5d9-5cea-4a0b-ac1b-867d9976e269
+			summarizeBy: sum
+			sourceColumn: payout_datekey
+
+			annotation SummarizationSetBy = Automatic
+
+		partition dim_comp = m
+			mode: import
+			source =
+					let
+					    Source = DbTables,
+					    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_comp")),
+					    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"comp_id", "opportunity_id", "rep_id", "rep_name", "comp_role", "comp_plan_tier", "split_pct", "commission_rate_pct", "commissionable_value", "commission_payout", "payout_status", "payout_datekey"}, {"comp_id", "opportunity_id", "rep_id", "rep_name", "comp_role", "comp_plan_tier", "split_pct", "commission_rate_pct", "commissionable_value", "commission_payout", "payout_status", "payout_datekey"}),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"comp_id", Int64.Type}, {"opportunity_id", Int64.Type}, {"rep_id", Int64.Type}, {"payout_datekey", Int64.Type}, {"rep_name", type text}, {"comp_role", type text}, {"comp_plan_tier", type text}, {"split_pct", type number}, {"commission_rate_pct", type number}, {"commissionable_value", type number}, {"commission_payout", type number}, {"payout_status", type text}}),
+					    #"Multiplied Column" = Table.TransformColumns(#"Changed Type", {{"split_pct", each _ * 0.01, type number}}),
+					    #"Changed Type1" = Table.TransformColumnTypes(#"Multiplied Column",{{"commission_rate_pct", Percentage.Type}, {"split_pct", Percentage.Type}}),
+					    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type1",{"comp_id", "opportunity_id", "rep_id", "rep_name", "comp_role", "comp_plan_tier", "split_pct", "commission_rate_pct", "commissionable_value", "commission_payout", "payout_status", "payout_datekey"})
+					in
+					    #"Removed Other Columns"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
+	/// Operational workflow satellite table containing task queues, milestones, and blocker actions. Sparsely populated only for active pipeline and pending onboarding opportunities.
+	table dim_opportunity_actions
+		lineageTag: e76ccc6d-107c-47cb-8f1d-a4e774e6a2c1
+
+		/// Total count of operational workflow tasks across all tracked opportunities.
+		measure 'total actions' = COUNTROWS(dim_opportunity_actions)
+			formatString: #,0
+			lineageTag: 7f3466ad-d51e-409f-8d4e-f6097ab13738
+
+		/// Count of active, uncompleted workflow tasks flagged as critical blockers halting deal progression.
+		measure 'open blocker actions' = CALCULATE(COUNTROWS(dim_opportunity_actions), dim_opportunity_actions[is_blocker] = 1, dim_opportunity_actions[action_status] <> "Completed")
+			formatString: #,0
+			lineageTag: b0d047d8-bca8-488e-96eb-2d076a830392
+
+		/// Average number of days tasks have remained open, measuring operational task aging.
+		measure 'avg action days open' = AVERAGE(dim_opportunity_actions[days_open])
+			formatString: 0.0
+			lineageTag: f2568291-c77c-4515-9923-b5bcf1964999
+
+		/// Percentage of workflow tasks that have reached completed status.
+		measure 'action completion rate' = DIVIDE(CALCULATE(COUNTROWS(dim_opportunity_actions), dim_opportunity_actions[action_status] = "Completed"), COUNTROWS(dim_opportunity_actions), 0)
+			formatString: 0.0%
+			lineageTag: 3106dcb0-736e-4d03-aa29-78cbafab9d43
+
+		/// Unique primary key for each operational workflow task.
+		column action_id
+			dataType: int64
+			formatString: 0
+			lineageTag: 109730cb-1b00-4647-b38b-375a22f28587
+			summarizeBy: sum
+			sourceColumn: action_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Foreign key joining downstream workflow tasks back to the central fact_opportunities spine.
+		column opportunity_id
+			dataType: int64
+			formatString: 0
+			lineageTag: ef5d0915-29c3-48df-9b9e-780bd3301023
+			summarizeBy: none
+			sourceColumn: opportunity_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Category of workflow task (e.g., Technical POC, Security Review, Legal Redlines, Executive Sponsor Meeting).
+		column action_type
+			dataType: string
+			lineageTag: 2cc81128-89c4-4c47-ae19-f24ee68b211e
+			summarizeBy: none
+			sourceColumn: action_type
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Cross-functional department accountable for task execution (e.g., Sales, Solutions Architecture, Legal, Customer Success).
+		column action_owner_team
+			dataType: string
+			lineageTag: 2eadef1c-5b10-4943-9e36-b06401af98de
+			summarizeBy: none
+			sourceColumn: action_owner_team
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Relative urgency level of the action (e.g., Low, Medium, High, Critical).
+		column priority
+			dataType: string
+			lineageTag: 47866fb9-d7e4-4e34-bf63-5f60689db445
+			summarizeBy: none
+			sourceColumn: priority
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Current execution state of the task (e.g., Pending, In Progress, Blocked, Completed).
+		column action_status
+			dataType: string
+			lineageTag: f0e3ca1d-99ab-4cbc-8e0b-af9ce7a72804
+			summarizeBy: none
+			sourceColumn: action_status
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Integer datekey (YYYYMMDD) indicating target completion deadline; joins inactively to dim_calendar.
+		column due_datekey
+			dataType: int64
+			formatString: 0
+			lineageTag: 6c0c1e95-dbe8-4767-b9ff-3ddec111ef0d
+			summarizeBy: sum
+			sourceColumn: due_datekey
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Number of elapsed calendar days since task creation, tracking action aging.
+		column days_open
+			dataType: int64
+			formatString: 0
+			lineageTag: 082be6e3-7922-455b-ae69-42c994b0a1ba
+			summarizeBy: sum
+			sourceColumn: days_open
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Critical indicator flag: 1 if this action is an active blocker stalling deal progression, 0 otherwise.
+		column is_blocker
+			dataType: int64
+			formatString: 0
+			lineageTag: 953ec750-7e17-4365-b390-473ffd394768
+			summarizeBy: sum
+			sourceColumn: is_blocker
+
+			annotation SummarizationSetBy = Automatic
+
+		partition dim_opportunity_actions = m
+			mode: import
+			source =
+					let
+					    Source = DbTables,
+					    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_opportunity_actions")),
+					    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"action_id", "opportunity_id", "action_type", "action_owner_team", "priority", "action_status", "due_datekey", "days_open", "is_blocker"}, {"action_id", "opportunity_id", "action_type", "action_owner_team", "priority", "action_status", "due_datekey", "days_open", "is_blocker"}),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"action_id", Int64.Type}, {"opportunity_id", Int64.Type}, {"days_open", Int64.Type}, {"is_blocker", Int64.Type}, {"action_type", type text}, {"action_owner_team", type text}, {"priority", type text}, {"action_status", type text}, {"due_datekey", Int64.Type}}),
+					    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"action_id", "opportunity_id", "action_type", "action_owner_team", "priority", "action_status", "due_datekey", "days_open", "is_blocker"})
+					in
+					    #"Removed Other Columns"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
+	/// State machine lookup table defining the 6 canonical lifecycle states, stage progression, and cross-filter eligibility flags.
+	table dim_opportunity_status
+		lineageTag: f8515758-6407-4b69-a4cb-f54e98ac9207
+
+		/// Primary key for the lifecycle stage (values 1 through 6).
+		column status_id
+			dataType: int64
+			formatString: 0
+			lineageTag: 94dc035f-db83-4e5b-8b2a-3259663c86ad
+			summarizeBy: none
+			sourceColumn: status_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Unique uppercase programmatic code identifying the stage (e.g., DISCOVERY, SOLUTIONING, CLOSED_WON).
+		column status_code
+			dataType: string
+			lineageTag: 97713eeb-8662-4a06-a1e4-50cdc7e70309
+			summarizeBy: none
+			sourceColumn: status_code
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Descriptive business label for the lifecycle stage displayed in user-facing reports.
+		column status_name
+			dataType: string
+			lineageTag: 80603ad3-fc51-4dfe-baea-39d47a1866d1
+			summarizeBy: none
+			sourceColumn: status_name
+
+			annotation SummarizationSetBy = Automatic
+
+		/// High-level workflow group: Active Pipeline, Closed Won, Post-Pipeline Operational, or Inactive / Lost.
+		column lifecycle_group
+			dataType: string
+			lineageTag: 973b1278-674d-45f8-8a1f-5b278a70d98c
+			summarizeBy: none
+			sourceColumn: lifecycle_group
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Binary flag indicating whether opportunities in this status represent active open pipeline deals (1) or inactive/closed deals (0).
+		column is_in_active_pipeline
+			dataType: int64
+			formatString: 0
+			lineageTag: c32b968d-0b6d-41af-8d5c-9b158c984bee
+			summarizeBy: none
+			sourceColumn: is_in_active_pipeline
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Indicator flag designating successful closed-won stages (CLOSED_WON and ONBOARDED).
+		column is_closed_won
+			dataType: string
+			lineageTag: c7871bc5-7cd8-4000-860b-ace654df7783
+			summarizeBy: none
+			sourceColumn: is_closed_won
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Indicator flag specifying whether opportunities in this status participate in operational workflow action queues.
+		column has_open_actions
+			dataType: string
+			lineageTag: 7422c928-0d4d-4e52-9a99-e01a64f11901
+			summarizeBy: none
+			sourceColumn: has_open_actions
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Numeric sort order ensuring chronological lifecycle progression across visual axes and slicers.
+		column sort_order
+			dataType: string
+			lineageTag: 2702881e-f45b-4ec4-8c1e-74967daf9ac4
+			summarizeBy: none
+			sourceColumn: sort_order
+
+			annotation SummarizationSetBy = Automatic
+
+		partition dim_opportunity_status = m
+			mode: import
+			source =
+					let
+					    Source = DbTables,
+					    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_opportunity_status")),
+					    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"status_id", "status_code", "status_name", "lifecycle_group", "is_in_active_pipeline", "is_closed_won", "has_open_actions", "sort_order"}, {"status_id", "status_code", "status_name", "lifecycle_group", "is_in_active_pipeline", "is_closed_won", "has_open_actions", "sort_order"}),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"status_id", Int64.Type}, {"is_in_active_pipeline", Int64.Type}, {"status_code", type text}, {"status_name", type text}, {"lifecycle_group", type text}}),
+					    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"status_id", "status_code", "status_name", "lifecycle_group", "is_in_active_pipeline", "is_closed_won", "has_open_actions", "sort_order"})
+					in
+					    #"Removed Other Columns"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
+	/// Financial outcome satellite table capturing booked ARR, recognized revenue schedules, and billing frequencies. Sparsely populated for Closed-Won, Onboarded, and late-stage deals.
+	table dim_revenue
+		lineageTag: 10fb8f5e-495e-4dd4-8080-8ec4dcc758a9
+
+		/// Total revenue recognized to date under standard accounting recognition schedules.
+		measure 'recognized revenue' = sum(dim_revenue[recognized_revenue])
+			formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+			lineageTag: 439c6dc3-eaaf-4a29-a25c-7ca68e25784a
+
+		/// Total Annual Recurring Revenue (ARR) contractually committed upon deal close.
+		measure 'booked revenue' = sum(dim_revenue[booked_arr])
+			formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+			lineageTag: 9036b4c2-c187-4fbd-a478-cc39093b95ce
+
+		/// Recognized revenue for the same period in the prior calendar year.
+		measure 'ly recognized revenue' = CALCULATE([recognized revenue], SAMEPERIODLASTYEAR(dim_calendar[date]))
+			lineageTag: 5ca86371-d7e8-4b6e-8238-ef209006bc2a
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Current calendar year-to-date recognized revenue through today's date.
+		measure 'cy recognized revenue' = CALCULATE([recognized revenue], FILTER(dim_calendar,  dim_calendar[year] = YEAR( TODAY()) && dim_calendar[date] <= TODAY()))
+			formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+			lineageTag: 7706cf92-b92f-4add-9077-78591f73984c
+
+		/// Projected calendar year revenue target set at 125% of prior year recognized revenue.
+		measure 'cy target revenue' = [ly recognized revenue] * 1.25
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: b8ab065b-1330-4d1f-a05d-def6c72a999f
+
+		/// Total balance of unearned revenue scheduled for recognition across future accounting periods.
+		measure 'deferred revenue' = SUM(dim_revenue[deferred_revenue])
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: 84ca8f6e-71ca-45b1-a81d-755867dfd839
+
+		/// Recognized revenue evaluated with bidirectional cross-filtering active from dim_opportunity_actions upstream through fact_opportunities.
+		measure 'recognized revenue with actions' = CALCULATE([recognized revenue], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: d0121b9b-8af6-40d0-a402-27d8316721f2
+
+		/// Booked ARR evaluated with bidirectional cross-filtering active from dim_opportunity_actions upstream through fact_opportunities.
+		measure 'booked revenue with actions' = CALCULATE([booked revenue], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: d48bc486-8543-462f-9443-c8bb6b3ff97d
+
+		/// Recognized revenue associated with opportunities currently encumbered by active blocker workflow actions.
+		measure 'revenue with active blockers' = CALCULATE([recognized revenue], dim_opportunity_actions[is_blocker] = 1, CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: efcd6b4f-9077-4029-a29e-dae2a685534a
+
+		/// Primary key for each revenue recognition schedule line item.
+		column revenue_id
+			dataType: int64
+			formatString: 0
+			lineageTag: 126d25fc-a5ef-4022-ae78-ab777bd48ac2
+			summarizeBy: sum
+			sourceColumn: revenue_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Foreign key linking revenue records back to the central fact_opportunities spine.
+		column opportunity_id
+			dataType: int64
+			formatString: 0
+			lineageTag: 02ca5945-c8c2-4829-a0df-a6247e131e50
+			summarizeBy: none
+			sourceColumn: opportunity_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Product revenue stream classification (e.g., Subscription ARR, Professional Services, Platform Add-on).
+		column revenue_stream
+			dataType: string
+			lineageTag: 8906ad45-2cd2-4e8e-a870-a6db47741c3b
+			summarizeBy: none
+			sourceColumn: revenue_stream
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Invoicing and billing frequency cadence (e.g., Annual, Quarterly, Monthly).
+		column billing_frequency
+			dataType: string
+			lineageTag: 48541154-b275-4778-a470-7ab8f397e525
+			summarizeBy: none
+			sourceColumn: billing_frequency
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Accounting recognition status (e.g., Recognized, Scheduled, Deferred).
+		column recognition_status
+			dataType: string
+			lineageTag: 961960f6-1403-4561-871e-4825c87d8418
+			summarizeBy: none
+			sourceColumn: recognition_status
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Integer datekey (YYYYMMDD) specifying when revenue recognition occurs; joins to dim_calendar.
+		column recognition_datekey
+			dataType: int64
+			formatString: 0
+			lineageTag: e3c68552-062b-4854-9a2e-8755fcabb22e
+			summarizeBy: sum
+			sourceColumn: recognition_datekey
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Commercial contract commitment term duration in months.
+		column contract_term_months
+			dataType: int64
+			formatString: 0
+			lineageTag: 09ad8aa0-a969-4303-9ada-24c0d0c43244
+			summarizeBy: sum
+			sourceColumn: contract_term_months
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Annual Recurring Revenue (ARR) contractually committed upon deal close.
+		column booked_arr
+			dataType: double
+			lineageTag: 42c78661-6852-427c-8850-381945ebf51a
+			summarizeBy: sum
+			sourceColumn: booked_arr
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Monetary revenue recognized to date under standard revenue recognition policies.
+		column recognized_revenue
+			dataType: double
+			lineageTag: fef34331-f5c9-4b42-9ab7-991d888ac418
+			summarizeBy: sum
+			sourceColumn: recognized_revenue
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Balance of unearned revenue scheduled for recognition across future periods.
+		column deferred_revenue
+			dataType: double
+			lineageTag: ee5d26ad-d259-4146-8084-5cfdd4ba03f4
+			summarizeBy: sum
+			sourceColumn: deferred_revenue
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		partition dim_revenue = m
+			mode: import
+			source =
+					let
+					    Source = DbTables,
+					    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_revenue")),
+					    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"revenue_id", "opportunity_id", "revenue_stream", "billing_frequency", "recognition_status", "recognition_datekey", "contract_term_months", "booked_arr", "recognized_revenue", "deferred_revenue"}, {"revenue_id", "opportunity_id", "revenue_stream", "billing_frequency", "recognition_status", "recognition_datekey", "contract_term_months", "booked_arr", "recognized_revenue", "deferred_revenue"}),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"revenue_id", Int64.Type}, {"opportunity_id", Int64.Type}, {"recognition_datekey", Int64.Type}, {"contract_term_months", Int64.Type}, {"revenue_stream", type text}, {"billing_frequency", type text}, {"recognition_status", type text}, {"booked_arr", type number}, {"recognized_revenue", type number}, {"deferred_revenue", type number}}),
+					    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"revenue_id", "opportunity_id", "revenue_stream", "billing_frequency", "recognition_status", "recognition_datekey", "contract_term_months", "booked_arr", "recognized_revenue", "deferred_revenue"})
+					in
+					    #"Removed Other Columns"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
+	/// Central lifecycle entity spine holding exactly one row per tracked opportunity (1,000-row cap). Joins 1:M to sparse satellites (revenue, comp, actions) and connects to shared lookup dimensions.
+	table fact_opportunities
+		lineageTag: cd471ef8-ecf8-4843-b7ba-27d1f5381f1e
+
+		/// Total count of unique opportunity entities in the current filter context.
+		measure 'distinct opportunities' = DISTINCTCOUNTNOBLANK(fact_opportunities[opportunity_id])
+			formatString: 0
+			lineageTag: ba7a3859-79de-42b2-a4bb-b1a888917402
+
+		/// Total unweighted pipeline value across opportunities.
+		measure 'total estimated deal value' = SUM(fact_opportunities[estimated_deal_value])
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: 940d5fad-5287-4e03-ac79-7b659179f67a
+
+		/// Total probability-weighted pipeline value calculated from stage probabilities.
+		measure 'weighted pipeline value' = SUM(fact_opportunities[weighted_pipeline_value])
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: 4a4fc571-7a6c-444f-a987-359472fa5448
+
+		/// Estimated deal value for opportunities currently progressing through active pipeline stages (Discovery, Solutioning, Negotiation).
+		measure 'active pipeline value' = CALCULATE(SUM(fact_opportunities[estimated_deal_value]), dim_opportunity_status[is_in_active_pipeline] = 1)
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: b6587baa-6463-48cf-b0f9-51718ad3294f
+
+		/// Average unweighted deal size across opportunities in the current filter context.
+		measure 'average deal size' = AVERAGE(fact_opportunities[estimated_deal_value])
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: 2e43214d-7cda-4881-a1b0-82021c0ad326
+
+		/// Average stage-based closure probability percentage across opportunities in the current context.
+		measure 'average win probability' = AVERAGE(fact_opportunities[stage_probability_pct])
+			formatString: 0.0%
+			lineageTag: 56eb897b-23bd-4d85-b023-09fe15f6c375
+
+		/// Total count of successful opportunities that have closed won or fully onboarded.
+		measure 'closed won count' = CALCULATE([distinct opportunities], dim_opportunity_status[status_code] IN {"CLOSED_WON", "ONBOARDED"})
+			formatString: #,0
+			lineageTag: a726ab88-dd39-4ae3-b923-d39174043dc3
+
+		/// Total count of opportunities marked as Closed Lost.
+		measure 'closed lost count' = CALCULATE([distinct opportunities], dim_opportunity_status[status_code] = "CLOSED_LOST")
+			formatString: #,0
+			lineageTag: 1c4d4514-57cf-4f7f-8a37-096cbb9d16a5
+
+		/// Total count of resolved opportunities across both won and lost terminal states.
+		measure 'closed opportunities count' = CALCULATE([distinct opportunities], dim_opportunity_status[status_code] IN {"CLOSED_WON", "ONBOARDED", "CLOSED_LOST"})
+			formatString: #,0
+			lineageTag: 0c9eb937-f4bf-4bf5-adf1-7cdf72b4831c
+
+		/// Win rate percentage computed as Won Opportunities divided by Total Resolved (Won + Lost) Opportunities.
+		measure 'win rate' = DIVIDE([closed won count], [closed opportunities count], 0)
+			formatString: 0.0%
+			lineageTag: 11be0ffe-c4f3-470e-9e69-73fc919437a5
+
+		/// Value-weighted win rate computed as Won Estimated Value divided by Total Resolved Estimated Value.
+		measure 'win rate by value' = ```
+
+				VAR won_val = CALCULATE(SUM(fact_opportunities[estimated_deal_value]), dim_opportunity_status[status_code] IN {"CLOSED_WON", "ONBOARDED"})
+				VAR resolved_val = CALCULATE(SUM(fact_opportunities[estimated_deal_value]), dim_opportunity_status[status_code] IN {"CLOSED_WON", "ONBOARDED", "CLOSED_LOST"})
+				RETURN DIVIDE(won_val, resolved_val, 0)
+				```
+			formatString: 0.0%
+			lineageTag: 0b8abe36-7971-453b-9993-2c90b12958a2
+
+		/// Count of opportunities analyzed by created date rather than the active close date relationship.
+		measure 'created opportunities' = CALCULATE([distinct opportunities], USERELATIONSHIP(fact_opportunities[created_datekey], dim_calendar[datekey]))
+			formatString: #,0
+			lineageTag: 2b89ed29-bc13-4c03-adb0-275c438ccb47
+
+		/// Counts distinct opportunities while propagating filter context upstream from dim_opportunity_actions through fact_opportunities.
+		measure 'opportunities with actions' = CALCULATE([distinct opportunities], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: #,0
+			lineageTag: d21d418f-e21f-4002-84bd-759b537e0d12
+
+		/// Evaluates total estimated deal value with upstream cross-filtering active from dim_opportunity_actions to fact_opportunities.
+		measure 'pipeline value with actions' = CALCULATE([total estimated deal value], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: a3bf6820-c0ca-4f42-aa1f-1c8301723baa
+
+		/// Evaluates weighted pipeline value with upstream cross-filtering active from dim_opportunity_actions to fact_opportunities.
+		measure 'weighted pipeline with actions' = CALCULATE([weighted pipeline value], CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: ab8c4e9e-d3f6-4ba8-aea8-1bf0163c4a00
+
+		/// Distinct count of opportunities encumbered by one or more active blocker workflow actions.
+		measure 'opportunities with blockers' = CALCULATE([distinct opportunities], dim_opportunity_actions[is_blocker] = 1, CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: #,0
+			lineageTag: 57751ece-355d-402f-b1e7-3e49d0679500
+
+		/// Total estimated deal value currently at risk or stalled by blocker workflow actions.
+		measure 'pipeline value blocked' = CALCULATE([total estimated deal value], dim_opportunity_actions[is_blocker] = 1, CROSSFILTER(dim_opportunity_actions[opportunity_id], fact_opportunities[opportunity_id], Both))
+			formatString: \$#,0;(\$#,0);\$#,0
+			lineageTag: 4d4e39fa-885b-41c0-81fd-020d70930b9a
+
+		/// Percentage of active pipeline value that is currently stalled behind blocker workflow tasks.
+		measure 'pct pipeline blocked' = DIVIDE([pipeline value blocked], [active pipeline value], 0)
+			formatString: 0.0%
+			lineageTag: 7ec891bc-4350-437a-b5f0-93d9cdcbbd10
+
+		/// Reusable virtual-filter crossfilter upstream template measure evaluating spine records constrained to selected satellite action keys.
+		measure 'opportunities crossfilter upstream' = ```
+
+				CALCULATE(
+					[distinct opportunities],
+					KEEPFILTERS(
+						FILTER(
+							ALLSELECTED(fact_opportunities[opportunity_id]),
+							fact_opportunities[opportunity_id] IN VALUES(dim_opportunity_actions[opportunity_id])
+						)
+					)
+				)
+				```
+			formatString: #,0
+			lineageTag: 5017f9ef-08f1-44f2-bc39-e4447a4ba0d2
+
+		/// Source table identifier or metadata name retained during import.
+		column Name
+			dataType: string
+			lineageTag: f07692cd-7903-4d72-aa76-4eca0ea7cd39
+			summarizeBy: none
+			sourceColumn: Name
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Primary key uniquely identifying each sales opportunity; serves as the central hub key across all satellite tables.
+		column opportunity_id
+			dataType: int64
+			formatString: 0
+			lineageTag: 6ac696b2-f340-46ce-b07d-bf17953606a8
+			summarizeBy: none
+			sourceColumn: opportunity_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Unique business-facing opportunity identifier code (e.g., OPP-xxxxx).
+		column opportunity_code
+			dataType: string
+			lineageTag: 1b135573-79bc-4e4b-aca1-b5dcbd29771e
+			summarizeBy: none
+			sourceColumn: opportunity_code
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Unique identifier for the customer account or prospective organization.
+		column account_id
+			dataType: int64
+			formatString: 0
+			lineageTag: e932f023-def0-4357-80e1-97abc57e69d4
+			summarizeBy: sum
+			sourceColumn: account_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Commercial name of the target account or client organization.
+		column account_name
+			dataType: string
+			lineageTag: f3064159-c5ee-45bb-8373-e79e184798f3
+			summarizeBy: none
+			sourceColumn: account_name
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Market segment classification of the customer account (e.g., Enterprise, Mid-Market, SMB).
+		column segment
+			dataType: string
+			lineageTag: beade723-ce5c-4fe4-a666-113debc55e1c
+			summarizeBy: none
+			sourceColumn: segment
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Geographic sales territory (e.g., North America, EMEA, APAC, LATAM).
+		column region
+			dataType: string
+			lineageTag: 93b2bb56-59c3-4923-9465-0197f43bf49f
+			summarizeBy: none
+			sourceColumn: region
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Proposed core product line or solution package.
+		column product_family
+			dataType: string
+			lineageTag: 73c734f5-7bef-4f70-8f8a-9198a8f32d1c
+			summarizeBy: none
+			sourceColumn: product_family
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Originating acquisition channel for the opportunity (e.g., Inbound, Outbound, Partner, Referral).
+		column lead_source
+			dataType: string
+			lineageTag: 4cb48fc6-3ea3-46d2-9d66-0e8e0f6c2919
+			summarizeBy: none
+			sourceColumn: lead_source
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Identifier of the primary sales representative assigned to own the deal.
+		column owner_rep_id
+			dataType: int64
+			formatString: 0
+			lineageTag: f4b4a403-0a98-4bd8-ae1c-a4884dbe6d93
+			summarizeBy: sum
+			sourceColumn: owner_rep_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Full name of the primary sales representative managing the opportunity.
+		column owner_rep_name
+			dataType: string
+			lineageTag: 09c60055-3547-454a-bd63-b95a4a44b095
+			summarizeBy: none
+			sourceColumn: owner_rep_name
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Foreign key referencing dim_opportunity_status to define current lifecycle state.
+		column status_id
+			dataType: int64
+			formatString: 0
+			lineageTag: 4e892bdc-1b73-4bf4-86ee-634487b7fa6d
+			summarizeBy: none
+			sourceColumn: status_id
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Integer datekey (YYYYMMDD) indicating when the deal was opened; inactively relates to dim_calendar.
+		column created_datekey
+			dataType: int64
+			formatString: 0
+			lineageTag: 2720fd17-2c9e-41d6-bf90-cee8098e5b77
+			summarizeBy: sum
+			sourceColumn: created_datekey
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Integer datekey (YYYYMMDD) indicating target or actual close date; actively relates to dim_calendar.
+		column close_datekey
+			dataType: int64
+			formatString: 0
+			lineageTag: f14060ee-a547-4e36-9074-d75dd5e3cfb5
+			summarizeBy: none
+			sourceColumn: close_datekey
+
+			annotation SummarizationSetBy = Automatic
+
+		/// Calendar date on which the opportunity was opened.
+		column created_date
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: d0333fe4-b68c-4bcc-acb3-3288b7884bb8
+			summarizeBy: none
+			sourceColumn: created_date
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		/// Calendar date representing target or actual deal close date.
+		column close_date
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: 678124a4-2f2a-43c6-92f2-5e890e02a74f
+			summarizeBy: none
+			sourceColumn: close_date
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		/// Total unweighted contract value estimated for the deal.
+		column estimated_deal_value
+			dataType: double
+			lineageTag: 000c68aa-4bd4-42b0-8eb3-04e3a64c15b2
+			summarizeBy: sum
+			sourceColumn: estimated_deal_value
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Probability percentage of deal closure based on its current lifecycle stage.
+		column stage_probability_pct
+			dataType: double
+			lineageTag: 01d2ab0d-77ac-4a1e-bb1e-7c79045d265e
+			summarizeBy: sum
+			sourceColumn: stage_probability_pct
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// Probability-discounted expected value calculated as estimated_deal_value multiplied by stage_probability_pct.
+		column weighted_pipeline_value
+			dataType: double
+			lineageTag: 5355c069-514f-4c31-851c-ce23612784c0
+			summarizeBy: sum
+			sourceColumn: weighted_pipeline_value
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		partition fact_opportunities = m
+			mode: import
+			source =
+					let
+					    Source = DbTables,
+					    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "fact_opportunities")),
+					    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"opportunity_id", "opportunity_code", "account_id", "account_name", "segment", "region", "product_family", "lead_source", "owner_rep_id", "owner_rep_name", "status_id", "created_datekey", "close_datekey", "created_date", "close_date", "estimated_deal_value", "stage_probability_pct", "weighted_pipeline_value"}, {"opportunity_id", "opportunity_code", "account_id", "account_name", "segment", "region", "product_family", "lead_source", "owner_rep_id", "owner_rep_name", "status_id", "created_datekey", "close_datekey", "created_date", "close_date", "estimated_deal_value", "stage_probability_pct", "weighted_pipeline_value"}),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"opportunity_id", Int64.Type}, {"account_id", Int64.Type}, {"owner_rep_id", Int64.Type}, {"status_id", Int64.Type}, {"opportunity_code", type text}, {"account_name", type text}, {"segment", type text}, {"region", type text}, {"product_family", type text}, {"lead_source", type text}, {"owner_rep_name", type text}, {"created_datekey", Int64.Type}, {"close_datekey", Int64.Type}, {"created_date", type date}, {"close_date", type date}, {"estimated_deal_value", type number}, {"stage_probability_pct", Percentage.Type}, {"weighted_pipeline_value", type number}})
+					in
+					    #"Changed Type"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table

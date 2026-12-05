@@ -1,0 +1,209 @@
+/// Central lifecycle entity spine holding exactly one row per tracked opportunity (1,000-row cap). Joins 1:M to sparse satellites (revenue, comp, actions) and connects to shared lookup dimensions.
+table fact_opportunities
+	lineageTag: cd471ef8-ecf8-4843-b7ba-27d1f5381f1e
+
+	/// Source table identifier or metadata name retained during import.
+	column Name
+		dataType: string
+		lineageTag: f07692cd-7903-4d72-aa76-4eca0ea7cd39
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primary key uniquely identifying each sales opportunity; serves as the central hub key across all satellite tables.
+	column opportunity_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 6ac696b2-f340-46ce-b07d-bf17953606a8
+		summarizeBy: none
+		sourceColumn: opportunity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique business-facing opportunity identifier code (e.g., OPP-xxxxx).
+	column opportunity_code
+		dataType: string
+		lineageTag: 1b135573-79bc-4e4b-aca1-b5dcbd29771e
+		summarizeBy: none
+		sourceColumn: opportunity_code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique identifier for the customer account or prospective organization.
+	column account_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e932f023-def0-4357-80e1-97abc57e69d4
+		summarizeBy: sum
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Commercial name of the target account or client organization.
+	column account_name
+		dataType: string
+		lineageTag: f3064159-c5ee-45bb-8373-e79e184798f3
+		summarizeBy: none
+		sourceColumn: account_name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Market segment classification of the customer account (e.g., Enterprise, Mid-Market, SMB).
+	column segment
+		dataType: string
+		lineageTag: beade723-ce5c-4fe4-a666-113debc55e1c
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Geographic sales territory (e.g., North America, EMEA, APAC, LATAM).
+	column region
+		dataType: string
+		lineageTag: 93b2bb56-59c3-4923-9465-0197f43bf49f
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Proposed core product line or solution package.
+	column product_family
+		dataType: string
+		lineageTag: 73c734f5-7bef-4f70-8f8a-9198a8f32d1c
+		summarizeBy: none
+		sourceColumn: product_family
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Originating acquisition channel for the opportunity (e.g., Inbound, Outbound, Partner, Referral).
+	column lead_source
+		dataType: string
+		lineageTag: 4cb48fc6-3ea3-46d2-9d66-0e8e0f6c2919
+		summarizeBy: none
+		sourceColumn: lead_source
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Identifier of the primary sales representative assigned to own the deal.
+	column owner_rep_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f4b4a403-0a98-4bd8-ae1c-a4884dbe6d93
+		summarizeBy: sum
+		sourceColumn: owner_rep_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Full name of the primary sales representative managing the opportunity.
+	column owner_rep_name
+		dataType: string
+		lineageTag: 09c60055-3547-454a-bd63-b95a4a44b095
+		summarizeBy: none
+		sourceColumn: owner_rep_name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Foreign key referencing dim_opportunity_status to define current lifecycle state.
+	column status_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e892bdc-1b73-4bf4-86ee-634487b7fa6d
+		summarizeBy: none
+		sourceColumn: status_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Integer datekey (YYYYMMDD) indicating when the deal was opened; inactively relates to dim_calendar.
+	column created_datekey
+		dataType: int64
+		formatString: 0
+		lineageTag: 2720fd17-2c9e-41d6-bf90-cee8098e5b77
+		summarizeBy: sum
+		sourceColumn: created_datekey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Integer datekey (YYYYMMDD) indicating target or actual close date; actively relates to dim_calendar.
+	column close_datekey
+		dataType: int64
+		formatString: 0
+		lineageTag: f14060ee-a547-4e36-9074-d75dd5e3cfb5
+		summarizeBy: none
+		sourceColumn: close_datekey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calendar date on which the opportunity was opened.
+	column created_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d0333fe4-b68c-4bcc-acb3-3288b7884bb8
+		summarizeBy: none
+		sourceColumn: created_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Calendar date representing target or actual deal close date.
+	column close_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 678124a4-2f2a-43c6-92f2-5e890e02a74f
+		summarizeBy: none
+		sourceColumn: close_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Total unweighted contract value estimated for the deal.
+	column estimated_deal_value
+		dataType: double
+		lineageTag: 000c68aa-4bd4-42b0-8eb3-04e3a64c15b2
+		summarizeBy: sum
+		sourceColumn: estimated_deal_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Probability percentage of deal closure based on its current lifecycle stage.
+	column stage_probability_pct
+		dataType: double
+		lineageTag: 01d2ab0d-77ac-4a1e-bb1e-7c79045d265e
+		summarizeBy: sum
+		sourceColumn: stage_probability_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Probability-discounted expected value calculated as estimated_deal_value multiplied by stage_probability_pct.
+	column weighted_pipeline_value
+		dataType: double
+		lineageTag: 5355c069-514f-4c31-851c-ce23612784c0
+		summarizeBy: sum
+		sourceColumn: weighted_pipeline_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_opportunities = m
+		mode: import
+		source =
+				let
+				    Source = DbTables,
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "fact_opportunities")),
+				    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"opportunity_id", "opportunity_code", "account_id", "account_name", "segment", "region", "product_family", "lead_source", "owner_rep_id", "owner_rep_name", "status_id", "created_datekey", "close_datekey", "created_date", "close_date", "estimated_deal_value", "stage_probability_pct", "weighted_pipeline_value"}, {"opportunity_id", "opportunity_code", "account_id", "account_name", "segment", "region", "product_family", "lead_source", "owner_rep_id", "owner_rep_name", "status_id", "created_datekey", "close_datekey", "created_date", "close_date", "estimated_deal_value", "stage_probability_pct", "weighted_pipeline_value"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"opportunity_id", Int64.Type}, {"account_id", Int64.Type}, {"owner_rep_id", Int64.Type}, {"status_id", Int64.Type}, {"opportunity_code", type text}, {"account_name", type text}, {"segment", type text}, {"region", type text}, {"product_family", type text}, {"lead_source", type text}, {"owner_rep_name", type text}, {"created_datekey", Int64.Type}, {"close_datekey", Int64.Type}, {"created_date", type date}, {"close_date", type date}, {"estimated_deal_value", type number}, {"stage_probability_pct", Percentage.Type}, {"weighted_pipeline_value", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

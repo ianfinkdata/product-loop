@@ -1,0 +1,70 @@
+expression DbFilePath = "C:\path\to\cross_filter_sample.db" meta [IsParameterQuery=true, List={"C:\path\to\cross_filter_sample.db"}, DefaultValue="C:\path\to\cross_filter_sample.db", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ef177b55-8d61-4a67-82a5-acf2ba85618a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression DbTables =
+		let
+		        // Normalize path to forward slashes to avoid Python string escape issues on Windows
+		        CleanDbPath = Text.Replace(DbFilePath, "\", "/"),
+		
+		        // Python script dynamically queries all tables and assigns each to a pandas DataFrame
+		        PythonScript = Text.Combine({
+		            "import sqlite3",
+		            "import pandas as pd",
+		            "",
+		            "db_path = '" & CleanDbPath & "'",
+		            "conn = sqlite3.connect(db_path)",
+		            "",
+		            "# Fetch all user tables",
+		            "cursor = conn.cursor()",
+		            "cursor.execute(""SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';"")",
+		            "tables = [row[0] for row in cursor.fetchall()]",
+		            "",
+		            "# Expose each table as a top-level DataFrame in global scope",
+		            "for tbl in tables:",
+		            "    globals()[tbl] = pd.read_sql_query(f'SELECT * FROM ""{tbl}""', conn)",
+		            "",
+		            "conn.close()"
+		        }, "#(lf)"),
+		
+		        Source = Python.Execute(PythonScript)
+		    in
+		        Source
+	lineageTag: 1ebee28a-40cd-474e-a3a7-a284b061c76e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression dim_comp_dates =
+		let
+		    Source = DbTables,
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_comp")),
+		    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"opportunity_id", "payout_datekey"}, {"opportunity_id", "payout_datekey"}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Expanded Value",{"opportunity_id", "payout_datekey"}),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"opportunity_id"}, "Attribute", "Value")
+		in
+		    #"Unpivoted Other Columns"
+	lineageTag: a5ae65fb-53cb-4d08-88b5-6ad5b4533a9a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression dim_revenue_dates =
+		let
+		    Source = DbTables,
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_revenue")),
+		    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"opportunity_id", "recognition_datekey"}, {"opportunity_id", "recognition_datekey"}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Expanded Value",{"opportunity_id", "recognition_datekey"}),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"opportunity_id"}, "Attribute", "Value")
+		in
+		    #"Unpivoted Other Columns"
+	lineageTag: 4adc9c67-68dd-4e92-938a-45341ee6f88e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,143 @@
+/// Attribution and compensation satellite table detailing commission payouts and split percentages across sales and technical reps. Sparsely populated for won and onboarded deals.
+table dim_comp
+	lineageTag: b7ba4566-8aac-455a-aa07-850d4d221a16
+
+	/// Primary key identifying each sales compensation split record.
+	column comp_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 25902705-1847-4752-95e6-30da76beec6a
+		summarizeBy: sum
+		sourceColumn: comp_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Foreign key linking compensation records back to the central fact_opportunities spine.
+	column opportunity_id
+		dataType: int64
+		formatString: 0
+		lineageTag: fefbdad8-d0ce-4517-a905-935b029d6608
+		summarizeBy: none
+		sourceColumn: opportunity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique identifier of the sales representative or overlay credited with the split.
+	column rep_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b465b06-6d2f-43fd-a203-80b5612674ea
+		summarizeBy: sum
+		sourceColumn: rep_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Full name of the credited sales representative.
+	column rep_name
+		dataType: string
+		lineageTag: 340cca81-0acb-4042-90af-5b6ad947ea06
+		summarizeBy: none
+		sourceColumn: rep_name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Role for incentive distribution (e.g., Primary Owner, Technical Specialist, Overlay).
+	column comp_role
+		dataType: string
+		lineageTag: c8aea753-0b71-4575-bb2c-3509bac22955
+		summarizeBy: none
+		sourceColumn: comp_role
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Compensation incentive tier governing commission rates (e.g., Tier 1 - Standard, Tier 2 - Accelerator, President's Club).
+	column comp_plan_tier
+		dataType: string
+		lineageTag: acb23b95-a16d-4c57-b08b-c87769314763
+		summarizeBy: none
+		sourceColumn: comp_plan_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Percentage share of deal credit allocated to this representative (0% to 100%).
+	column split_pct
+		dataType: double
+		lineageTag: e0b64a20-fd4b-44b5-9365-05a79964635d
+		summarizeBy: sum
+		sourceColumn: split_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Incentive commission rate percentage applied against commissionable value.
+	column commission_rate_pct
+		dataType: double
+		lineageTag: 7e0fae0c-3176-4961-a6a5-686d1d55e2c6
+		summarizeBy: sum
+		sourceColumn: commission_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Monetary deal value baseline subject to commission calculation.
+	column commissionable_value
+		dataType: double
+		lineageTag: c66ddb7c-adbb-4101-8a9b-1109f059aef8
+		summarizeBy: sum
+		sourceColumn: commissionable_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Calculated sales commission dollar payout earned.
+	column commission_payout
+		dataType: double
+		lineageTag: b42e806f-5f47-4669-aee0-d14339d1f624
+		summarizeBy: sum
+		sourceColumn: commission_payout
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Payment processing status (e.g., Pending Approval, Approved, Paid).
+	column payout_status
+		dataType: string
+		lineageTag: d54e9612-0a7b-4841-94fc-388526ce8cec
+		summarizeBy: none
+		sourceColumn: payout_status
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Integer datekey (YYYYMMDD) for the scheduled or completed payout; joins to dim_calendar.
+	column payout_datekey
+		dataType: int64
+		formatString: 0
+		lineageTag: bfd7c5d9-5cea-4a0b-ac1b-867d9976e269
+		summarizeBy: sum
+		sourceColumn: payout_datekey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_comp = m
+		mode: import
+		source =
+				let
+				    Source = DbTables,
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Name] = "dim_comp")),
+				    #"Expanded Value" = Table.ExpandTableColumn(#"Filtered Rows", "Value", {"comp_id", "opportunity_id", "rep_id", "rep_name", "comp_role", "comp_plan_tier", "split_pct", "commission_rate_pct", "commissionable_value", "commission_payout", "payout_status", "payout_datekey"}, {"comp_id", "opportunity_id", "rep_id", "rep_name", "comp_role", "comp_plan_tier", "split_pct", "commission_rate_pct", "commissionable_value", "commission_payout", "payout_status", "payout_datekey"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Value",{{"comp_id", Int64.Type}, {"opportunity_id", Int64.Type}, {"rep_id", Int64.Type}, {"payout_datekey", Int64.Type}, {"rep_name", type text}, {"comp_role", type text}, {"comp_plan_tier", type text}, {"split_pct", type number}, {"commission_rate_pct", type number}, {"commissionable_value", type number}, {"commission_payout", type number}, {"payout_status", type text}}),
+				    #"Multiplied Column" = Table.TransformColumns(#"Changed Type", {{"split_pct", each _ * 0.01, type number}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Multiplied Column",{{"commission_rate_pct", Percentage.Type}, {"split_pct", Percentage.Type}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type1",{"comp_id", "opportunity_id", "rep_id", "rep_name", "comp_role", "comp_plan_tier", "split_pct", "commission_rate_pct", "commissionable_value", "commission_payout", "payout_status", "payout_datekey"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

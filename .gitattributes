@@ -1,0 +1,16 @@
+# Line-ending normalization (keep Windows Power BI TMDL as CRLF, shell/SVG as LF)
+* text=auto
+*.tmdl text eol=crlf
+*.sh text eol=lf
+*.svg text eol=lf
+
+# Binary assets & fixtures (plain binary, no Git LFS so GitHub Pages & plain clones work)
+*.db binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pbix binary
+*.pbit binary

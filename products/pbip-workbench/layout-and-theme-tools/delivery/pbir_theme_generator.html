@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PBIR Accessible Theme Studio — Single-Slider Drift Tolerance &amp; Guided Picker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6C16.5 6 4 17.6 4 32c0 14.4 12.5 26 28 26 4.8 0 8.5-3.4 8.5-7.8 0-2-.8-3.8-2.1-5.2-1.2-1.3-1.9-2.9-1.9-4.7 0-3.9 3.2-7 7.2-7H48c6.6 0 12-5.1 12-11.5C60 12.6 47.2 6 32 6z' fill='%23f2c811' stroke='%231e1e24' stroke-width='3'/%3E%3Ccircle cx='18' cy='24' r='4.5' fill='%23ef4444'/%3E%3Ccircle cx='28' cy='16' r='4.5' fill='%23118dff'/%3E%3Ccircle cx='41' cy='17' r='4.5' fill='%2322c55e'/%3E%3Ccircle cx='48' cy='26' r='4.5' fill='%23a855f7'/%3E%3Ccircle cx='22' cy='40' r='5' fill='%231e1e24'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-dark: #18181f;
+      --bg-panel: #22222b;
+      --bg-panel-alt: #2b2b36;
+      --border-color: #3a3a48;
+      --accent: #f2c811;
+      --accent-hover: #ffd83b;
+      --accent-blue: #118dff;
+      --text-main: #f4f4f7;
+      --text-muted: #9e9ea9;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      min-height: 54px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #111;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #383846;
+      border-color: #56566b;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111;
+      border-color: #dab200;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-blue {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: #0077e6;
+    }
+
+    .btn-blue:hover {
+      background: #38a1ff;
+    }
+
+    /* Main 3-Column Layout */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 390px 1fr 350px;
+      gap: 0;
+      min-height: calc(100vh - 54px);
+    }
+
+    @media (max-width: 1280px) {
+      .workspace {
+        grid-template-columns: 370px 1fr;
+      }
+      .sidebar-right {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--border-color);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar-left {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-color);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .center-stage {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-right {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-color);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-card {
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Vibe Cards */
+    .vibe-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .vibe-card {
+      background: #1f1f28;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+
+    .vibe-card:hover {
+      border-color: #777790;
+    }
+
+    .vibe-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      background: #29271e;
+    }
+
+    .vibe-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .vibe-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .vibe-swatches {
+      display: flex;
+      height: 9px;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .vibe-swatches span {
+      flex: 1;
+    }
+
+    /* Single Drift Tolerance Slider Box */
+    .tolerance-hero {
+      background: #1c1c25;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tolerance-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tolerance-level-pill {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--good);
+      color: #062410;
+      font-family: monospace;
+    }
+
+    input[type="range"].tolerance-slider {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .tolerance-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: monospace;
+      padding: 0 2px;
+    }
+
+    .tolerance-explainer {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #d5d5e0;
+      background: rgba(255,255,255,0.04);
+      padding: 8px 10px;
+      border-radius: 5px;
+      border-left: 3px solid var(--accent);
+    }
+
+    /* Guided Color Picker Drawer */
+    .picker-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: #1b1b24;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+
+    .picker-active-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .candidate-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .candidate-family-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .candidate-family-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .candidate-swatches-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .candidate-btn {
+      height: 28px;
+      border-radius: 4px;
+      border: 2px solid rgba(255,255,255,0.18);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+
+    .candidate-btn:hover:not(:disabled) {
+      transform: scale(1.12);
+      border-color: #fff;
+      z-index: 3;
+    }
+
+    .candidate-btn.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--accent);
+      z-index: 2;
+    }
+
+    .candidate-btn:disabled {
+      opacity: 0.16;
+      cursor: not-allowed;
+      filter: grayscale(40%);
+    }
+
+    /* Best-Practice Drift Banner */
+    .drift-banner {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 2px solid var(--good);
+      background: rgba(34, 197, 94, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: all 0.2s ease;
+    }
+
+    .drift-banner.level-mild {
+      border-color: #eab308;
+      background: rgba(234, 179, 8, 0.1);
+    }
+
+    .drift-banner.level-high {
+      border-color: #f97316;
+      background: rgba(249, 115, 22, 0.12);
+    }
+
+    .drift-banner.level-way-off {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.16);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
+    }
+
+    .drift-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .drift-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .drift-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--good);
+      color: #092412;
+    }
+
+    .drift-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .drift-msg-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.25);
+    }
+
+    /* 8 Data Colors Interactive Strip */
+    .palette-strip {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 1100px) {
+      .palette-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .swatch-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-color);
+      border-radius: 7px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .swatch-card:hover {
+      border-color: #8888a0;
+    }
+
+    .swatch-card.active-slot {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(242, 200, 17, 0.35);
+      background: #2c291f;
+    }
+
+    .swatch-card.flagged {
+      border-color: #ef4444;
+    }
+
+    .swatch-color-box {
+      height: 42px;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+
+    .swatch-index {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+    }
+
+    .swatch-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-family: monospace;
+    }
+
+    .swatch-family {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .contrast-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+
+    .contrast-pill.fail {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    /* Power BI Mock Report Canvas */
+    .pbi-canvas-wrapper {
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    .pbi-canvas-toolbar {
+      background: #20202a;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .mode-pill {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: #1c1c24;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      border-color: var(--accent);
+      background: #332e18;
+      color: var(--accent);
+    }
+
+    .pbi-canvas {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pbi-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 2px solid;
+    }
+
+    .pbi-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .pbi-card {
+      border-radius: 6px;
+      padding: 12px 14px;
+      border: 1px solid rgba(128,128,128,0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pbi-grid-2col {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 52px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .bar-track {
+      height: 18px;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .stacked-bar {
+      height: 28px;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(128,128,128,0.25);
+    }
+
+    .pbi-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .pbi-table th {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 2px solid;
+      font-weight: 700;
+    }
+
+    .pbi-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(128,128,128,0.18);
+    }
+
+    .json-pre {
+      background: #14141a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #d8dee9;
+      overflow-x: auto;
+      max-height: 460px;
+      white-space: pre;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: #191921;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">PBIR THEME STUDIO</span>
+      <span>Guided Power BI Theme Selector &amp; Drift Tolerance Coach</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="resetToDefaultTheme()">Reset to Default (Drift 0)</button>
+      <button class="btn" onclick="copyThemeJson()" id="copyBtn">Copy Theme JSON</button>
+      <button class="btn btn-blue" onclick="downloadThemeJson()">Download .json Theme</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar: Starting Theme + Single Drift Tolerance Slider + Guided Color Picker -->
+    <aside class="sidebar-left">
+
+      <!-- Step 1: Starting Baseline -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>1. Starting Theme Template</span>
+        </div>
+        <div class="vibe-grid" id="vibeGrid"></div>
+      </div>
+
+      <!-- Step 2: Single Drift Tolerance Slider (0 to 10) -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>2. Drift Tolerance Slider (0 – 10)</span>
+        </div>
+
+        <div class="tolerance-hero">
+          <div class="tolerance-header">
+            <span style="font-size:12px; font-weight:700;">Drift Tolerance</span>
+            <span class="tolerance-level-pill" id="toleranceBadge">0 / 10 (Default Locked)</span>
+          </div>
+
+          <input
+            type="range"
+            class="tolerance-slider"
+            id="toleranceSlider"
+            min="0"
+            max="10"
+            step="1"
+            value="2"
+            oninput="onToleranceChange(parseInt(this.value, 10))"
+          >
+
+          <div class="tolerance-ticks">
+            <span>0 (Default)</span>
+            <span>3 (Strict)</span>
+            <span>6 (Flexible)</span>
+            <span>10 (Full Control)</span>
+          </div>
+
+          <div class="tolerance-explainer" id="toleranceExplainer"></div>
+        </div>
+      </div>
+
+      <!-- Step 3: Tolerance-Controlled Color Picker -->
+      <div class="section-card" style="flex:1;">
+        <div class="section-title">
+          <span>3. Guided Color Picker</span>
+          <span id="pickerUnlockedCount" style="color:var(--accent); font-family:monospace;"></span>
+        </div>
+
+        <div class="picker-header-bar">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="picker-active-swatch" id="pickerActiveBox"></div>
+            <div>
+              <div style="font-size:12px; font-weight:700;" id="pickerSlotLabel">Editing Series #1</div>
+              <div style="font-size:10px; color:var(--text-muted);" id="pickerSlotSub">Click any swatch card on the right to switch slots</div>
+            </div>
+          </div>
+          <div id="customColorInputWrap" style="display:none; align-items:center; gap:4px;">
+            <span style="font-size:10px; color:var(--accent);">Custom:</span>
+            <input type="color" id="freeformColorInput" oninput="pickColorForActiveSlot(this.value)" style="width:26px; height:24px; border:none; background:none; cursor:pointer;">
+          </div>
+        </div>
+
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.35;" id="pickerInstruction">
+          Showing colors allowed at your current <strong>Drift Tolerance</strong>. Increase the slider above to unlock wider hues, duplicate color families, or lighter pastels.
+        </div>
+
+        <div class="candidate-groups" id="candidateGroups"></div>
+      </div>
+
+    </aside>
+
+    <!-- Center Stage: Drift Assessment Banner + 8 Series Cards + Live Power BI Preview -->
+    <main class="center-stage">
+
+      <!-- Best-Practice Drift Assessment Banner -->
+      <div class="drift-banner" id="driftBanner">
+        <div class="drift-header">
+          <div class="drift-title">
+            <span id="driftEmoji" style="font-size:20px;">✅</span>
+            <span id="driftHeadline">Grounded in Best Practices — Joyful &amp; Accessible</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:12px; color:var(--text-muted);">Actual Palette Drift:</span>
+            <span class="drift-badge" id="driftScoreBadge">0% DRIFT</span>
+          </div>
+        </div>
+        <div class="drift-messages" id="driftMessages"></div>
+      </div>
+
+      <!-- 8 Data Colors Strip -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>Click Any Series Card (#1 – #8) to Choose Its Color in the Left Picker</span>
+          <span style="font-size:11px; color:var(--text-muted); text-transform:none; font-weight:500;">WCAG Target: ≥ 3.0:1 vs. Background</span>
+        </div>
+        <div class="palette-strip" id="paletteStrip"></div>
+      </div>
+
+      <!-- Live Power BI Report Preview -->
+      <div class="pbi-canvas-wrapper">
+        <div class="pbi-canvas-toolbar">
+          <div style="font-weight:700;">Live Power BI Report Preview</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="color:var(--text-muted); font-size:11px;">Vision Check:</span>
+            <button class="mode-pill active" id="sim-normal" onclick="setVisionSim('normal')">Normal</button>
+            <button class="mode-pill" id="sim-deuteranopia" onclick="setVisionSim('deuteranopia')">Deuteranopia (Red-Green)</button>
+            <button class="mode-pill" id="sim-grayscale" onclick="setVisionSim('grayscale')">Grayscale</button>
+          </div>
+        </div>
+
+        <div class="pbi-canvas" id="pbiCanvas">
+          <div class="pbi-header-bar" id="pbiHeaderBar">
+            <div>
+              <div style="font-size:16px; font-weight:800;">Oakhaven Executive Revenue &amp; Category Lineage</div>
+              <div style="font-size:11px;" id="pbiReportSubtitle">Live preview of your 8 dataColors, tableAccent, and status tokens</div>
+            </div>
+            <div style="display:flex; gap:6px;" id="pbiStatusBadges"></div>
+          </div>
+
+          <div class="pbi-kpi-row" id="pbiKpiRow"></div>
+
+          <div class="pbi-grid-2col">
+            <div class="pbi-card" id="pbiBarCard">
+              <div style="font-size:12px; font-weight:700; margin-bottom:4px;">Revenue by Product Line (8 Series Comparison)</div>
+              <div style="font-size:10px; margin-bottom:8px;" id="pbiBarSub">See how clearly your 8 series stand apart side-by-side and stacked</div>
+              <div id="pbiBarsContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+              <div style="margin-top:10px;">
+                <div style="font-size:10px; font-weight:700; margin-bottom:4px;">100% Stacked Share Bar (Adjacent Series Contrast Check)</div>
+                <div class="stacked-bar" id="pbiStackedBar"></div>
+              </div>
+            </div>
+
+            <div class="pbi-card" id="pbiTableCard">
+              <div style="font-size:12px; font-weight:700; margin-bottom:4px;">Regional Margin Matrix (`tableAccent` + Diverging Scale)</div>
+              <div style="font-size:10px; margin-bottom:8px;" id="pbiTableSub">Uses `tableAccent` header border and `minimum` → `center` → `maximum`</div>
+              <table class="pbi-table" id="pbiTable"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Sidebar: Theme Name & Live 26-Line Power BI Theme JSON -->
+    <aside class="sidebar-right">
+      <div class="section-card">
+        <div class="section-title">
+          <span>Theme Name</span>
+        </div>
+        <input type="text" id="themeNameInput" value="Accessible City park" oninput="onThemeNameInput(this.value)">
+      </div>
+
+      <div class="section-card" style="flex:1;">
+        <div class="section-title">
+          <span>Power BI Theme JSON (26-Line Schema)</span>
+          <span style="font-size:10px; color:var(--accent); text-transform:none;">Ready for .Report</span>
+        </div>
+        <pre class="json-pre" id="jsonOutput"></pre>
+      </div>
+    </aside>
+  </div>
+
+  <!-- SVG Filters for Color-Vision Simulation -->
+  <svg style="position:absolute; width:0; height:0;" aria-hidden="true">
+    <defs>
+      <filter id="cvd-deuteranopia">
+        <feColorMatrix type="matrix" values="
+          0.625 0.375 0.000 0 0
+          0.700 0.300 0.000 0 0
+          0.000 0.300 0.700 0 0
+          0     0     0     1 0" />
+      </filter>
+      <filter id="cvd-grayscale">
+        <feColorMatrix type="matrix" values="
+          0.2126 0.7152 0.0722 0 0
+          0.2126 0.7152 0.0722 0 0
+          0.2126 0.7152 0.0722 0 0
+          0      0      0      1 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <script>
+    // =========================================================================
+    // 1. STARTING BASELINE TEMPLATES (Default = AccessibleCityPark.json)
+    // =========================================================================
+    const VIBES = {
+      citypark: {
+        id: 'citypark',
+        label: 'City Park (Default)',
+        desc: 'AccessibleCityPark.json starting template',
+        theme: {
+          name: "Accessible City park",
+          dataColors: [
+            "#59A33A",
+            "#2D386D",
+            "#AD8F21",
+            "#7B1C25",
+            "#5C97D2",
+            "#661F89",
+            "#E56E1D",
+            "#14482C"
+          ],
+          foreground: "#111111",
+          background: "#FFFFFF",
+          foregroundNeutralSecondary: "#5D5C60",
+          backgroundLight: "#F0EEF8",
+          foregroundNeutralTertiary: "#8E8C93",
+          backgroundNeutral: "#EFEDFB",
+          tableAccent: "#2D8509",
+          maximum: "#14482C",
+          center: "#7758C9",
+          minimum: "#AC1D2A",
+          bad: "#E56E1D",
+          neutral: "#2464B1",
+          good: "#27A481"
+        }
+      },
+      oakhaven: {
+        id: 'oakhaven',
+        label: 'Oakhaven Canopy',
+        desc: 'Pine teal, slate blue, terracotta, plum & ochre',
+        theme: {
+          name: "Oakhaven Canopy",
+          dataColors: [
+            "#1E6B52",
+            "#2B4C8C",
+            "#C85A17",
+            "#7A287C",
+            "#9C7A00",
+            "#B8253E",
+            "#117A8B",
+            "#5B4228"
+          ],
+          foreground: "#141619",
+          background: "#FFFFFF",
+          foregroundNeutralSecondary: "#52565E",
+          backgroundLight: "#F4F6F9",
+          foregroundNeutralTertiary: "#767B85",
+          backgroundNeutral: "#EAECEF",
+          tableAccent: "#1E6B52",
+          maximum: "#165B4C",
+          center: "#6C4FB8",
+          minimum: "#B8253E",
+          bad: "#C93B2B",
+          neutral: "#1F64AD",
+          good: "#1E7E55"
+        }
+      },
+      fjord: {
+        id: 'fjord',
+        label: 'Nordic Fjord & Amber',
+        desc: 'Crisp ocean blues, spiced amber, berry & spruce',
+        theme: {
+          name: "Nordic Fjord & Amber",
+          dataColors: [
+            "#0F5C8C",
+            "#C45100",
+            "#1F7A54",
+            "#832B68",
+            "#4A439A",
+            "#9A7400",
+            "#B32424",
+            "#157878"
+          ],
+          foreground: "#101820",
+          background: "#FFFFFF",
+          foregroundNeutralSecondary: "#4A5568",
+          backgroundLight: "#EDF2F7",
+          foregroundNeutralTertiary: "#718096",
+          backgroundNeutral: "#E2E8F0",
+          tableAccent: "#0F5C8C",
+          maximum: "#0F5C8C",
+          center: "#6B46C1",
+          minimum: "#B32424",
+          bad: "#C53030",
+          neutral: "#2B6CB0",
+          good: "#1F7A54"
+        }
+      },
+      sunset: {
+        id: 'sunset',
+        label: 'Pacific Sunset',
+        desc: 'Electric indigo, coral, emerald, berry & gold',
+        theme: {
+          name: "Pacific Sunset",
+          dataColors: [
+            "#3B3898",
+            "#C84326",
+            "#17795B",
+            "#8E2464",
+            "#1A6699",
+            "#9E7200",
+            "#614226",
+            "#326F22"
+          ],
+          foreground: "#1B1618",
+          background: "#FFFFFF",
+          foregroundNeutralSecondary: "#5A5255",
+          backgroundLight: "#F7F2EA",
+          foregroundNeutralTertiary: "#857A7E",
+          backgroundNeutral: "#EFE7DC",
+          tableAccent: "#3B3898",
+          maximum: "#17795B",
+          center: "#7B3FA0",
+          minimum: "#C84326",
+          bad: "#C83226",
+          neutral: "#2364AA",
+          good: "#17795B"
+        }
+      }
+    };
+
+    // Curated Candidate Color Bank organized by Hue Family (from deep/accessible to light/pastel)
+    const CANDIDATE_PALETTE_BANK = [
+      {
+        family: "Green",
+        swatches: ["#14482C", "#1E6B52", "#2D8509", "#2E8B57", "#59A33A", "#3CB371", "#8CE071"]
+      },
+      {
+        family: "Blue",
+        swatches: ["#1B2A59", "#2D386D", "#0F5C8C", "#2464B1", "#3B7DD8", "#5C97D2", "#9BC4F2"]
+      },
+      {
+        family: "Gold/Ochre",
+        swatches: ["#6E5200", "#8A6800", "#9C7A00", "#AD8F21", "#C7A222", "#E0BD3E", "#F5DF8B"]
+      },
+      {
+        family: "Red/Crimson",
+        swatches: ["#5E1219", "#7B1C25", "#9E1F2C", "#B8253E", "#D13B4B", "#E66875", "#F7A8B0"]
+      },
+      {
+        family: "Teal/Cyan",
+        swatches: ["#0B4F59", "#116978", "#157878", "#1A8C9C", "#27A481", "#45B8C7", "#9CE5EE"]
+      },
+      {
+        family: "Purple/Violet",
+        swatches: ["#3F1259", "#661F89", "#7A287C", "#6B46C1", "#7758C9", "#987CE0", "#CBB8F7"]
+      },
+      {
+        family: "Orange/Terracotta",
+        swatches: ["#7A2E0A", "#A33E0E", "#C85A17", "#E56E1D", "#F08536", "#F7A361", "#FCD0AC"]
+      },
+      {
+        family: "Brown/Neutral",
+        swatches: ["#3B2A1A", "#5B4228", "#4A5568", "#6E5840", "#718096", "#9E9EA7", "#CBD5E0"]
+      }
+    ];
+
+    const SERIES_LABELS = [
+      { name: "Enterprise Cloud", val: 92 },
+      { name: "Data Platform", val: 81 },
+      { name: "Analytics BI", val: 73 },
+      { name: "AI Copilot", val: 65 },
+      { name: "Security Ops", val: 56 },
+      { name: "Edge IoT", val: 48 },
+      { name: "Developer Tools", val: 39 },
+      { name: "Advisory Svcs", val: 31 }
+    ];
+
+    let activeVibeId = 'citypark';
+    let currentTheme = JSON.parse(JSON.stringify(VIBES.citypark.theme));
+    let driftTolerance = 2; // 0 to 10
+    let activeSlotIndex = 0; // 0 to 7
+
+    // =========================================================================
+    // 2. COLOR MATH, CONTRAST & FAMILY CLASSIFICATION
+    // =========================================================================
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '').trim();
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return { h: h * 360, s: s * 100, l: l * 100 };
+    }
+
+    function hexToHsl(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHsl(r, g, b);
+    }
+
+    function relativeLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const transform = (v) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * transform(r) + 0.7152 * transform(g) + 0.0722 * transform(b);
+    }
+
+    function contrastRatio(hex1, hex2) {
+      const l1 = relativeLuminance(hex1);
+      const l2 = relativeLuminance(hex2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    function classifyHueFamily(hex) {
+      // First check if hex matches one of our bank swatches directly for stable labeling
+      const upper = hex.toUpperCase();
+      for (const group of CANDIDATE_PALETTE_BANK) {
+        if (group.swatches.includes(upper)) return group.family;
+      }
+      const { h, s, l } = hexToHsl(upper);
+      if (s < 14 || l < 8 || l > 94) return "Brown/Neutral";
+      if (h >= 75 && h < 160) return "Green";
+      if (h >= 160 && h < 196) return "Teal/Cyan";
+      if (h >= 196 && h < 252) return "Blue";
+      if (h >= 252 && h < 325) return "Purple/Violet";
+      if (h >= 325 || h < 16) return "Red/Crimson";
+      if (h >= 16 && h < 42) return l < 35 ? "Brown/Neutral" : "Orange/Terracotta";
+      return "Gold/Ochre";
+    }
+
+    function colorDistance(hex1, hex2) {
+      const a = hexToRgb(hex1), b = hexToRgb(hex2);
+      const dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
+      return Math.sqrt(0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db);
+    }
+
+    // =========================================================================
+    // 3. DRIFT TOLERANCE RULES (How Slider 0..10 Controls the Color Picker)
+    // =========================================================================
+    function getToleranceRules(tol) {
+      // Returns the rules governing which candidate colors are unlocked at tolerance level `tol`
+      if (tol === 0) {
+        return {
+          minContrast: 2.3,
+          maxSameFamily: 2,
+          lockToDefault: true,
+          summary: "Drift Tolerance 0 locks the palette to the default template colors. Slide above 0 to start customizing series colors within accessibility guardrails."
+        };
+      }
+      if (tol <= 3) {
+        const minC = tol === 1 ? 3.5 : (tol === 2 ? 3.1 : 2.8);
+        return {
+          minContrast: minC,
+          maxSameFamily: tol <= 2 ? 1 : 2,
+          lockToDefault: false,
+          summary: `Strict Best-Practice Guardrails (Tolerance ${tol}/10): The color picker only serves up swatches with ≥ ${minC.toFixed(1)}:1 contrast and blocks duplicate hue crowding (${tol <= 2 ? 'max 1 per color family' : 'max 2 per family with distinct brightness'}).`
+        };
+      }
+      if (tol <= 6) {
+        const minC = tol === 4 ? 2.5 : (tol === 5 ? 2.2 : 1.9);
+        return {
+          minContrast: minC,
+          maxSameFamily: 2,
+          lockToDefault: false,
+          summary: `Moderate Creative Freedom (Tolerance ${tol}/10): Expands the color picker to include brighter mid-tones (≥ ${minC.toFixed(1)}:1 contrast) and up to 2 shades from the same color family.`
+        };
+      }
+      if (tol <= 9) {
+        const minC = tol === 7 ? 1.6 : (tol === 8 ? 1.35 : 1.15);
+        const maxFam = tol === 7 ? 3 : (tol === 8 ? 4 : 6);
+        return {
+          minContrast: minC,
+          maxSameFamily: maxFam,
+          lockToDefault: false,
+          summary: `High Drift Allowed (Tolerance ${tol}/10): Unlocks light pastels and up to ${maxFam} shades of the same color family (e.g., 3+ shades of Green). The Drift Coach will warn you when readability degrades!`
+        };
+      }
+      return {
+        minContrast: 1.0,
+        maxSameFamily: 8,
+        lockToDefault: false,
+        summary: "Full Color Control (Tolerance 10/10): Every swatch and the custom hex picker are unlocked. You have complete freedom—and the Best-Practice Drift Coach will candidly score how far off base the palette drifts."
+      };
+    }
+
+    // Check whether a candidate hex is allowed for `slotIdx` under current `driftTolerance`
+    function checkCandidateEligibility(candidateHex, slotIdx, tol) {
+      const upper = candidateHex.toUpperCase();
+      const defaultHex = VIBES[activeVibeId].theme.dataColors[slotIdx].toUpperCase();
+
+      if (tol === 0) {
+        if (upper === defaultHex) return { allowed: true, reason: "Default template color" };
+        return { allowed: false, reason: "Locked at Drift Tolerance 0 (increase slider to customize)" };
+      }
+
+      const rules = getToleranceRules(tol);
+      const cr = contrastRatio(upper, currentTheme.background);
+      if (cr < rules.minContrast) {
+        return {
+          allowed: false,
+          reason: `Contrast is ${cr.toFixed(1)}:1 (requires ≥ ${rules.minContrast.toFixed(1)}:1 at Tolerance ${tol})`
+        };
+      }
+
+      // Check how many OTHER slots already use this hue family
+      const candFamily = classifyHueFamily(upper);
+      const otherSameFamily = [];
+      currentTheme.dataColors.forEach((hex, idx) => {
+        if (idx !== slotIdx && classifyHueFamily(hex) === candFamily) {
+          otherSameFamily.push({ idx, hex });
+        }
+      });
+
+      if (otherSameFamily.length + 1 > rules.maxSameFamily) {
+        return {
+          allowed: false,
+          reason: `Would create ${otherSameFamily.length + 1} shades of ${candFamily} (raise Drift Tolerance to unlock)`
+        };
+      }
+
+      // Also prevent picking a nearly identical shade to another slot unless tolerance >= 8
+      if (tol < 8) {
+        for (const other of otherSameFamily) {
+          if (colorDistance(upper, other.hex) < 35) {
+            return {
+              allowed: false,
+              reason: `Too close to Series #${other.idx + 1} (${other.hex}); increase Drift Tolerance ≥ 8 to allow near-duplicates`
+            };
+          }
+        }
+      }
+
+      return { allowed: true, reason: `${candFamily} (${cr.toFixed(1)}:1 contrast)` };
+    }
+
+    // =========================================================================
+    // 4. BEST-PRACTICE DRIFT ASSESSMENT (The Candid Coach)
+    // =========================================================================
+    function evaluateBestPracticeDrift(theme) {
+      const issues = [];
+      const flaggedIndices = new Set();
+      let driftScore = 0;
+
+      const bg = theme.background;
+      const colors = theme.dataColors;
+
+      // 1. Hue Family Clustering (e.g. 3+ shades of Green)
+      const familyMap = {};
+      colors.forEach((hex, idx) => {
+        const fam = classifyHueFamily(hex);
+        if (!familyMap[fam]) familyMap[fam] = [];
+        familyMap[fam].push({ idx, hex });
+      });
+
+      Object.entries(familyMap).forEach(([fam, list]) => {
+        if (list.length >= 3) {
+          driftScore += 55 + (list.length - 3) * 20;
+          list.forEach(item => flaggedIndices.add(item.idx));
+          const seriesStr = list.map(i => `#${i.idx + 1} (${i.hex})`).join(', ');
+          issues.push({
+            icon: '🚨',
+            text: `<strong>Way Off Base — ${list.length} Different Shades of ${fam}:</strong> Series ${seriesStr} are all in the <strong>${fam}</strong> family. This tool is grounded in visual analytics best practices, and having ${list.length} shades of ${fam} puts you deep in hard-to-read territory where readers can't tell series apart!`
+          });
+        } else if (list.length === 2) {
+          const dist = colorDistance(list[0].hex, list[1].hex);
+          if (dist < 46) {
+            driftScore += 22;
+            flaggedIndices.add(list[0].idx);
+            flaggedIndices.add(list[1].idx);
+            issues.push({
+              icon: '⚠️',
+              text: `<strong>Crowded ${fam} Shades:</strong> Series #${list[0].idx + 1} (${list[0].hex}) and #${list[1].idx + 1} (${list[1].hex}) are both ${fam} with very similar tone. Pick a more contrasting shade or a different hue family.`
+            });
+          }
+        }
+      });
+
+      // 2. Contrast check vs. background
+      const veryLow = [];
+      const mildLow = [];
+      colors.forEach((hex, idx) => {
+        const cr = contrastRatio(hex, bg);
+        if (cr < 2.2) {
+          driftScore += 22;
+          flaggedIndices.add(idx);
+          veryLow.push(`#${idx + 1} (${hex} at ${cr.toFixed(1)}:1)`);
+        } else if (cr < 2.8) {
+          driftScore += 8;
+          mildLow.push(`#${idx + 1} (${hex} at ${cr.toFixed(1)}:1)`);
+        }
+      });
+
+      if (veryLow.length > 0) {
+        issues.push({
+          icon: '👁️',
+          text: `<strong>Hard-to-Read Low Contrast:</strong> ${veryLow.join(', ')} wash out against the <code>${bg}</code> canvas (WCAG non-text target is ≥ 3.0:1).`
+        });
+      } else if (mildLow.length > 0) {
+        issues.push({
+          icon: '💡',
+          text: `<strong>Slightly Soft Contrast:</strong> ${mildLow.join(', ')} sit just below the 3.0:1 WCAG non-text benchmark (common for warm/gold accents like City Park's <code>#AD8F21</code> &amp; <code>#E56E1D</code>).`
+        });
+      }
+
+      driftScore = Math.min(100, driftScore);
+
+      if (issues.length === 0) {
+        issues.push({
+          icon: '✨',
+          text: `<strong>Grounded in Best Practices:</strong> Every series has strong contrast against <code>${bg}</code> and spans distinct, easy-to-read color families.`
+        });
+      }
+
+      return { driftScore, issues, flaggedIndices };
+    }
+
+    // =========================================================================
+    // 5. INTERACTION HANDLERS
+    // =========================================================================
+    function onToleranceChange(newTol) {
+      driftTolerance = newTol;
+
+      // If user slides Drift Tolerance all the way down to 0, snap cleanly back to the default template
+      if (driftTolerance === 0) {
+        currentTheme = JSON.parse(JSON.stringify(VIBES[activeVibeId].theme));
+        document.getElementById('themeNameInput').value = currentTheme.name;
+      } else {
+        // If any existing slot violates the newly lowered tolerance, gently snap offending slots back to a compliant swatch
+        const rules = getToleranceRules(driftTolerance);
+        currentTheme.dataColors.forEach((hex, idx) => {
+          const check = checkCandidateEligibility(hex, idx, driftTolerance);
+          if (!check.allowed) {
+            // Revert this slot to its baseline template color if compliant, or first allowed swatch
+            const fallback = VIBES[activeVibeId].theme.dataColors[idx];
+            if (checkCandidateEligibility(fallback, idx, driftTolerance).allowed) {
+              currentTheme.dataColors[idx] = fallback;
+            } else {
+              for (const group of CANDIDATE_PALETTE_BANK) {
+                for (const sw of group.swatches) {
+                  if (checkCandidateEligibility(sw, idx, driftTolerance).allowed) {
+                    currentTheme.dataColors[idx] = sw;
+                    return;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      renderAll();
+    }
+
+    function resetToDefaultTheme() {
+      driftTolerance = 0;
+      document.getElementById('toleranceSlider').value = 0;
+      currentTheme = JSON.parse(JSON.stringify(VIBES[activeVibeId].theme));
+      document.getElementById('themeNameInput').value = currentTheme.name;
+      renderAll();
+    }
+
+    function loadVibe(vibeId) {
+      activeVibeId = vibeId;
+      currentTheme = JSON.parse(JSON.stringify(VIBES[vibeId].theme));
+      document.getElementById('themeNameInput').value = currentTheme.name;
+      renderVibeCards();
+      renderAll();
+    }
+
+    function selectSlot(idx) {
+      activeSlotIndex = idx;
+      renderAll();
+    }
+
+    function pickColorForActiveSlot(hex) {
+      currentTheme.dataColors[activeSlotIndex] = hex.toUpperCase();
+      if (activeSlotIndex === 0) {
+        currentTheme.tableAccent = currentTheme.dataColors[0];
+      }
+      renderAll();
+    }
+
+    function onThemeNameInput(val) {
+      currentTheme.name = val || "Custom Power BI Theme";
+      renderJsonOutput();
+    }
+
+    function setVisionSim(mode) {
+      ['normal', 'deuteranopia', 'grayscale'].forEach(m => {
+        document.getElementById('sim-' + m).classList.toggle('active', m === mode);
+      });
+      const canvas = document.getElementById('pbiCanvas');
+      canvas.style.filter = mode === 'normal' ? 'none' : `url(#cvd-${mode})`;
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function renderVibeCards() {
+      const grid = document.getElementById('vibeGrid');
+      grid.innerHTML = Object.values(VIBES).map(v => `
+        <button class="vibe-card ${v.id === activeVibeId ? 'active' : ''}" onclick="loadVibe('${v.id}')">
+          <div class="vibe-name">${v.label}</div>
+          <div class="vibe-desc">${v.desc}</div>
+          <div class="vibe-swatches">
+            ${v.theme.dataColors.map(c => `<span style="background:${c}"></span>`).join('')}
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderToleranceControl() {
+      const badge = document.getElementById('toleranceBadge');
+      const exp = document.getElementById('toleranceExplainer');
+      const rules = getToleranceRules(driftTolerance);
+
+      let label = `${driftTolerance} / 10`;
+      if (driftTolerance === 0) {
+        label += ' (Default Locked)';
+        badge.style.background = '#22c55e';
+        badge.style.color = '#062410';
+      } else if (driftTolerance <= 3) {
+        label += ' (Strict Best Practice)';
+        badge.style.background = '#22c55e';
+        badge.style.color = '#062410';
+      } else if (driftTolerance <= 6) {
+        label += ' (Guided Flexibility)';
+        badge.style.background = '#eab308';
+        badge.style.color = '#1f1600';
+      } else if (driftTolerance <= 9) {
+        label += ' (Wide Range)';
+        badge.style.background = '#f97316';
+        badge.style.color = '#ffffff';
+      } else {
+        label += ' (Full Control)';
+        badge.style.background = '#ef4444';
+        badge.style.color = '#ffffff';
+      }
+
+      badge.textContent = label;
+      exp.textContent = rules.summary;
+    }
+
+    function renderGuidedColorPicker() {
+      const currentHex = currentTheme.dataColors[activeSlotIndex].toUpperCase();
+      document.getElementById('pickerActiveBox').style.background = currentHex;
+      document.getElementById('pickerSlotLabel').textContent = `Editing Series #${activeSlotIndex + 1} (${currentHex})`;
+      document.getElementById('pickerSlotSub').textContent = `Current family: ${classifyHueFamily(currentHex)} · Contrast: ${contrastRatio(currentHex, currentTheme.background).toFixed(1)}:1`;
+
+      // Show freeform hex picker at Drift Tolerance == 10
+      const customWrap = document.getElementById('customColorInputWrap');
+      if (driftTolerance === 10) {
+        customWrap.style.display = 'flex';
+        document.getElementById('freeformColorInput').value = currentHex;
+      } else {
+        customWrap.style.display = 'none';
+      }
+
+      let totalSwatches = 0;
+      let unlockedSwatches = 0;
+
+      const groupsHtml = CANDIDATE_PALETTE_BANK.map(group => {
+        const buttonsHtml = group.swatches.map(sw => {
+          totalSwatches++;
+          const check = checkCandidateEligibility(sw, activeSlotIndex, driftTolerance);
+          if (check.allowed) unlockedSwatches++;
+          const isSelected = sw.toUpperCase() === currentHex;
+          return `
+            <button
+              class="candidate-btn ${isSelected ? 'selected' : ''}"
+              style="background:${sw};"
+              ${check.allowed ? '' : 'disabled'}
+              onclick="pickColorForActiveSlot('${sw}')"
+              title="${sw} — ${check.reason}"
+            ></button>
+          `;
+        }).join('');
+
+        return `
+          <div class="candidate-family-row">
+            <div class="candidate-family-label">
+              <span>${group.family}</span>
+              <span>Dark → Light</span>
+            </div>
+            <div class="candidate-swatches-row">
+              ${buttonsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('candidateGroups').innerHTML = groupsHtml;
+      document.getElementById('pickerUnlockedCount').textContent = `${unlockedSwatches}/${totalSwatches} colors unlocked`;
+    }
+
+    function renderDriftBanner(evalResult) {
+      const { driftScore, issues } = evalResult;
+      const banner = document.getElementById('driftBanner');
+      const emoji = document.getElementById('driftEmoji');
+      const headline = document.getElementById('driftHeadline');
+      const badge = document.getElementById('driftScoreBadge');
+      const msgs = document.getElementById('driftMessages');
+
+      banner.className = 'drift-banner';
+
+      if (driftScore <= 16) {
+        emoji.textContent = '✅';
+        headline.textContent = 'Grounded in Best Practices — Accessible & Distinct';
+        badge.textContent = `${driftScore}% DRIFT (GROUNDED)`;
+        badge.style.background = '#22c55e';
+        badge.style.color = '#062410';
+      } else if (driftScore < 45) {
+        banner.classList.add('level-mild');
+        emoji.textContent = '💡';
+        headline.textContent = 'Moderate Drift from Best Practices — Watch Series Overlap';
+        badge.textContent = `${driftScore}% DRIFT (MODERATE)`;
+        badge.style.background = '#eab308';
+        badge.style.color = '#1f1600';
+      } else if (driftScore < 65) {
+        banner.classList.add('level-high');
+        emoji.textContent = '⚠️';
+        headline.textContent = 'High Drift — Series Discrimination & Contrast Degrading';
+        badge.textContent = `${driftScore}% DRIFT (HIGH)`;
+        badge.style.background = '#f97316';
+        badge.style.color = '#ffffff';
+      } else {
+        banner.classList.add('level-way-off');
+        emoji.textContent = '🚨';
+        headline.textContent = 'Deep in Hard-to-Read Territory — Really Far Off Best Practices!';
+        badge.textContent = `${driftScore}% DRIFT (OFF BASE)`;
+        badge.style.background = '#ef4444';
+        badge.style.color = '#ffffff';
+      }
+
+      msgs.innerHTML = issues.map(item => `
+        <div class="drift-msg-item">
+          <span>${item.icon}</span>
+          <div>${item.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSwatches(flaggedIndices) {
+      const strip = document.getElementById('paletteStrip');
+      const bg = currentTheme.background;
+      strip.innerHTML = currentTheme.dataColors.map((hex, idx) => {
+        const cr = contrastRatio(hex, bg);
+        const pass = cr >= 2.8;
+        const fam = classifyHueFamily(hex);
+        const isFlagged = flaggedIndices.has(idx);
+        const isActive = idx === activeSlotIndex;
+        return `
+          <div class="swatch-card ${isActive ? 'active-slot' : ''} ${isFlagged ? 'flagged' : ''}" onclick="selectSlot(${idx})">
+            <div class="swatch-color-box" style="background:${hex};">
+              <span class="swatch-index">#${idx + 1}</span>
+              ${isActive ? '<span style="font-size:9px; background:#f2c811; color:#111; font-weight:800; padding:1px 4px; border-radius:3px;">EDITING</span>' : ''}
+            </div>
+            <div class="swatch-meta">
+              <span>${hex}</span>
+              <span class="contrast-pill ${pass ? '' : 'fail'}">${cr.toFixed(1)}:1</span>
+            </div>
+            <div class="swatch-family">
+              <span>${fam}</span>
+              ${isFlagged ? '<span style="color:#fca5a5; font-weight:800;">⚠️</span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPbiPreview() {
+      const t = currentTheme;
+      const canvas = document.getElementById('pbiCanvas');
+      canvas.style.background = t.background;
+      canvas.style.color = t.foreground;
+
+      document.getElementById('pbiHeaderBar').style.borderColor = t.tableAccent;
+      document.getElementById('pbiReportSubtitle').style.color = t.foregroundNeutralSecondary;
+
+      document.getElementById('pbiStatusBadges').innerHTML = [
+        { label: 'Good (+14.2%)', color: t.good },
+        { label: 'Neutral (On Plan)', color: t.neutral },
+        { label: 'At Risk (-4.1%)', color: t.bad }
+      ].map(b => `
+        <span style="background:${b.color}; color:#ffffff; padding:4px 8px; border-radius:4px; font-size:10px; font-weight:700;">
+          ${b.label}
+        </span>
+      `).join('');
+
+      document.getElementById('pbiKpiRow').innerHTML = [
+        { title: 'Net Recurring Revenue', val: '$14.82M', sub: 'YoY Growth: +18.4%', bg: t.backgroundLight, accent: t.dataColors[0] },
+        { title: 'Active Enterprise Accounts', val: '1,420', sub: 'Net Retention: 112%', bg: t.backgroundNeutral, accent: t.dataColors[1] },
+        { title: 'Pipeline Coverage Ratio', val: '3.4x', sub: 'Target Benchmark: 3.0x', bg: t.backgroundLight, accent: t.dataColors[2] }
+      ].map(k => `
+        <div class="pbi-card" style="background:${k.bg}; border-left: 4px solid ${k.accent};">
+          <div style="font-size:11px; color:${t.foregroundNeutralSecondary}; font-weight:600;">${k.title}</div>
+          <div style="font-size:22px; font-weight:800; color:${t.foreground};">${k.val}</div>
+          <div style="font-size:10px; color:${t.foregroundNeutralTertiary};">${k.sub}</div>
+        </div>
+      `).join('');
+
+      const barCard = document.getElementById('pbiBarCard');
+      barCard.style.background = t.backgroundLight;
+      document.getElementById('pbiBarSub').style.color = t.foregroundNeutralSecondary;
+
+      document.getElementById('pbiBarsContainer').innerHTML = SERIES_LABELS.map((s, idx) => {
+        const c = t.dataColors[idx];
+        const cr = contrastRatio(c, t.backgroundLight);
+        return `
+          <div class="bar-row" onclick="selectSlot(${idx})" style="cursor:pointer;" title="Click to edit Series #${idx + 1}">
+            <span style="color:${t.foreground}; font-weight:${idx === activeSlotIndex ? '800' : '600'};">${idx + 1}. ${s.name}</span>
+            <div class="bar-track" style="background:${t.background};">
+              <div class="bar-fill" style="width:${s.val}%; background:${c};"></div>
+            </div>
+            <span style="font-family:monospace; font-size:10px; color:${t.foregroundNeutralSecondary}; text-align:right;">${cr.toFixed(1)}:1</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('pbiStackedBar').innerHTML = t.dataColors.map((c, idx) => `
+        <div onclick="selectSlot(${idx})" style="flex:${SERIES_LABELS[idx].val}; background:${c}; cursor:pointer;" title="Series #${idx + 1}: ${c}"></div>
+      `).join('');
+
+      const tableCard = document.getElementById('pbiTableCard');
+      tableCard.style.background = t.backgroundLight;
+      document.getElementById('pbiTableSub').style.color = t.foregroundNeutralSecondary;
+
+      const rows = [
+        { region: 'North America', q1: '$4.2M', margin: '+24.1%', tone: t.maximum, label: 'Maximum' },
+        { region: 'Western Europe', q1: '$3.8M', margin: '+14.8%', tone: t.good, label: 'Good' },
+        { region: 'Nordics & UK', q1: '$2.9M', margin: '+9.2%', tone: t.center, label: 'Center' },
+        { region: 'APAC Emerging', q1: '$2.1M', margin: '+4.0%', tone: t.neutral, label: 'Neutral' },
+        { region: 'LATAM Direct', q1: '$1.8M', margin: '-3.6%', tone: t.minimum, label: 'Minimum' }
+      ];
+
+      document.getElementById('pbiTable').innerHTML = `
+        <thead>
+          <tr>
+            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Region</th>
+            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Bookings</th>
+            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Operating Margin</th>
+            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Token</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td style="color:${t.foreground}; font-weight:600;">${r.region}</td>
+              <td style="color:${t.foregroundNeutralSecondary};">${r.q1}</td>
+              <td>
+                <span style="background:${r.tone}; color:#fff; padding:2px 6px; border-radius:3px; font-weight:700; font-size:10px;">
+                  ${r.margin}
+                </span>
+              </td>
+              <td style="font-family:monospace; font-size:10px; color:${t.foregroundNeutralTertiary};">${r.label}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+    }
+
+    function getFormattedThemeJson() {
+      const ordered = {
+        name: currentTheme.name,
+        dataColors: currentTheme.dataColors,
+        foreground: currentTheme.foreground,
+        background: currentTheme.background,
+        foregroundNeutralSecondary: currentTheme.foregroundNeutralSecondary,
+        backgroundLight: currentTheme.backgroundLight,
+        foregroundNeutralTertiary: currentTheme.foregroundNeutralTertiary,
+        backgroundNeutral: currentTheme.backgroundNeutral,
+        tableAccent: currentTheme.tableAccent,
+        maximum: currentTheme.maximum,
+        center: currentTheme.center,
+        minimum: currentTheme.minimum,
+        bad: currentTheme.bad,
+        neutral: currentTheme.neutral,
+        good: currentTheme.good
+      };
+      return JSON.stringify(ordered, null, 2);
+    }
+
+    function renderJsonOutput() {
+      document.getElementById('jsonOutput').textContent = getFormattedThemeJson();
+    }
+
+    function copyThemeJson() {
+      navigator.clipboard.writeText(getFormattedThemeJson());
+      const btn = document.getElementById('copyBtn');
+      const prev = btn.textContent;
+      btn.textContent = '✓ Copied JSON!';
+      setTimeout(() => { btn.textContent = prev; }, 1600);
+    }
+
+    function downloadThemeJson() {
+      const slug = (currentTheme.name || 'CustomTheme').replace(/[^a-zA-Z0-9_-]+/g, '');
+      const blob = new Blob([getFormattedThemeJson() + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug || 'CustomTheme'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderToleranceControl();
+      const evalResult = evaluateBestPracticeDrift(currentTheme);
+      renderDriftBanner(evalResult);
+      renderSwatches(evalResult.flaggedIndices);
+      renderGuidedColorPicker();
+      renderPbiPreview();
+      renderJsonOutput();
+    }
+
+    renderVibeCards();
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+table __metadata
+	lineageTag: 764f98d1-1505-4158-8ccf-47cc57a6ef4d
+
+	column ID
+		formatString: 0
+		lineageTag: c0a85b9a-5f71-4633-97b0-232781744346
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		lineageTag: dd8735f9-60b1-4210-980c-e0cbdf1e3d82
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		lineageTag: ef746ccf-3493-4e9d-a33e-e0784c3b2350
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Description]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Expression
+		lineageTag: 2fc81cbc-3a2f-4eb1-bf58-9a0ed448c348
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Expression]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DisplayFolder
+		lineageTag: 265daa95-f6f6-45cd-92f7-571b552598fe
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DisplayFolder]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DataCategory
+		lineageTag: d3a3a78a-d57e-4051-9088-34305ab64a6b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DataCategory]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DataType
+		lineageTag: 9e14c74f-9203-4847-aec5-accc39d85166
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DataType]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FormatString
+		lineageTag: 6fe5c1c2-2f55-48db-b586-d59d8c321876
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FormatString]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Table
+		lineageTag: b45b5ec6-60a9-4e13-a573-dcd492d81bde
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Table]
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineageTag
+		lineageTag: 46cbf258-1af1-4593-8ea4-4eac53376f9d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [LineageTag]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition __metadata = calculated
+		mode: import
+		source = ```
+				
+				VAR col = INFO.VIEW.COLUMNS()
+				
+				VAR mea = INFO.VIEW.MEASURES()
+				
+				RETURN
+				UNION(
+				
+				SUMMARIZE(
+				    mea, 
+				    [ID], 
+				    [Name],
+				    [Description],
+				    [Expression],
+				    [DisplayFolder],
+				    [DataCategory],
+				    [DataType],
+				    [FormatString],
+				    [Table],
+				    [LineageTag]
+				),
+				
+				
+				SUMMARIZE(
+				    col, 
+				    [ID], 
+				    [Name],
+				    [Description],
+				    [Expression],
+				    [DisplayFolder],
+				    [DataCategory],
+				    [DataType],
+				    [FormatString],
+				    [Table],
+				    [LineageTag]
+				))
+				```
+
+	annotation PBI_Id = 16cf92bfcdc34db08933320e01987f11
+

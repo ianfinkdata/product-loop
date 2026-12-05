@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "crossfilter_sales"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3aaf5644-b5b5-436b-a335-b034bb518963"
+  }
+}

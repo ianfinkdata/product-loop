@@ -1,0 +1,89 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "808f52d29339631420c6",
+  "position": {
+    "x": 26.758237156401279,
+    "y": 475.47329100989964,
+    "z": 3000,
+    "height": 563.98130621953464,
+    "width": 1850.4350156619039,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Completely Human Written Problem Scenario",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "18pt",
+                      "textDecoration": "underline"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The business added a new combined red and blue value represented as purple. There are several reports that need the new calculation. We don't have access to Power BI desktop and can't add in a new visual, although we can access the tmdl/ pbip via Github. We can add the new category and measure directly to the report Since we need to pass through a code review process and submit a formal PR, the changes should be staged and a pull request created for validation and qa. Once validated, the merge to main will dynamically update the reports that use the measure.  The reports can be reviewed and edited directly in the Power BI service once the changes are made. ",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The solution should be handled by an agent who connects to the working directory and makes the code changes, stages, commits and pushes the changes and surfaces a Github pull request in the working directory on a new branch.  Next exercise will visit visual editing directly in the pbip / github working directory.",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Note that the \"no access to Power BI Desktop\" is a forced constraint to require the user to use an agent to directly edit the underlying pbip file structure. ",
+                    "textStyle": {
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
