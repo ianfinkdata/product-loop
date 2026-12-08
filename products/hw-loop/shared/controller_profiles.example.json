@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "default_profile": "navigation",
+  "mode_switch": {
+    "modifier": "BTN_MODE",
+    "up_profile": "navigation",
+    "down_profile": "gamepad",
+    "left_action": "prev_config",
+    "right_action": "next_config",
+    "notify": true
+  },
+  "profiles": {
+    "navigation": {
+      "label": "Desktop Navigation",
+      "kind": "desktop_nav",
+      "default_config": "default-terminal",
+      "configs": [
+        {
+          "name": "default-terminal",
+          "label": "Terminal & Desktop (Xbox One Default)",
+          "mouse": {
+            "stick": "right",
+            "deadzone": 0.16,
+            "max_speed": 22.0,
+            "curve": 2.0
+          },
+          "arrow_stick": {
+            "stick": "left",
+            "threshold": 0.45,
+            "initial_delay_ms": 280,
+            "repeat_ms": 65
+          },
+          "buttons": {
+            "LB": { "type": "key", "keys": ["KEY_F5"] },
+            "RB": { "type": "action", "name": "toggle_osk" },
+            "L3": { "type": "mouse_button", "code": "BTN_MIDDLE" },
+            "R3": { "type": "action", "name": "toggle_mic_mute" },
+            "X": { "type": "key", "keys": ["KEY_ENTER"] },
+            "Y": { "type": "key", "keys": ["KEY_BACKSPACE"] },
+            "A": { "type": "key", "keys": ["KEY_TAB"] },
+            "B": { "type": "key", "keys": ["KEY_ESC"] },
+            "SELECT": { "type": "key", "keys": ["KEY_LEFTALT", "KEY_TAB"] },
+            "START": { "type": "action", "name": "toggle_hud" },
+            "GUIDE": { "type": "key", "keys": ["KEY_LEFTMETA"] }
+          },
+          "triggers": {
+            "LT": {
+              "threshold": 0.35,
+              "binding": { "type": "mouse_button", "code": "BTN_LEFT" }
+            },
+            "RT": {
+              "threshold": 0.35,
+              "binding": { "type": "mouse_button", "code": "BTN_RIGHT" }
+            }
+          },
+          "dpad": {
+            "UP": { "type": "mouse_wheel", "delta": 1 },
+            "DOWN": { "type": "mouse_wheel", "delta": -1 },
+            "LEFT": { "type": "key", "keys": ["KEY_LEFTALT", "KEY_LEFT"] },
+            "RIGHT": { "type": "key", "keys": ["KEY_LEFTALT", "KEY_RIGHT"] }
+          },
+          "chords": [
+            {
+              "buttons": ["L3", "R3"],
+              "binding": { "type": "action", "name": "toggle_mic_mute" }
+            }
+          ]
+        },
+        {
+          "name": "media-couch",
+          "label": "Couch Media & Browser",
+          "mouse": {
+            "stick": "right",
+            "deadzone": 0.16,
+            "max_speed": 24.0,
+            "curve": 2.0
+          },
+          "arrow_stick": {
+            "stick": "left",
+            "threshold": 0.45,
+            "initial_delay_ms": 300,
+            "repeat_ms": 80
+          },
+          "buttons": {
+            "LB": { "type": "key", "keys": ["KEY_F5"] },
+            "RB": { "type": "action", "name": "toggle_osk" },
+            "L3": { "type": "action", "name": "toggle_mic_mute" },
+            "R3": { "type": "mouse_button", "code": "BTN_MIDDLE" },
+            "X": { "type": "key", "keys": ["KEY_ENTER"] },
+            "Y": { "type": "key", "keys": ["KEY_BACKSPACE"] },
+            "A": { "type": "key", "keys": ["KEY_PLAYPAUSE"] },
+            "B": { "type": "key", "keys": ["KEY_ESC"] },
+            "SELECT": { "type": "key", "keys": ["KEY_LEFTALT", "KEY_TAB"] },
+            "START": { "type": "action", "name": "toggle_hud" },
+            "GUIDE": { "type": "key", "keys": ["KEY_LEFTMETA"] }
+          },
+          "triggers": {
+            "LT": {
+              "threshold": 0.35,
+              "binding": { "type": "mouse_button", "code": "BTN_LEFT" }
+            },
+            "RT": {
+              "threshold": 0.35,
+              "binding": { "type": "mouse_button", "code": "BTN_RIGHT" }
+            }
+          },
+          "dpad": {
+            "UP": { "type": "key", "keys": ["KEY_VOLUMEUP"] },
+            "DOWN": { "type": "key", "keys": ["KEY_VOLUMEDOWN"] },
+            "LEFT": { "type": "key", "keys": ["KEY_PREVIOUSSONG"] },
+            "RIGHT": { "type": "key", "keys": ["KEY_NEXTSONG"] }
+          },
+          "chords": [
+            {
+              "buttons": ["L3", "R3"],
+              "binding": { "type": "action", "name": "toggle_mic_mute" }
+            }
+          ]
+        }
+      ]
+    },
+    "gamepad": {
+      "label": "Gaming Controller",
+      "kind": "gamepad",
+      "default_config": "xbox",
+      "configs": [
+        {
+          "name": "xbox",
+          "label": "Xbox Standard (1:1 Pass-Through)",
+          "button_remap": {},
+          "chords": [
+            {
+              "buttons": ["L3", "R3"],
+              "binding": { "type": "action", "name": "toggle_mic_mute" }
+            }
+          ]
+        },
+        {
+          "name": "playstation",
+          "label": "PlayStation (Cross/Circle/Square/Triangle)",
+          "button_remap": {
+            "A": "A",
+            "B": "B",
+            "X": "X",
+            "Y": "Y"
+          },
+          "chords": [
+            {
+              "buttons": ["L3", "R3"],
+              "binding": { "type": "action", "name": "toggle_mic_mute" }
+            }
+          ]
+        },
+        {
+          "name": "nintendo",
+          "label": "Nintendo Switch (Swap A<->B, X<->Y)",
+          "button_remap": {
+            "A": "B",
+            "B": "A",
+            "X": "Y",
+            "Y": "X"
+          },
+          "chords": [
+            {
+              "buttons": ["L3", "R3"],
+              "binding": { "type": "action", "name": "toggle_mic_mute" }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
