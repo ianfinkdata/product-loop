@@ -87,7 +87,7 @@
 |---|---|---|
 | **Red Team (Security & Hardening — Blocking)** | Pending | Verify path/symlink containment, `127.0.0.1`-only loopback, zero GitHub creds/access, untracked-folder write boundary |
 | **Yellow Team (Product & Simplicity — Gate)** | Pending | Verify fail-fast thresholds are clear, minimal, and deliver actionable model-selection decisions without over-engineering |
-| **Blue Team (Learn & Improve — Non-Blocking)** | Pending | Capture post-v1 learnings: CI/CD model promotion/deprecation, isolated PR-only test repo, automated scorecard trends |
+| **Blue Team (Learn & Improve — Non-Blocking)** | Pending | Capture post-v1 learnings: **v2 1-Turn Execution-Only Blue Team Handoff** (Product Team distills Blue Team feedback into a tightly scoped execution brief → qualified local model on `cavebox` executes 1 turn only, writing uncommitted files with harness-enforced `<stem>.<model-id><ext>` suffixes and zero git/PR access → external Red → Yellow → Blue review loop promotes passing files to a new `feat/` branch, commits, pushes, and opens a human-gated PR), daily throughput telemetry, and isolated PR-only test repo |
 
 ---
 
