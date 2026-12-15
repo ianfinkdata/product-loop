@@ -102,8 +102,8 @@ class TestGenerateRepoOverworld(unittest.TestCase):
 
             snap = _extract_snapshot_json(html_text)
             self.assertEqual(snap["meta"]["mode"], "product-loop")
-            self.assertEqual(len(snap["doors"]), 5)
-            self.assertEqual(snap["meta"]["open_doors_count"], 5)
+            self.assertEqual(len(snap["doors"]), 6)
+            self.assertEqual(snap["meta"]["open_doors_count"], 6)
 
             door_titles = [d["title"] for d in snap["doors"]]
             self.assertEqual(
@@ -112,11 +112,12 @@ class TestGenerateRepoOverworld(unittest.TestCase):
                     "The Product Loop (Store Directory)",
                     "PBIP Workbench Shelf",
                     "Itsy-Bitsy Bites Shelf",
+                    "Rocks @ Trains Shelf",
                     "UT2004 Mod2004 Partner Aisle",
                     "Agent Skills",
                 ],
             )
-            self.assertEqual([d["code"] for d in snap["doors"]], ["A0", "A1", "A2", "A3", "A4"])
+            self.assertEqual([d["code"] for d in snap["doors"]], ["A0", "A1", "A2", "A3", "A4", "A5"])
 
             # Aisle 0 core composable skills + Red -> Yellow -> Blue enforcement
             ordered_skill_ids = [s["id"] for s in snap["skills"]]
@@ -174,13 +175,22 @@ class TestGenerateRepoOverworld(unittest.TestCase):
             for tool in snap["pbip_tools"]["tools"]:
                 self.assertFalse(tool["href"].startswith("http"))
 
-            # Aisle 3 external link to ianfinkdata/unreal
+            # Aisle 3 Rocks @ Trains playable showcase
+            rocks = snap["product_loop"]["rocks_at_trains"]
+            self.assertTrue(rocks["playable"])
+            self.assertEqual(
+                rocks["repo_path"],
+                "products/rocks-at-trains/feat/v1-holiday-arcade/delivery/index.html",
+            )
+            self.assertIn("Play Rocks @ Trains", html_text)
+
+            # Aisle 4 external link to ianfinkdata/unreal
             self.assertEqual(
                 snap["product_loop"]["ut2004_mod"]["external_url"],
                 "https://github.com/ianfinkdata/unreal",
             )
 
-            # Aisle 4 dynamically discovered .agents/skills/
+            # Aisle 5 dynamically discovered .agents/skills/
             discovered = [s for s in snap["skills"] if s.get("discovered_in_repo")]
             self.assertGreater(len(discovered), 0)
 
@@ -193,8 +203,11 @@ class TestGenerateRepoOverworld(unittest.TestCase):
             self.assertIn("door 1", snap["doors"][1]["aliases"])
             self.assertIn("open pbip workbench", snap["doors"][1]["aliases"])
             self.assertIn("aisle 2", snap["doors"][2]["aliases"])
+            self.assertIn("aisle 3", snap["doors"][3]["aliases"])
+            self.assertIn("rocks @ trains", snap["doors"][3]["aliases"])
             self.assertIn("aisle 4", snap["doors"][4]["aliases"])
-            self.assertIn("open skills", snap["doors"][4]["aliases"])
+            self.assertIn("aisle 5", snap["doors"][5]["aliases"])
+            self.assertIn("open skills", snap["doors"][5]["aliases"])
 
     def test_product_loop_detects_nested_spinout_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
