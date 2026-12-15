@@ -604,6 +604,46 @@ def collect_product_loop_showcases(
         else ""
     )
 
+    rocks_dir = repo_root / "products" / "rocks-at-trains"
+    rocks_indices = (
+        sorted(
+            list(rocks_dir.glob("feat/*/delivery/index.html"))
+            + list(rocks_dir.glob("*/delivery/index.html"))
+        )
+        if rocks_dir.is_dir()
+        else []
+    )
+    if rocks_indices:
+        rocks_index = rocks_indices[0]
+        rocks_repo_path = rocks_index.relative_to(repo_root).as_posix()
+        rocks_feature_root = rocks_index.parent.parent
+        rocks_artifacts = sorted(
+            p.relative_to(rocks_feature_root).as_posix()
+            for lane in ("discovery", "delivery")
+            if (rocks_feature_root / lane).is_dir()
+            for p in (rocks_feature_root / lane).iterdir()
+            if p.is_file()
+        )
+    else:
+        rocks_index = rocks_dir / "index.html"
+        rocks_repo_path = "products/rocks-at-trains/feat/v1-holiday-arcade/delivery/index.html"
+        rocks_artifacts = (
+            sorted(p.name for p in rocks_dir.iterdir() if p.is_file())
+            if rocks_dir.is_dir() and any(rocks_dir.iterdir())
+            else [
+                "delivery/index.html (single-file offline HTML5 Canvas + Web Audio game)",
+                "delivery/test_game.mjs (19-assertion dual-runtime test suite)",
+                "discovery/{PRD_BRD,SPEC,MARKET_RESEARCH,AGENTS_BRIEF}.md",
+            ]
+        )
+
+    rocks_playable = rocks_index.is_file()
+    rocks_href = (
+        pathlib.Path(os.path.relpath(rocks_index, output_dir)).as_posix()
+        if rocks_playable
+        else ""
+    )
+
     return {
         "stages": [
             {
@@ -646,9 +686,27 @@ def collect_product_loop_showcases(
             ],
             "artifacts": bites_artifacts,
         },
+        "rocks_at_trains": {
+            "title": "Rocks @ Trains",
+            "subtitle": "Showcase 3 · Holiday Arcade Gallery Shooter (Offline Canvas + Web Audio)",
+            "playable": rocks_playable,
+            "href": rocks_href,
+            "repo_path": rocks_repo_path,
+            "summary": (
+                "A festive, mid-morning snowy Philadelphia rail-yard arcade gallery shooter "
+                "with 2-track parabolic rock-throwing physics, 6 train car types, procedural "
+                "Web Audio SFX, and a 75-second holiday rush."
+            ),
+            "highlights": [
+                "100% offline single-file HTML5 Canvas + Web Audio with zero external CDNs or trackers.",
+                "Verified by a 19-assertion dual-runtime (Node + GJS) suite (test_game.mjs) & Red → Yellow → Blue gate.",
+                "Full Phase 0–4 multi-agent loop trail: PRD/BRD, SPEC, Market Research & Agent Brief.",
+            ],
+            "artifacts": rocks_artifacts,
+        },
         "ut2004_mod": {
             "title": "UT2004 Mod2004",
-            "subtitle": "Showcase 3 · Self-Improvement Loop Case Study (External Repo)",
+            "subtitle": "Showcase 4 · Self-Improvement Loop Case Study (External Repo)",
             "external_url": "https://github.com/ianfinkdata/unreal",
             "summary": (
                 "Public Unreal Tournament 2004 mod repository demonstrating how an "
@@ -765,6 +823,7 @@ def build_snapshot(
     if mode == "product-loop":
         product_loop = collect_product_loop_showcases(repo_root, output_dir)
         bites = product_loop["itsy_bitsy_bites"]
+        rocks = product_loop["rocks_at_trains"]
         discovered_count = sum(1 for s in skills if s.get("discovered_in_repo"))
         coming_soon_count = sum(1 for s in skills if s.get("coming_soon"))
         doors: List[Dict[str, Any]] = [
@@ -808,9 +867,9 @@ def build_snapshot(
                 "repo_folder": f"{pbip_tools['repo_rel_dir']}/",
                 "status": "open",
                 "episode": "Showcase 1 · Enterprise BI & Analytics Tools",
-                "x": 345,
+                "x": 315,
                 "y": 64,
-                "platform": {"x": 275, "w": 140, "y": 64},
+                "platform": {"x": 245, "w": 140, "y": 64},
                 "tagline": (
                     f"{len(pbip_tools['tools'])} browser tools & "
                     f"{len(pbip_tools['templates'])} templates for Power BI PBIR prototyping."
@@ -838,7 +897,7 @@ def build_snapshot(
                 "repo_folder": "products/itsy-bitsy-bites/",
                 "status": "open",
                 "episode": "Showcase 2 · Rapid Game MVP",
-                "x": 540,
+                "x": 475,
                 "y": 0,
                 "platform": None,
                 "tagline": (
@@ -859,38 +918,65 @@ def build_snapshot(
                 "id": "door-3",
                 "number": 3,
                 "code": "A3",
-                "kind": "ut2004-mod",
-                "title": "UT2004 Mod2004 Partner Aisle",
-                "short_label": "UT2004 AISLE",
-                "repo_folder": "https://github.com/ianfinkdata/unreal",
+                "kind": "rocks-at-trains",
+                "title": "Rocks @ Trains Shelf",
+                "short_label": "ROCKS@TRAINS",
+                "repo_folder": "products/rocks-at-trains/",
                 "status": "open",
-                "episode": "Showcase 3 · Self-Improvement Loop Case Study",
-                "x": 735,
+                "episode": "Showcase 3 · Holiday Arcade Gallery Shooter",
+                "x": 635,
                 "y": 64,
-                "platform": {"x": 665, "w": 140, "y": 64},
+                "platform": {"x": 565, "w": 140, "y": 64},
                 "tagline": (
-                    "External GitHub repo showing RECALL → PLAN → ACT → VERIFY → REFLECT "
-                    "with an automated ucc compiler/test oracle."
+                    "Playable mid-morning Philly rail-yard holiday arcade shooter — click to launch!"
+                    if rocks["playable"]
+                    else "Holiday arcade gallery shooter: offline HTML5 Canvas + Web Audio + 19-assertion test suite."
                 ),
                 "aliases": [
-                    "aisle 3", "a3", "shelf 3", "partner aisle", "door 3", "3", "d3",
-                    "ut2004", "mod2004", "ut2004 mod2004", "unreal", "mod",
-                    "self-improvement", "case study", "showcase 3",
+                    "aisle 3", "a3", "shelf 3", "door 3", "3", "d3",
+                    "rocks @ trains", "rocks at trains", "rocks-at-trains",
+                    "rocks @ trains shelf", "rocks", "trains", "train",
+                    "holiday", "christmas", "arcade", "showcase 3",
                 ],
-                "counts_badge": "External GitHub repo",
+                "counts_badge": "Playable locally" if rocks["playable"] else "Showcase preview",
                 "unlocks_skills": [],
             },
             {
                 "id": "door-4",
                 "number": 4,
                 "code": "A4",
+                "kind": "ut2004-mod",
+                "title": "UT2004 Mod2004 Partner Aisle",
+                "short_label": "UT2004 AISLE",
+                "repo_folder": "https://github.com/ianfinkdata/unreal",
+                "status": "open",
+                "episode": "Showcase 4 · Self-Improvement Loop Case Study",
+                "x": 790,
+                "y": 0,
+                "platform": None,
+                "tagline": (
+                    "External GitHub repo showing RECALL → PLAN → ACT → VERIFY → REFLECT "
+                    "with an automated ucc compiler/test oracle."
+                ),
+                "aliases": [
+                    "aisle 4", "a4", "shelf 4", "partner aisle", "door 4", "4", "d4",
+                    "ut2004", "mod2004", "ut2004 mod2004", "unreal", "mod",
+                    "self-improvement", "case study", "showcase 4",
+                ],
+                "counts_badge": "External GitHub repo",
+                "unlocks_skills": [],
+            },
+            {
+                "id": "door-5",
+                "number": 5,
+                "code": "A5",
                 "kind": "agent-skills",
                 "title": "Agent Skills",
                 "short_label": "SKILLS SHELF",
                 "repo_folder": ".agents/skills/",
                 "status": "open",
                 "episode": "Reusable Agent Capabilities · Blue Team Backlog",
-                "x": 915,
+                "x": 930,
                 "y": 0,
                 "platform": None,
                 "tagline": (
@@ -898,8 +984,8 @@ def build_snapshot(
                     f".agents/skills/, {coming_soon_count} Coming Soon CLI/agent walkthroughs)."
                 ),
                 "aliases": [
-                    "aisle 4", "a4", "shelf 4", "skills shelf", "stocking soon",
-                    "door 4", "4", "d4", "skills", "agent skills", "open skills",
+                    "aisle 5", "a5", "shelf 5", "skills shelf", "stocking soon",
+                    "door 5", "5", "d5", "skills", "agent skills", "open skills",
                     "skills catalog", "catalog",
                 ],
                 "counts_badge": f"{len(skills)} skills · {coming_soon_count} coming soon",
@@ -912,33 +998,34 @@ def build_snapshot(
                 "mode": "product-loop",
                 "title": "Product Market Overworld — Discover · Prototype · Gate · Learn",
                 "hud_title": "PRODUCT MARKET",
-                "hud_badge": "PUBLIC SHOWCASE · 5 AISLES",
+                "hud_badge": "PUBLIC SHOWCASE · 6 AISLES",
                 "repo_name": "product-loop",
                 "version": "v2.0 Product Market Edition",
-                "stage_left_label": "PRODUCT MARKET · AISLES 0–4",
+                "stage_left_label": "PRODUCT MARKET · AISLES 0–5",
                 "stage_right_label": "DISCOVER · PROTOTYPE · GATE · LEARN",
                 "splash_sub": (
                     "Push your #-cart through a plain-English grocery-aisle tour of the "
-                    "Product Development Loop and 3 showcase products."
+                    "Product Development Loop and 4 showcase products."
                 ),
                 "splash_intro": (
                     "Roll your <code>#</code> shopping cart through <strong>Aisle 0 (The Product Loop)</strong> to see the 3 composable skills, "
-                    "browse <strong>Aisles 1–3</strong> for live product shelves (PBIP Workbench, Itsy-Bitsy Bites, "
-                    "UT2004 Mod2004), or inspect <strong>Aisle 4 (Agent Skills)</strong>. "
+                    "browse <strong>Aisles 1–4</strong> for live product shelves (PBIP Workbench, Itsy-Bitsy Bites, "
+                    "Rocks @ Trains, UT2004 Mod2004), or inspect <strong>Aisle 5 (Agent Skills)</strong>. "
                     "Want to skip the aisles? Hit <strong>Jump Straight to Products</strong> below."
                 ),
                 "map_sub": "See how the Product Development Loop connects to every product shelf and agent skill aisle.",
-                "hub_label": "Product Market Hub (5 Open Aisles)",
+                "hub_label": "Product Market Hub (6 Open Aisles)",
                 "storage_key": "product_loop_overworld_save_v1",
                 "save_filename": "product-loop-overworld-save.json",
                 "prompt_placeholder": (
-                    'Try "navigate to aisle 1", "open product loop", "go to aisle 2", '
-                    '"open skills", "products", or "show map"'
+                    'Try "navigate to aisle 1", "open product loop", "go to aisle 3", '
+                    '"rocks @ trains", "open skills", "products", or "show map"'
                 ),
                 "prompt_chips": [
                     "navigate to aisle 0",
                     "navigate to aisle 1",
                     "go to aisle 2",
+                    "rocks @ trains",
                     "open ut2004",
                     "open skills",
                     "products",
@@ -2193,6 +2280,7 @@ const REPO_DATA = __SNAPSHOT_JSON__;
     const bodyEl = document.getElementById("door-modal-body");
     const pl = REPO_DATA.product_loop;
     const bites = pl.itsy_bitsy_bites;
+    const rocks = pl.rocks_at_trains;
     const ut = pl.ut2004_mod;
     const tools = REPO_DATA.pbip_tools.tools || [];
 
@@ -2236,6 +2324,23 @@ const REPO_DATA = __SNAPSHOT_JSON__;
           <div>
             <div class="tool-meta">
               <span class="badge">Showcase 3</span>
+              <span class="badge ${rocks.playable ? "green" : "amber"}">${rocks.playable ? "Playable Locally" : "Preview Card"}</span>
+            </div>
+            <h3>${esc(rocks.title)}</h3>
+            <p>${esc(rocks.summary)}</p>
+          </div>
+          <div class="tool-actions">
+            ${rocks.playable
+              ? `<a class="btn sm primary" href="${esc(rocks.href)}" target="_blank" rel="noopener">Play Game ↗</a>`
+              : ""}
+            <button class="btn sm ${rocks.playable ? "" : "primary"}" type="button" data-jump-door="door-3">Open Showcase Details →</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div>
+            <div class="tool-meta">
+              <span class="badge">Showcase 4</span>
               <span class="badge amber">External GitHub Repo</span>
             </div>
             <h3>${esc(ut.title)}</h3>
@@ -2243,7 +2348,7 @@ const REPO_DATA = __SNAPSHOT_JSON__;
           </div>
           <div class="tool-actions">
             <a class="btn sm primary" href="${esc(ut.external_url)}" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a>
-            <button class="btn sm" type="button" data-jump-door="door-3">Case Study Details →</button>
+            <button class="btn sm" type="button" data-jump-door="door-4">Case Study Details →</button>
           </div>
         </article>
       </div>
@@ -2251,11 +2356,11 @@ const REPO_DATA = __SNAPSHOT_JSON__;
       <div class="info-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div>
           <h3 style="margin-bottom:4px;">Want the Process or Agent Skills?</h3>
-          <p>Inspect the 3 composable Product Loop skills (Aisle 0) or browse the full <code>.agents/skills/</code> shelf (Aisle 4).</p>
+          <p>Inspect the 3 composable Product Loop skills (Aisle 0) or browse the full <code>.agents/skills/</code> shelf (Aisle 5).</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button class="btn sm" type="button" data-jump-door="door-0">Aisle 0: The Product Loop</button>
-          <button class="btn sm" type="button" data-jump-door="door-4">Aisle 4: Agent Skills</button>
+          <button class="btn sm" type="button" data-jump-door="door-5">Aisle 5: Agent Skills</button>
         </div>
       </div>
     `;
@@ -2272,7 +2377,7 @@ const REPO_DATA = __SNAPSHOT_JSON__;
     });
 
     openOverlay("door");
-    setStatus(`<strong>Products Showcase:</strong> Jumped straight to all 3 showcase products.`, false);
+    setStatus(`<strong>Products Showcase:</strong> Jumped straight to all 4 showcase products.`, false);
   }
 
   // -------------------------------------------------------------------------
@@ -2338,14 +2443,18 @@ const REPO_DATA = __SNAPSHOT_JSON__;
       markDoorExplored(door.id);
       renderItsyBitsyDoor(bodyEl);
       setStatus(`<strong>Aisle 2 (Itsy-Bitsy Bites Shelf):</strong> Showcase 2 — Rapid Game MVP.`, false);
+    } else if (kind === "rocks-at-trains") {
+      markDoorExplored(door.id);
+      renderRocksAtTrainsDoor(bodyEl);
+      setStatus(`<strong>Aisle 3 (Rocks @ Trains Shelf):</strong> Showcase 3 — Holiday Arcade Gallery Shooter.`, false);
     } else if (kind === "ut2004-mod") {
       markDoorExplored(door.id);
       renderUT2004Door(bodyEl);
-      setStatus(`<strong>Aisle 3 (UT2004 Mod2004 Partner Aisle):</strong> Showcase 3 — Self-Improvement Loop case study.`, false);
+      setStatus(`<strong>Aisle 4 (UT2004 Mod2004 Partner Aisle):</strong> Showcase 4 — Self-Improvement Loop case study.`, false);
     } else if (kind === "agent-skills") {
       markDoorExplored(door.id);
       renderAgentSkillsDoor(bodyEl);
-      setStatus(`<strong>Aisle 4 (Agent Skills Shelf):</strong> Browsing ${REPO_DATA.skills.length} cataloged agent skills.`, false);
+      setStatus(`<strong>Aisle 5 (Agent Skills Shelf):</strong> Browsing ${REPO_DATA.skills.length} cataloged agent skills.`, false);
     } else {
       // Shareware locked shelves (Aisles 2-5 in pbip mode)
       const lockedSkills = REPO_DATA.skills.filter((s) => (door.unlocks_skills || []).includes(s.id));
@@ -2454,6 +2563,30 @@ const REPO_DATA = __SNAPSHOT_JSON__;
         <summary>Included Showcase Artifacts (${bites.artifacts.length})</summary>
         <ul class="bullet-list" style="margin-bottom:4px;">
           ${bites.artifacts.map((a) => `<li><code>${esc(a)}</code></li>`).join("")}
+        </ul>
+      </details>
+    `;
+  }
+
+  function renderRocksAtTrainsDoor(container) {
+    const rocks = REPO_DATA.product_loop.rocks_at_trains;
+    container.innerHTML = `
+      <div class="info-card" style="margin-bottom:12px;border-color:${rocks.playable ? "rgba(110,231,168,0.55)" : "rgba(247,185,85,0.55)"};">
+        <h3>${esc(rocks.title)} — ${rocks.playable ? "Playable Offline Holiday Arcade" : "Showcase Preview Card"}</h3>
+        <p>${esc(rocks.summary)}</p>
+      </div>
+      <ul class="bullet-list">
+        ${rocks.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
+      </ul>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;">
+        ${rocks.playable
+          ? `<a class="btn primary" href="${esc(rocks.href)}" target="_blank" rel="noopener">Play Rocks @ Trains ↗</a>`
+          : `<span class="badge amber">Expected at <code>${esc(rocks.repo_path)}</code> when materialized</span>`}
+      </div>
+      <details class="tech-drawer">
+        <summary>Included Showcase Artifacts (${rocks.artifacts.length})</summary>
+        <ul class="bullet-list" style="margin-bottom:4px;">
+          ${rocks.artifacts.map((a) => `<li><code>${esc(a)}</code></li>`).join("")}
         </ul>
       </details>
     `;
@@ -2678,6 +2811,8 @@ const REPO_DATA = __SNAPSHOT_JSON__;
       leaves = REPO_DATA.pbip_tools.tools.map((t) => t.friendly_name);
     } else if (d.kind === "itsy-bitsy-bites") {
       leaves = ["Offline HTML/JS Game", "94-Assertion Suite", "Phase 0-4 Artifacts"];
+    } else if (d.kind === "rocks-at-trains") {
+      leaves = ["Mid-Morning Philly Arcade", "19-Assertion Suite", "Phase 0-4 Artifacts"];
     } else if (d.kind === "ut2004-mod") {
       leaves = ["github.com/ianfinkdata/unreal", "RECALL→REFLECT Loop", "ucc Oracle"];
     } else if (d.kind === "agent-skills") {

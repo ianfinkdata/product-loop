@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rocks @ Trains — Holiday Arcade</title>
+<style>
+  :root {
+    --sky-bg: #c6dced;
+    --glass-bg: rgba(244, 249, 255, 0.88);
+    --glass-strong: rgba(248, 252, 255, 0.94);
+    --glass-border: rgba(125, 162, 194, 0.55);
+    --ink: #12263a;
+    --ink-muted: #456078;
+    --accent-red: #c92a2a;
+    --accent-red-hover: #a61e1e;
+    --accent-green: #1e6b3a;
+    --accent-gold: #d98a00;
+    --shadow: 0 12px 32px rgba(18, 38, 58, 0.22);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(180deg, #a8c7e2 0%, #d3e5f4 55%, #e8f1f8 100%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    max-width: 1280px;
+    max-height: 720px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow), 0 0 0 2px rgba(255, 255, 255, 0.7);
+    background: #cde2f3;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: default;
+  }
+
+  canvas#gameCanvas.playing-cursor-none {
+    cursor: none;
+  }
+
+  /* Top Frosted Winter-Glass HUD */
+  .hud {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 11px;
+    padding: 6px 12px;
+    box-shadow: 0 4px 14px rgba(18, 38, 58, 0.12);
+    pointer-events: auto;
+  }
+
+  .hud-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .hud-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .hud-value {
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .hud-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(125, 162, 194, 0.4);
+  }
+
+  .hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px 18px;
+    min-width: 190px;
+  }
+
+  .hud-timer {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    line-height: 1.05;
+  }
+
+  .hud-timer.urgent {
+    color: var(--accent-red);
+    animation: pulseUrgent 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulseUrgent {
+    from { transform: scale(1); color: var(--accent-red); }
+    to { transform: scale(1.08); color: var(--accent-gold); }
+  }
+
+  .hud-wave {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-green);
+    margin-top: 2px;
+  }
+
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    background: #e2eef8;
+    color: var(--ink);
+    border: 1px solid rgba(125, 162, 194, 0.5);
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+
+  .streak-badge.hot {
+    background: linear-gradient(135deg, #ffd43b, #ff922b);
+    color: #3d1c00;
+    border-color: #e67700;
+    transform: scale(1.06);
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.08s ease;
+  }
+
+  .icon-btn:hover {
+    background: #ffffff;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Overlays (Title, Pause, Game Over) */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(181, 210, 235, 0.32);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .card {
+    width: min(500px, 94%);
+    background: var(--glass-strong);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 18px;
+    padding: 24px 26px 22px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .holiday-ribbon {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-green), #2b8a3e);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .title-main {
+    margin: 0;
+    font-size: clamp(28px, 4.5vw, 42px);
+    font-weight: 950;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .title-sub {
+    margin: 6px 0 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent-red);
+  }
+
+  .hint-text {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .target-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 0 0 18px;
+    text-align: left;
+  }
+
+  .legend-item {
+    background: rgba(226, 238, 248, 0.72);
+    border: 1px solid rgba(125, 162, 194, 0.35);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .legend-item strong {
+    display: block;
+    color: var(--ink);
+    font-size: 11px;
+  }
+
+  .legend-item span {
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    appearance: none;
+    border: none;
+    background: linear-gradient(180deg, #e03131, var(--accent-red));
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 12px 28px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(201, 42, 42, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.1s ease, filter 0.12s ease;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.06);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-secondary {
+    appearance: none;
+    border: 1px solid var(--glass-border);
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 11px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.1s ease;
+  }
+
+  .btn-secondary:hover {
+    background: #edf5fc;
+  }
+
+  .btn-secondary:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .controls-strip {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .new-best-pill {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffd43b, #f08c00);
+    color: #3d1c00;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    vertical-align: middle;
+  }
+
+  .new-best-pill.hidden {
+    display: none;
+  }
+
+  .final-score-big {
+    font-size: 40px;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    line-height: 1.05;
+    margin: 6px 0 4px;
+  }
+
+  .rank-label {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent-green);
+    margin: 0 0 14px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .stat-box {
+    background: rgba(226, 238, 248, 0.78);
+    border: 1px solid rgba(125, 162, 194, 0.38);
+    border-radius: 10px;
+    padding: 8px 6px;
+  }
+
+  .stat-box-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .stat-box-val {
+    font-size: 17px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .hud {
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      gap: 4px;
+    }
+    .hud-group {
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .hud-value { font-size: 14px; }
+    .hud-timer { font-size: 18px; }
+    .hud-center { min-width: 120px; padding: 4px 10px; }
+    .target-legend { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="gameCanvas" width="960" height="540" aria-label="Rocks at Trains Holiday Arcade Canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div class="hud" id="hud">
+      <div class="hud-group">
+        <div class="hud-stat">
+          <span class="hud-label">Score</span>
+          <span class="hud-value" id="hudScore">0</span>
+        </div>
+        <div class="hud-divider"></div>
+        <div class="hud-stat">
+          <span class="hud-label">Best</span>
+          <span class="hud-value" id="hudBest">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <span class="hud-timer" id="hudTimer">1:15</span>
+        <span class="hud-wave" id="hudWave">Wave 1 · Early Morning Freight</span>
+      </div>
+
+      <div class="hud-group">
+        <span class="streak-badge" id="hudStreak">1x</span>
+        <button type="button" class="icon-btn" id="btnMute" title="Toggle Sound (M)">SFX: ON</button>
+        <button type="button" class="icon-btn" id="btnPause" title="Pause / Resume (P)">PAUSE</button>
+      </div>
+    </div>
+
+    <!-- Title Overlay -->
+    <div class="overlay" id="titleOverlay">
+      <div class="card">
+        <div class="holiday-ribbon">PHL Winter Rail Yard · 9:30 AM</div>
+        <h1 class="title-main">ROCKS @ TRAINS</h1>
+        <p class="title-sub">A Very Philly Christmas Morning Tradition</p>
+        <p class="hint-text">
+          Aim and click to lead passing trains across both snow-dusted tracks.
+          Hit windows, headlamps, wreaths &amp; golden cabooses to build a 5x combo!
+        </p>
+        <div class="target-legend">
+          <div class="legend-item"><strong>Locomotive</strong><span>50 + 200 Bell</span></div>
+          <div class="legend-item"><strong>Boxcar</strong><span>100 + 50 Stencil</span></div>
+          <div class="legend-item"><strong>Coal Hopper</strong><span>150 + 50 Mound</span></div>
+          <div class="legend-item"><strong>Passenger</strong><span>200 + 100 Glass</span></div>
+          <div class="legend-item"><strong>Festive Car</strong><span>350 + 150 Wreath</span></div>
+          <div class="legend-item"><strong>Caboose</strong><span>500 + 250 Cupola</span></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btnStart">THROW ROCKS!</button>
+        </div>
+        <div class="controls-strip">
+          Mouse / Touch to Throw · WASD / Arrows + Space · [M] Sound · [P] Pause · [R] Restart
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="card">
+        <div class="holiday-ribbon">Paused</div>
+        <h2 class="title-main">CATCH YOUR BREATH</h2>
+        <p class="hint-text">The trains are holding at the signal. Ready to get back to the snowbank?</p>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btnResume">RESUME</button>
+          <button type="button" class="btn-secondary" id="btnPauseRestart">RESTART</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay hidden" id="gameOverOverlay">
+      <div class="card">
+        <div class="holiday-ribbon">75-Second Holiday Rush Complete</div>
+        <div class="final-score-big">
+          <span id="finalScore">0</span><span class="new-best-pill hidden" id="newBestBadge">NEW BEST!</span>
+        </div>
+        <p class="rank-label" id="finalRank">Snowbank Tosser</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-box-label">Accuracy</div>
+            <div class="stat-box-val" id="statAccuracy">0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">Hits</div>
+            <div class="stat-box-val" id="statHits">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">Max Streak</div>
+            <div class="stat-box-val" id="statStreak">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">Best Score</div>
+            <div class="stat-box-val" id="statBest">0</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btnPlayAgain">PLAY AGAIN</button>
+          <button type="button" class="btn-secondary" id="btnCopyCard">COPY SCORE CARD</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+// === ENGINE_START ===
+  const CONSTANTS = Object.freeze({
+    WIDTH: 960,
+    HEIGHT: 540,
+    ROUND_DURATION: 75,
+    FAR_TRACK_Y: 265,
+    NEAR_TRACK_Y: 355,
+    FAR_SCALE: 0.68,
+    NEAR_SCALE: 1.0,
+    ROCK_ORIGIN_X: 480,
+    ROCK_ORIGIN_Y: 515,
+    THROW_COOLDOWN: 0.22,
+    NEAR_ZONE_MIN_Y: 285,
+    NEAR_ZONE_MAX_Y: 415,
+    FAR_ZONE_MIN_Y: 200,
+    FAR_ZONE_MAX_Y: 285,
+    NEAR_FLIGHT_DURATION: 0.28,
+    NEAR_ARC_HEIGHT: 95,
+    NEAR_END_SCALE: 0.42,
+    FAR_FLIGHT_DURATION: 0.42,
+    FAR_ARC_HEIGHT: 135,
+    FAR_END_SCALE: 0.26,
+    OFF_FLIGHT_DURATION: 0.34,
+    OFF_ARC_HEIGHT: 110,
+    OFF_END_SCALE: 0.32,
+    CAR_GAP: 10,
+    HIT_FLASH_DURATION: 0.11,
+    MAX_DT: 0.05,
+    CROSSHAIR_SPEED: 520,
+    HIGHSCORE_KEY: 'rocks_at_trains_highscore_v1'
+  });
+
+  const CAR_TYPES = Object.freeze({
+    LOCOMOTIVE: Object.freeze({
+      id: 'LOCOMOTIVE',
+      label: 'Locomotive',
+      basePoints: 50,
+      weakBonus: 200,
+      width: 176,
+      height: 78,
+      // Front headlamp & brass bell (mirrored automatically when dir === -1)
+      weakSpot: Object.freeze({ rx: 0.72, ry: 0.14, rw: 0.26, rh: 0.54, mirrorWithDir: true })
+    }),
+    BOXCAR: Object.freeze({
+      id: 'BOXCAR',
+      label: 'Boxcar',
+      basePoints: 100,
+      weakBonus: 50,
+      width: 152,
+      height: 66,
+      weakSpot: Object.freeze({ rx: 0.33, ry: 0.22, rw: 0.34, rh: 0.54, mirrorWithDir: false })
+    }),
+    COAL: Object.freeze({
+      id: 'COAL',
+      label: 'Coal Hopper',
+      basePoints: 150,
+      weakBonus: 50,
+      width: 138,
+      height: 56,
+      weakSpot: Object.freeze({ rx: 0.14, ry: 0.02, rw: 0.72, rh: 0.42, mirrorWithDir: false })
+    }),
+    PASSENGER: Object.freeze({
+      id: 'PASSENGER',
+      label: 'Passenger Car',
+      basePoints: 200,
+      weakBonus: 100,
+      width: 164,
+      height: 68,
+      weakSpot: Object.freeze({ rx: 0.10, ry: 0.22, rw: 0.80, rh: 0.38, mirrorWithDir: false })
+    }),
+    FESTIVE: Object.freeze({
+      id: 'FESTIVE',
+      label: 'Festive Car',
+      basePoints: 350,
+      weakBonus: 150,
+      width: 156,
+      height: 68,
+      weakSpot: Object.freeze({ rx: 0.33, ry: 0.20, rw: 0.34, rh: 0.54, mirrorWithDir: false })
+    }),
+    CABOOSE: Object.freeze({
+      id: 'CABOOSE',
+      label: 'Caboose',
+      basePoints: 500,
+      weakBonus: 250,
+      width: 132,
+      height: 74,
+      weakSpot: Object.freeze({ rx: 0.26, ry: 0.08, rw: 0.48, rh: 0.38, mirrorWithDir: false })
+    })
+  });
+
+  const WAVE_DEFS = Object.freeze([
+    Object.freeze({
+      number: 1,
+      name: 'Early Morning Freight',
+      minSpeed: 130,
+      maxSpeed: 185,
+      spawnInterval: 4.0,
+      minCars: 4,
+      maxCars: 5,
+      weights: Object.freeze([
+        ['BOXCAR', 42],
+        ['COAL', 30],
+        ['PASSENGER', 20],
+        ['FESTIVE', 6],
+        ['CABOOSE', 2]
+      ])
+    }),
+    Object.freeze({
+      number: 2,
+      name: 'Mid-Morning Commuter Rush',
+      minSpeed: 190,
+      maxSpeed: 265,
+      spawnInterval: 2.9,
+      minCars: 4,
+      maxCars: 6,
+      weights: Object.freeze([
+        ['BOXCAR', 20],
+        ['COAL', 16],
+        ['PASSENGER', 34],
+        ['FESTIVE', 22],
+        ['CABOOSE', 8]
+      ])
+    }),
+    Object.freeze({
+      number: 3,
+      name: 'Holiday Express Finale',
+      minSpeed: 250,
+      maxSpeed: 340,
+      spawnInterval: 2.1,
+      minCars: 5,
+      maxCars: 6,
+      weights: Object.freeze([
+        ['BOXCAR', 10],
+        ['COAL', 10],
+        ['PASSENGER', 22],
+        ['FESTIVE', 38],
+        ['CABOOSE', 20]
+      ])
+    })
+  ]);
+
+  const LIVERIES = Object.freeze([
+    'PHL WINTER LINE',
+    'KEYSTONE FREIGHT',
+    'HOLIDAY EXPRESS'
+  ]);
+
+  function clamp(val, min, max) {
+    return val < min ? min : (val > max ? max : val);
+  }
+
+  function lerp(a, b, t) {
+    if (t <= 0) return a;
+    if (t >= 1) return b;
+    return a + (b - a) * t;
+  }
+
+  function getWaveForTime(elapsed) {
+    const t = Math.max(0, Number(elapsed) || 0);
+    if (t < 25) return WAVE_DEFS[0];
+    if (t < 50) return WAVE_DEFS[1];
+    return WAVE_DEFS[2];
+  }
+
+  function getMultiplier(streak) {
+    const s = Math.max(0, Math.floor(Number(streak) || 0));
+    return Math.min(5, 1 + Math.floor(s / 3));
+  }
+
+  function getRank(score) {
+    const s = Number(score) || 0;
+    if (s >= 18000) return 'Christmas Morning Legend';
+    if (s >= 11000) return 'Holiday Freight Menace';
+    if (s >= 6000) return 'South Philly Slugger';
+    if (s >= 2500) return 'Trackside Amateur';
+    return 'Snowbank Tosser';
+  }
+
+  function classifyTargetDepth(targetY) {
+    const y = Number(targetY);
+    if (y >= CONSTANTS.NEAR_ZONE_MIN_Y && y <= CONSTANTS.NEAR_ZONE_MAX_Y) {
+      return {
+        track: 'near',
+        flightDuration: CONSTANTS.NEAR_FLIGHT_DURATION,
+        arcHeight: CONSTANTS.NEAR_ARC_HEIGHT,
+        endScale: CONSTANTS.NEAR_END_SCALE
+      };
+    }
+    if (y >= CONSTANTS.FAR_ZONE_MIN_Y && y < CONSTANTS.FAR_ZONE_MAX_Y) {
+      return {
+        track: 'far',
+        flightDuration: CONSTANTS.FAR_FLIGHT_DURATION,
+        arcHeight: CONSTANTS.FAR_ARC_HEIGHT,
+        endScale: CONSTANTS.FAR_END_SCALE
+      };
+    }
+    return {
+      track: 'none',
+      flightDuration: CONSTANTS.OFF_FLIGHT_DURATION,
+      arcHeight: CONSTANTS.OFF_ARC_HEIGHT,
+      endScale: CONSTANTS.OFF_END_SCALE
+    };
+  }
+
+  function getRockPosition(rock) {
+    const t = clamp(rock.t, 0, 1);
+    const x = lerp(rock.startX, rock.targetX, t);
+    const baseY = lerp(rock.startY, rock.targetY, t);
+    const y = baseY - rock.arcHeight * 4 * t * (1 - t);
+    const scale = lerp(1.0, rock.endScale, t);
+    return { x, y, scale, t };
+  }
+
+  function pickWeightedCarType(weights, rng) {
+    let total = 0;
+    for (let i = 0; i < weights.length; i++) total += weights[i][1];
+    let roll = rng() * total;
+    for (let i = 0; i < weights.length; i++) {
+      roll -= weights[i][1];
+      if (roll <= 0) return weights[i][0];
+    }
+    return weights[0][0];
+  }
+
+  function getCarWeakSpotBox(car, trackY, dir) {
+    const def = CAR_TYPES[car.type];
+    const ws = def.weakSpot;
+    const rx = (ws.mirrorWithDir && dir === -1) ? (1 - ws.rx - ws.rw) : ws.rx;
+    return {
+      x: car.x + rx * car.w,
+      y: (trackY - car.h) + ws.ry * car.h,
+      w: ws.rw * car.w,
+      h: ws.rh * car.h
+    };
+  }
+
+  function createGameState(highScore = 0) {
+    return {
+      phase: 'TITLE', // TITLE | PLAYING | PAUSED | GAMEOVER
+      elapsed: 0,
+      timeLeft: CONSTANTS.ROUND_DURATION,
+      wave: 1,
+      waveName: WAVE_DEFS[0].name,
+      score: 0,
+      highScore: Math.max(0, Math.floor(Number(highScore) || 0)),
+      newBest: false,
+      streak: 0,
+      maxStreak: 0,
+      throws: 0,
+      hits: 0,
+      bullseyes: 0,
+      cooldown: 0,
+      nextId: 1,
+      trains: [],
+      rocks: [],
+      spawnTimers: {
+        near: 0.4,
+        far: 1.8
+      },
+      aimX: CONSTANTS.WIDTH * 0.5,
+      aimY: CONSTANTS.NEAR_TRACK_Y - 26,
+      lastWaveNotified: 1,
+      statsByCar: {
+        LOCOMOTIVE: 0,
+        BOXCAR: 0,
+        COAL: 0,
+        PASSENGER: 0,
+        FESTIVE: 0,
+        CABOOSE: 0
+      }
+    };
+  }
+
+  function spawnTrain(state, options = {}, rng = Math.random) {
+    const wave = options.wave ? WAVE_DEFS[clamp(options.wave - 1, 0, 2)] : getWaveForTime(state.elapsed);
+    const track = options.track || (rng() < 0.52 ? 'near' : 'far');
+    const scale = track === 'near' ? CONSTANTS.NEAR_SCALE : CONSTANTS.FAR_SCALE;
+    const trackY = track === 'near' ? CONSTANTS.NEAR_TRACK_Y : CONSTANTS.FAR_TRACK_Y;
+    const dir = options.dir === 1 || options.dir === -1 ? options.dir : (track === 'near' ? (rng() < 0.5 ? 1 : -1) : (rng() < 0.5 ? -1 : 1));
+    const speedBase = typeof options.speed === 'number'
+      ? options.speed
+      : lerp(wave.minSpeed, wave.maxSpeed, rng());
+    // Slight perspective speed adjustment on Far track
+    const speed = track === 'far' && typeof options.speed !== 'number' ? speedBase * 0.86 : speedBase;
+
+    let carTypeList;
+    if (Array.isArray(options.carTypes) && options.carTypes.length > 0) {
+      carTypeList = options.carTypes.slice();
+    } else {
+      const count = wave.minCars + Math.floor(rng() * (wave.maxCars - wave.minCars + 1));
+      carTypeList = ['LOCOMOTIVE'];
+      for (let i = 1; i < count; i++) {
+        if (i === count - 1 && (wave.number === 3 ? rng() < 0.65 : (wave.number === 2 ? rng() < 0.35 : rng() < 0.15))) {
+          carTypeList.push('CABOOSE');
+        } else {
+          carTypeList.push(pickWeightedCarType(wave.weights, rng));
+        }
+      }
+    }
+
+    const gap = CONSTANTS.CAR_GAP * scale;
+    const livery = options.livery || LIVERIES[Math.floor(rng() * LIVERIES.length)];
+
+    // Compute total width so train spawns just off-screen unless startX is explicitly provided
+    let totalWidth = 0;
+    const dims = carTypeList.map((typeKey) => {
+      const def = CAR_TYPES[typeKey] || CAR_TYPES.BOXCAR;
+      const w = Math.round(def.width * scale);
+      const h = Math.round(def.height * scale);
+      totalWidth += w;
+      return { type: def.id, w, h };
+    });
+    totalWidth += gap * Math.max(0, dims.length - 1);
+
+    const trainId = state.nextId++;
+    const cars = [];
+
+    // Order cars left-to-right in world space:
+    // If dir === 1 (moving right), index 0 (Locomotive) is the rightmost car.
+    // If dir === -1 (moving left), index 0 (Locomotive) is the leftmost car.
+    const worldOrder = dir === 1 ? dims.slice().reverse() : dims.slice();
+
+    let cursorX;
+    if (typeof options.startX === 'number') {
+      cursorX = options.startX;
+    } else {
+      cursorX = dir === 1 ? -totalWidth - 28 : CONSTANTS.WIDTH + 28;
+    }
+
+    for (let i = 0; i < worldOrder.length; i++) {
+      const item = worldOrder[i];
+      cars.push({
+        id: state.nextId++,
+        type: item.type,
+        x: cursorX,
+        w: item.w,
+        h: item.h,
+        variant: rng() < 0.5 ? 0 : 1,
+        livery,
+        hitFlash: 0,
+        hits: 0,
+        dents: [],
+        brokenWindows: [false, false, false, false]
+      });
+      cursorX += item.w + gap;
+    }
+
+    const train = {
+      id: trainId,
+      track,
+      trackY,
+      scale,
+      dir,
+      speed,
+      cars
+    };
+
+    state.trains.push(train);
+    return train;
+  }
+
+  function throwRock(state, targetX, targetY) {
+    if (state.phase !== 'PLAYING') {
+      return { accepted: false, reason: 'not_playing' };
+    }
+    if (state.cooldown > 0) {
+      return { accepted: false, reason: 'cooldown' };
+    }
+
+    const clampedX = clamp(Number(targetX) || 0, 0, CONSTANTS.WIDTH);
+    const clampedY = clamp(Number(targetY) || 0, 0, CONSTANTS.HEIGHT);
+    const depth = classifyTargetDepth(clampedY);
+
+    const rock = {
+      id: state.nextId++,
+      startX: CONSTANTS.ROCK_ORIGIN_X,
+      startY: CONSTANTS.ROCK_ORIGIN_Y,
+      targetX: clampedX,
+      targetY: clampedY,
+      track: depth.track,
+      flightDuration: depth.flightDuration,
+      arcHeight: depth.arcHeight,
+      endScale: depth.endScale,
+      elapsed: 0,
+      t: 0,
+      rotation: 0,
+      spin: (clampedX >= CONSTANTS.ROCK_ORIGIN_X ? 1 : -1) * 11.5
+    };
+
+    state.rocks.push(rock);
+    state.throws += 1;
+    state.cooldown = CONSTANTS.THROW_COOLDOWN;
+    return { accepted: true, rock };
+  }
+
+  function resolveRockImpact(state, rock, events) {
+    if (rock.track === 'none') {
+      state.streak = 0;
+      events.push({
+        type: 'miss',
+        track: 'none',
+        x: rock.targetX,
+        y: rock.targetY,
+        offTrack: true
+      });
+      return;
+    }
+
+    let hitTrain = null;
+    let hitCar = null;
+    let isWeakSpot = false;
+
+    for (let i = 0; i < state.trains.length; i++) {
+      const train = state.trains[i];
+      if (train.track !== rock.track) continue;
+
+      const trackY = train.trackY;
+      for (let j = 0; j < train.cars.length; j++) {
+        const car = train.cars[j];
+        const carTop = trackY - car.h;
+        if (
+          rock.targetX >= car.x &&
+          rock.targetX <= car.x + car.w &&
+          rock.targetY >= carTop &&
+          rock.targetY <= trackY
+        ) {
+          hitTrain = train;
+          hitCar = car;
+          const ws = getCarWeakSpotBox(car, trackY, train.dir);
+          if (
+            rock.targetX >= ws.x &&
+            rock.targetX <= ws.x + ws.w &&
+            rock.targetY >= ws.y &&
+            rock.targetY <= ws.y + ws.h
+          ) {
+            isWeakSpot = true;
+          }
+          break;
+        }
+      }
+      if (hitCar) break;
+    }
+
+    if (!hitCar) {
+      state.streak = 0;
+      events.push({
+        type: 'miss',
+        track: rock.track,
+        x: rock.targetX,
+        y: rock.targetY,
+        offTrack: false
+      });
+      return;
+    }
+
+    const def = CAR_TYPES[hitCar.type];
+    state.hits += 1;
+    state.streak += 1;
+    if (state.streak > state.maxStreak) {
+      state.maxStreak = state.streak;
+    }
+    if (isWeakSpot) {
+      state.bullseyes += 1;
+    }
+    state.statsByCar[hitCar.type] = (state.statsByCar[hitCar.type] || 0) + 1;
+
+    const multiplier = getMultiplier(state.streak);
+    const basePoints = def.basePoints;
+    const weakBonus = isWeakSpot ? def.weakBonus : 0;
+    const points = (basePoints + weakBonus) * multiplier;
+    state.score += points;
+
+    if (state.score > state.highScore) {
+      state.highScore = state.score;
+      state.newBest = true;
+    }
+
+    hitCar.hits += 1;
+    hitCar.hitFlash = CONSTANTS.HIT_FLASH_DURATION;
+
+    // Record persistent local damage decal on car
+    const relX = clamp((rock.targetX - hitCar.x) / hitCar.w, 0.06, 0.94);
+    const relY = clamp((rock.targetY - (hitTrain.trackY - hitCar.h)) / hitCar.h, 0.08, 0.92);
+    if (hitCar.dents.length < 8) {
+      hitCar.dents.push({ rx: relX, ry: relY, bullseye: isWeakSpot });
+    }
+    if (hitCar.type === 'PASSENGER' && isWeakSpot) {
+      const winIdx = clamp(Math.floor(((relX - 0.10) / 0.80) * 4), 0, 3);
+      hitCar.brokenWindows[winIdx] = true;
+    }
+
+    events.push({
+      type: 'hit',
+      track: rock.track,
+      carType: hitCar.type,
+      carId: hitCar.id,
+      x: rock.targetX,
+      y: rock.targetY,
+      points,
+      basePoints,
+      weakBonus,
+      multiplier,
+      isWeakSpot,
+      streak: state.streak
+    });
+  }
+
+  function isTrackClearForSpawn(state, track) {
+    let activeOnTrack = 0;
+    for (let i = 0; i < state.trains.length; i++) {
+      if (state.trains[i].track === track) activeOnTrack += 1;
+    }
+    return activeOnTrack === 0;
+  }
+
+  function stepSimulation(state, rawDt, options = {}) {
+    const events = [];
+    if (state.phase !== 'PLAYING') {
+      return events;
+    }
+
+    const rng = options.rng || Math.random;
+    const autoSpawn = options.autoSpawn !== false;
+    const dt = clamp(Number(rawDt) || 0, 0, CONSTANTS.MAX_DT);
+    if (dt <= 0) return events;
+
+    // 1. Timers & Wave Progression
+    state.elapsed = Math.min(CONSTANTS.ROUND_DURATION, state.elapsed + dt);
+    if (CONSTANTS.ROUND_DURATION - state.elapsed <= 1e-9) {
+      state.elapsed = CONSTANTS.ROUND_DURATION;
+      state.timeLeft = 0;
+    } else {
+      state.timeLeft = CONSTANTS.ROUND_DURATION - state.elapsed;
+    }
+    if (state.cooldown > 0) {
+      state.cooldown = state.cooldown - dt <= 1e-9 ? 0 : state.cooldown - dt;
+    }
+
+    const waveDef = getWaveForTime(state.elapsed);
+    if (waveDef.number !== state.wave) {
+      state.wave = waveDef.number;
+      state.waveName = waveDef.name;
+      events.push({
+        type: 'wave_change',
+        wave: waveDef.number,
+        name: waveDef.name
+      });
+    }
+
+    // 2. Move Trains & Decay Hit Flash
+    for (let i = state.trains.length - 1; i >= 0; i--) {
+      const train = state.trains[i];
+      const dx = train.dir * train.speed * dt;
+      let minX = Infinity;
+      let maxX = -Infinity;
+
+      for (let j = 0; j < train.cars.length; j++) {
+        const car = train.cars[j];
+        car.x += dx;
+        if (car.hitFlash > 0) {
+          car.hitFlash = Math.max(0, car.hitFlash - dt);
+        }
+        if (car.x < minX) minX = car.x;
+        if (car.x + car.w > maxX) maxX = car.x + car.w;
+      }
+
+      if ((train.dir === 1 && minX > CONSTANTS.WIDTH + 90) || (train.dir === -1 && maxX < -90)) {
+        state.trains.splice(i, 1);
+      }
+    }
+
+    // 3. Spawn Trains on Near & Far Tracks
+    if (autoSpawn && state.timeLeft > 2.0) {
+      const tracks = ['near', 'far'];
+      for (let tIdx = 0; tIdx < tracks.length; tIdx++) {
+        const tr = tracks[tIdx];
+        state.spawnTimers[tr] -= dt;
+        if (state.spawnTimers[tr] <= 0 && isTrackClearForSpawn(state, tr)) {
+          spawnTrain(state, { track: tr }, rng);
+          const jitter = 0.75 + rng() * 0.5;
+          state.spawnTimers[tr] = waveDef.spawnInterval * jitter;
+        }
+      }
+    }
+
+    // 4. Advance Rocks & Resolve Impacts
+    for (let i = state.rocks.length - 1; i >= 0; i--) {
+      const rock = state.rocks[i];
+      rock.elapsed += dt;
+      rock.t = clamp(rock.elapsed / rock.flightDuration, 0, 1);
+      rock.rotation += rock.spin * dt;
+      if (rock.elapsed + 1e-9 >= rock.flightDuration) {
+        resolveRockImpact(state, rock, events);
+        state.rocks.splice(i, 1);
+      }
+    }
+
+    // 5. Round Completion
+    if (state.timeLeft <= 0) {
+      state.phase = 'GAMEOVER';
+      const accuracy = state.throws > 0 ? Math.round((state.hits / state.throws) * 100) : 0;
+      events.push({
+        type: 'game_over',
+        score: state.score,
+        highScore: state.highScore,
+        newBest: state.newBest,
+        rank: getRank(state.score),
+        accuracy,
+        hits: state.hits,
+        throws: state.throws,
+        maxStreak: state.maxStreak
+      });
+    }
+
+    return events;
+  }
+
+  function formatScoreCard(state) {
+    const accuracy = state.throws > 0 ? Math.round((state.hits / state.throws) * 100) : 0;
+    const rank = getRank(state.score);
+    return [
+      '🚂 ROCKS @ TRAINS — PHL Winter Rail Yard ❄️',
+      `🎯 Score: ${state.score.toLocaleString('en-US')} pts (${rank})`,
+      `🪨 Accuracy: ${accuracy}% (${state.hits}/${state.throws}) · 🔥 Best Streak: ${state.maxStreak} · ✨ Bullseyes: ${state.bullseyes}`
+    ].join('\n');
+  }
+
+  const ENGINE = Object.freeze({
+    CONSTANTS,
+    CAR_TYPES,
+    WAVE_DEFS,
+    createGameState,
+    classifyTargetDepth,
+    getWaveForTime,
+    getMultiplier,
+    getRank,
+    getCarWeakSpotBox,
+    spawnTrain,
+    throwRock,
+    stepSimulation,
+    getRockPosition,
+    formatScoreCard
+  });
+// === ENGINE_END ===
+
+  // =========================================================================
+  // SAFE STORAGE (try/catch with in-memory fallback)
+  // =========================================================================
+  let memoryHighScore = 0;
+
+  function loadHighScore() {
+    try {
+      const raw = window.localStorage.getItem(CONSTANTS.HIGHSCORE_KEY);
+      const parsed = parseInt(raw || '0', 10);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        memoryHighScore = parsed;
+        return parsed;
+      }
+    } catch (_err) {
+      // Sandboxed or storage-disabled environment
+    }
+    return memoryHighScore;
+  }
+
+  function saveHighScore(score) {
+    const clean = Math.max(0, Math.floor(Number(score) || 0));
+    memoryHighScore = Math.max(memoryHighScore, clean);
+    try {
+      window.localStorage.setItem(CONSTANTS.HIGHSCORE_KEY, String(memoryHighScore));
+    } catch (_err) {
+      // Fallback to in-memory only
+    }
+  }
+
+  // =========================================================================
+  // PROCEDURAL WEB AUDIO ENGINE
+  // =========================================================================
+  const Sound = (() => {
+    let ctx = null;
+    let muted = false;
+    let noiseBuffer = null;
+
+    function ensureContext() {
+      if (muted) return null;
+      try {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        if (!noiseBuffer && ctx) {
+          const len = Math.floor(ctx.sampleRate * 0.5);
+          noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        return ctx;
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function unlock() {
+      ensureContext();
+    }
+
+    function setMuted(nextMuted) {
+      muted = Boolean(nextMuted);
+    }
+
+    function isMuted() {
+      return muted;
+    }
+
+    function playThrow() {
+      const ac = ensureContext();
+      if (!ac || !noiseBuffer) return;
+      try {
+        const now = ac.currentTime;
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, now);
+        filter.frequency.exponentialRampToValueAtTime(340, now + 0.13);
+        filter.Q.value = 1.6;
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        src.start(now);
+        src.stop(now + 0.15);
+      } catch (_err) {}
+    }
+
+    function playClang(pitchScale = 1) {
+      const ac = ensureContext();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const freqs = [410, 685, 1120];
+        for (let i = 0; i < freqs.length; i++) {
+          const osc = ac.createOscillator();
+          osc.type = i === 0 ? 'triangle' : 'square';
+          osc.frequency.setValueAtTime(freqs[i] * pitchScale, now);
+          osc.frequency.exponentialRampToValueAtTime(freqs[i] * pitchScale * 0.88, now + 0.18);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(i === 0 ? 0.14 : 0.05, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (_err) {}
+    }
+
+    function playGlassShatter(pitchScale = 1) {
+      const ac = ensureContext();
+      if (!ac || !noiseBuffer) return;
+      try {
+        const now = ac.currentTime;
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuffer;
+        const hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(2400 * pitchScale, now);
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.16, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        src.connect(hp);
+        hp.connect(ng);
+        ng.connect(ac.destination);
+        src.start(now);
+        src.stop(now + 0.23);
+
+        const chimes = [2200, 2950, 3600, 4200];
+        for (let i = 0; i < chimes.length; i++) {
+          const t0 = now + i * 0.022;
+          const osc = ac.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(chimes[i] * pitchScale, t0);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.06, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.11);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.12);
+        }
+      } catch (_err) {}
+    }
+
+    function playCoalThud(pitchScale = 1) {
+      const ac = ensureContext();
+      if (!ac || !noiseBuffer) return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145 * pitchScale, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.15);
+        const og = ac.createGain();
+        og.gain.setValueAtTime(0.22, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(og);
+        og.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuffer;
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(650, now);
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.11, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        src.connect(lp);
+        lp.connect(ng);
+        ng.connect(ac.destination);
+        src.start(now);
+        src.stop(now + 0.16);
+      } catch (_err) {}
+    }
+
+    function playSnowMiss() {
+      const ac = ensureContext();
+      if (!ac || !noiseBuffer) return;
+      try {
+        const now = ac.currentTime;
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuffer;
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(420, now);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+        src.stop(now + 0.13);
+      } catch (_err) {}
+    }
+
+    function playFestiveJingle(pitchScale = 1) {
+      const ac = ensureContext();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const notes = [659.25, 830.61, 987.77, 1318.51];
+        for (let i = 0; i < notes.length; i++) {
+          const t0 = now + i * 0.045;
+          const osc = ac.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(notes[i] * pitchScale, t0);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.11, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.25);
+        }
+      } catch (_err) {}
+    }
+
+    function playBrassBell(pitchScale = 1) {
+      const ac = ensureContext();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const partials = [880, 1760, 2637];
+        for (let i = 0; i < partials.length; i++) {
+          const osc = ac.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(partials[i] * pitchScale, now);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(i === 0 ? 0.16 : 0.07, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        }
+      } catch (_err) {}
+    }
+
+    // North American 3-chime freight horn (D#4 + F#4 + B4)
+    function playTrainHorn() {
+      const ac = ensureContext();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const chord = [311.13, 369.99, 493.88];
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1150, now);
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.linearRampToValueAtTime(0.09, now + 0.08);
+        master.gain.setValueAtTime(0.09, now + 0.48);
+        master.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+        filter.connect(master);
+        master.connect(ac.destination);
+
+        for (let i = 0; i < chord.length; i++) {
+          const osc = ac.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(chord[i], now);
+          osc.connect(filter);
+          osc.start(now);
+          osc.stop(now + 0.88);
+        }
+      } catch (_err) {}
+    }
+
+    return {
+      unlock,
+      setMuted,
+      isMuted,
+      playThrow,
+      playClang,
+      playGlassShatter,
+      playCoalThud,
+      playSnowMiss,
+      playFestiveJingle,
+      playBrassBell,
+      playTrainHorn
+    };
+  })();
+
+  // =========================================================================
+  // VISUAL FX STATE (Particles, Popups, Clouds, Snowflakes, Steam, Shake)
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let state = createGameState(loadHighScore());
+  let visualTime = 0;
+  let shakeTime = 0;
+  let shakeMag = 0;
+  let waveBannerTimer = 0;
+  let waveBannerText = '';
+  let particles = [];
+  let popups = [];
+  let steamPuffs = [];
+
+  const clouds = [
+    { x: 110, y: 54, w: 148, h: 34, speed: 6.5 },
+    { x: 370, y: 38, w: 185, h: 40, speed: 4.8 },
+    { x: 640, y: 66, w: 132, h: 28, speed: 7.4 },
+    { x: 860, y: 44, w: 165, h: 36, speed: 5.5 }
+  ];
+
+  // 72 parallax drifting snowflakes (36 midground + 36 foreground)
+  const snowflakes = [];
+  for (let i = 0; i < 72; i++) {
+    const fg = i >= 36;
+    snowflakes.push({
+      x: Math.random() * CONSTANTS.WIDTH,
+      y: Math.random() * CONSTANTS.HEIGHT,
+      r: fg ? (1.8 + Math.random() * 2.0) : (1.0 + Math.random() * 1.2),
+      vy: fg ? (34 + Math.random() * 28) : (16 + Math.random() * 16),
+      vx: fg ? (-18 - Math.random() * 14) : (-8 - Math.random() * 8),
+      phase: Math.random() * Math.PI * 2,
+      fg
+    });
+  }
+
+  // Skyline buildings (deterministic mid-morning Philly industrial & rowhouses)
+  const skylineBuildings = [
+    { x: 0, w: 72, h: 78, kind: 'warehouse' },
+    { x: 74, w: 40, h: 58, kind: 'rowhouse' },
+    { x: 116, w: 38, h: 62, kind: 'rowhouse' },
+    { x: 156, w: 36, h: 55, kind: 'rowhouse' },
+    { x: 232, w: 108, h: 86, kind: 'brick' },
+    { x: 346, w: 58, h: 66, kind: 'warehouse' },
+    { x: 408, w: 42, h: 52, kind: 'rowhouse' },
+    { x: 452, w: 42, h: 56, kind: 'rowhouse' },
+    { x: 498, w: 94, h: 74, kind: 'brick' },
+    { x: 598, w: 66, h: 60, kind: 'warehouse' },
+    { x: 670, w: 44, h: 54, kind: 'rowhouse' },
+    { x: 718, w: 112, h: 82, kind: 'brick' },
+    { x: 836, w: 54, h: 64, kind: 'warehouse' },
+    { x: 894, w: 68, h: 72, kind: 'warehouse' }
+  ];
+
+  // Keyboard state
+  const keys = {
+    left: false,
+    right: false,
+    up: false,
+    down: false
+  };
+
+  // DOM References
+  const hudScore = document.getElementById('hudScore');
+  const hudBest = document.getElementById('hudBest');
+  const hudTimer = document.getElementById('hudTimer');
+  const hudWave = document.getElementById('hudWave');
+  const hudStreak = document.getElementById('hudStreak');
+  const btnMute = document.getElementById('btnMute');
+  const btnPause = document.getElementById('btnPause');
+
+  const titleOverlay = document.getElementById('titleOverlay');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+  const btnStart = document.getElementById('btnStart');
+  const btnResume = document.getElementById('btnResume');
+  const btnPauseRestart = document.getElementById('btnPauseRestart');
+  const btnPlayAgain = document.getElementById('btnPlayAgain');
+  const btnCopyCard = document.getElementById('btnCopyCard');
+
+  const finalScoreEl = document.getElementById('finalScore');
+  const newBestBadge = document.getElementById('newBestBadge');
+  const finalRankEl = document.getElementById('finalRank');
+  const statAccuracyEl = document.getElementById('statAccuracy');
+  const statHitsEl = document.getElementById('statHits');
+  const statStreakEl = document.getElementById('statStreak');
+  const statBestEl = document.getElementById('statBest');
+
+  // =========================================================================
+  // DPR CANVAS SIZING (capped at 2)
+  // =========================================================================
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(CONSTANTS.WIDTH * dpr);
+    const targetH = Math.round(CONSTANTS.HEIGHT * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // =========================================================================
+  // FX HELPERS
+  // =========================================================================
+  function triggerShake(magnitude, duration) {
+    shakeMag = Math.max(shakeMag, magnitude);
+    shakeTime = Math.max(shakeTime, duration);
+  }
+
+  function spawnParticles(x, y, kind, count) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 45 + Math.random() * 175;
+      let color = '#ffffff';
+      let size = 2.5 + Math.random() * 3.5;
+      let gravity = 320;
+
+      if (kind === 'spark') {
+        color = Math.random() < 0.5 ? '#ffe066' : '#ff922b';
+        size = 2 + Math.random() * 2.5;
+      } else if (kind === 'glass') {
+        color = Math.random() < 0.6 ? '#e7f5ff' : '#fff3bf';
+        size = 2.5 + Math.random() * 3.5;
+      } else if (kind === 'coal') {
+        color = Math.random() < 0.7 ? '#2b2d30' : '#495057';
+        size = 3 + Math.random() * 4;
+        gravity = 180;
+      } else if (kind === 'festive') {
+        const pal = ['#ffd43b', '#e03131', '#2f9e44', '#ffffff'];
+        color = pal[i % pal.length];
+        size = 3 + Math.random() * 3.5;
+        gravity = 160;
+      } else if (kind === 'snow') {
+        color = Math.random() < 0.6 ? '#ffffff' : '#d8e9f7';
+        size = 2.5 + Math.random() * 4;
+        gravity = 210;
+      }
+
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 65,
+        size,
+        color,
+        gravity,
+        life: 0.35 + Math.random() * 0.35,
+        maxLife: 0.7
+      });
+    }
+  }
+
+  function spawnPopup(x, y, text, color, scale = 1) {
+    popups.push({
+      x: clamp(x, 60, CONSTANTS.WIDTH - 60),
+      y: clamp(y, 50, CONSTANTS.HEIGHT - 40),
+      text,
+      color,
+      scale,
+      life: 0.95,
+      maxLife: 0.95
+    });
+  }
+
+  function handleSimulationEvents(events) {
+    for (let i = 0; i < events.length; i++) {
+      const ev = events[i];
+      if (ev.type === 'wave_change') {
+        waveBannerText = `WAVE ${ev.wave}: ${ev.name.toUpperCase()}`;
+        waveBannerTimer = 2.6;
+        Sound.playTrainHorn();
+      } else if (ev.type === 'hit') {
+        const pitchScale = 1 + (ev.multiplier - 1) * 0.055;
+        if (ev.carType === 'PASSENGER') {
+          Sound.playGlassShatter(pitchScale);
+          spawnParticles(ev.x, ev.y, 'glass', ev.isWeakSpot ? 20 : 12);
+        } else if (ev.carType === 'COAL') {
+          Sound.playCoalThud(pitchScale);
+          spawnParticles(ev.x, ev.y, 'coal', 16);
+        } else if (ev.carType === 'FESTIVE') {
+          Sound.playFestiveJingle(pitchScale);
+          spawnParticles(ev.x, ev.y, 'festive', 22);
+        } else if (ev.carType === 'CABOOSE') {
+          Sound.playBrassBell(pitchScale);
+          if (ev.isWeakSpot) Sound.playTrainHorn();
+          spawnParticles(ev.x, ev.y, 'festive', 24);
+        } else if (ev.carType === 'LOCOMOTIVE') {
+          if (ev.isWeakSpot) Sound.playBrassBell(pitchScale);
+          else Sound.playClang(pitchScale * 0.85);
+          spawnParticles(ev.x, ev.y, 'spark', 16);
+        } else {
+          Sound.playClang(pitchScale);
+          spawnParticles(ev.x, ev.y, 'spark', 14);
+        }
+
+        triggerShake(ev.isWeakSpot ? 5.5 : 2.8, ev.isWeakSpot ? 0.16 : 0.1);
+        const prefix = ev.isWeakSpot ? 'BULLSEYE! ' : '';
+        const multTag = ev.multiplier > 1 ? ` (${ev.multiplier}x)` : '';
+        spawnPopup(
+          ev.x,
+          ev.y - 12,
+          `${prefix}+${ev.points}${multTag}`,
+          ev.isWeakSpot ? '#d9480f' : '#12263a',
+          ev.isWeakSpot ? 1.2 : 1.0
+        );
+      } else if (ev.type === 'miss') {
+        Sound.playSnowMiss();
+        spawnParticles(ev.x, ev.y, 'snow', 10);
+        spawnPopup(ev.x, ev.y - 8, 'MISS', '#5c7a96', 0.85);
+      } else if (ev.type === 'game_over') {
+        saveHighScore(state.highScore);
+        showGameOverOverlay(ev);
+      }
+    }
+  }
+
+  // =========================================================================
+  // GAME FLOW & HUD SYNC
+  // =========================================================================
+  function formatTime(sec) {
+    const clamped = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(clamped / 60);
+    const s = clamped % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  function updateHUD() {
+    hudScore.textContent = state.score.toLocaleString('en-US');
+    hudBest.textContent = state.highScore.toLocaleString('en-US');
+    hudTimer.textContent = formatTime(state.timeLeft);
+    if (state.phase === 'PLAYING' && state.timeLeft <= 10) {
+      hudTimer.classList.add('urgent');
+    } else {
+      hudTimer.classList.remove('urgent');
+    }
+    hudWave.textContent = `Wave ${state.wave} · ${state.waveName}`;
+
+    const mult = getMultiplier(state.streak);
+    hudStreak.textContent = state.streak >= 3 ? `${mult}x · ${state.streak}` : `${mult}x`;
+    if (mult >= 2) {
+      hudStreak.classList.add('hot');
+    } else {
+      hudStreak.classList.remove('hot');
+    }
+    btnMute.textContent = Sound.isMuted() ? 'SFX: OFF' : 'SFX: ON';
+    btnPause.textContent = state.phase === 'PAUSED' ? 'RESUME' : 'PAUSE';
+    canvas.classList.toggle('playing-cursor-none', state.phase === 'PLAYING');
+  }
+
+  function blurActiveElement() {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  }
+
+  function startNewRound() {
+    blurActiveElement();
+    Sound.unlock();
+    const best = Math.max(loadHighScore(), state.highScore);
+    state = createGameState(best);
+    state.phase = 'PLAYING';
+    particles = [];
+    popups = [];
+    steamPuffs = [];
+    shakeTime = 0;
+    shakeMag = 0;
+    waveBannerText = 'WAVE 1: EARLY MORNING FREIGHT';
+    waveBannerTimer = 2.2;
+
+    // Seed an immediate first train on the Near track so action starts right away
+    spawnTrain(state, { track: 'near', dir: 1, startX: -260 });
+    state.spawnTimers.near = 3.8;
+    state.spawnTimers.far = 1.4;
+
+    titleOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    gameOverOverlay.classList.add('hidden');
+    btnCopyCard.textContent = 'COPY SCORE CARD';
+    Sound.playTrainHorn();
+    updateHUD();
+  }
+
+  function togglePause(forcePause) {
+    if (state.phase === 'PLAYING') {
+      state.phase = 'PAUSED';
+      pauseOverlay.classList.remove('hidden');
+      updateHUD();
+    } else if (state.phase === 'PAUSED' && !forcePause) {
+      state.phase = 'PLAYING';
+      pauseOverlay.classList.add('hidden');
+      updateHUD();
+    }
+  }
+
+  function showGameOverOverlay(summary) {
+    finalScoreEl.textContent = summary.score.toLocaleString('en-US');
+    if (summary.newBest && summary.score > 0) {
+      newBestBadge.classList.remove('hidden');
+    } else {
+      newBestBadge.classList.add('hidden');
+    }
+    finalRankEl.textContent = summary.rank;
+    statAccuracyEl.textContent = `${summary.accuracy}%`;
+    statHitsEl.textContent = `${summary.hits}/${summary.throws}`;
+    statStreakEl.textContent = String(summary.maxStreak);
+    statBestEl.textContent = summary.highScore.toLocaleString('en-US');
+    gameOverOverlay.classList.remove('hidden');
+    updateHUD();
+  }
+
+  function copyScoreCard() {
+    const text = formatScoreCard(state);
+    const markCopied = () => {
+      btnCopyCard.textContent = 'COPIED!';
+      setTimeout(() => {
+        btnCopyCard.textContent = 'COPY SCORE CARD';
+      }, 1800);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+        fallbackCopy(text, markCopied);
+      });
+    } else {
+      fallbackCopy(text, markCopied);
+    }
+  }
+
+  function fallbackCopy(text, onSuccess) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      onSuccess();
+    } catch (_err) {
+      btnCopyCard.textContent = 'COPY FAILED';
+    }
+  }
+
+  // =========================================================================
+  // INPUT HANDLING (Pointer / Touch / Keyboard)
+  // =========================================================================
+  function pointerToLogical(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * CONSTANTS.WIDTH;
+    const y = ((clientY - rect.top) / rect.height) * CONSTANTS.HEIGHT;
+    return {
+      x: clamp(x, 0, CONSTANTS.WIDTH),
+      y: clamp(y, 0, CONSTANTS.HEIGHT)
+    };
+  }
+
+  function attemptThrow(x, y) {
+    Sound.unlock();
+    const res = throwRock(state, x, y);
+    if (res.accepted) {
+      Sound.playThrow();
+    }
+  }
+
+  canvas.addEventListener('pointermove', (e) => {
+    const pt = pointerToLogical(e.clientX, e.clientY);
+    state.aimX = pt.x;
+    state.aimY = pt.y;
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    const pt = pointerToLogical(e.clientX, e.clientY);
+    state.aimX = pt.x;
+    state.aimY = pt.y;
+    if (state.phase === 'PLAYING') {
+      attemptThrow(pt.x, pt.y);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const code = e.code;
+    if (
+      state.phase === 'PLAYING' &&
+      (code === 'Space' || code === 'Enter' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight')
+    ) {
+      e.preventDefault();
+    }
+
+    if (code === 'ArrowLeft' || code === 'KeyA') keys.left = true;
+    if (code === 'ArrowRight' || code === 'KeyD') keys.right = true;
+    if (code === 'ArrowUp' || code === 'KeyW') keys.up = true;
+    if (code === 'ArrowDown' || code === 'KeyS') keys.down = true;
+
+    if (code === 'KeyM') {
+      Sound.setMuted(!Sound.isMuted());
+      updateHUD();
+    } else if (code === 'KeyP' || code === 'Escape') {
+      if (state.phase === 'PLAYING' || state.phase === 'PAUSED') {
+        togglePause(false);
+      }
+    } else if (code === 'KeyR') {
+      if (state.phase === 'PLAYING' || state.phase === 'PAUSED' || state.phase === 'GAMEOVER') {
+        startNewRound();
+      }
+    } else if (code === 'Space' || code === 'Enter') {
+      if (state.phase === 'PLAYING') {
+        attemptThrow(state.aimX, state.aimY);
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const code = e.code;
+    if (code === 'ArrowLeft' || code === 'KeyA') keys.left = false;
+    if (code === 'ArrowRight' || code === 'KeyD') keys.right = false;
+    if (code === 'ArrowUp' || code === 'KeyW') keys.up = false;
+    if (code === 'ArrowDown' || code === 'KeyS') keys.down = false;
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.phase === 'PLAYING') {
+      togglePause(true);
+    }
+  });
+
+  btnStart.addEventListener('click', startNewRound);
+  btnPlayAgain.addEventListener('click', startNewRound);
+  btnPauseRestart.addEventListener('click', startNewRound);
+  btnResume.addEventListener('click', () => {
+    blurActiveElement();
+    togglePause(false);
+  });
+  btnPause.addEventListener('click', () => {
+    blurActiveElement();
+    togglePause(false);
+  });
+  btnMute.addEventListener('click', () => {
+    blurActiveElement();
+    Sound.unlock();
+    Sound.setMuted(!Sound.isMuted());
+    updateHUD();
+  });
+  btnCopyCard.addEventListener('click', copyScoreCard);
+
+  // =========================================================================
+  // RENDERING — MID-MORNING SNOWY PHILADELPHIA RAIL YARD
+  // =========================================================================
+  function drawSkyAndSun() {
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 235);
+    skyGrad.addColorStop(0, '#b5d2eb');
+    skyGrad.addColorStop(0.55, '#cde2f3');
+    skyGrad.addColorStop(1, '#e6f0f8');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, CONSTANTS.WIDTH, 240);
+
+    // Low morning sun at (785, 88)
+    const sunHalo = ctx.createRadialGradient(785, 88, 12, 785, 88, 118);
+    sunHalo.addColorStop(0, 'rgba(255, 254, 245, 0.98)');
+    sunHalo.addColorStop(0.28, 'rgba(255, 246, 214, 0.78)');
+    sunHalo.addColorStop(0.65, 'rgba(255, 246, 214, 0.22)');
+    sunHalo.addColorStop(1, 'rgba(255, 246, 214, 0)');
+    ctx.fillStyle = sunHalo;
+    ctx.beginPath();
+    ctx.arc(785, 88, 118, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fffef5';
+    ctx.beginPath();
+    ctx.arc(785, 88, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Slow drifting winter clouds
+    for (let i = 0; i < clouds.length; i++) {
+      const c = clouds[i];
+      ctx.fillStyle = '#d5e4f0';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + 5, c.w * 0.48, c.h * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fbff';
+      ctx.beginPath();
+      ctx.ellipse(c.x - c.w * 0.18, c.y, c.w * 0.26, c.h * 0.42, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x + c.w * 0.04, c.y - 5, c.w * 0.30, c.h * 0.48, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x + c.w * 0.25, c.y + 1, c.w * 0.22, c.h * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawPhillySkyline() {
+    const baseY = 216;
+
+    // Distant catenary pylons
+    ctx.strokeStyle = '#788ea3';
+    ctx.lineWidth = 2;
+    const pylonXs = [95, 315, 555, 795];
+    for (let i = 0; i < pylonXs.length; i++) {
+      const px = pylonXs[i];
+      ctx.beginPath();
+      ctx.moveTo(px, baseY);
+      ctx.lineTo(px, 128);
+      ctx.moveTo(px - 14, 144);
+      ctx.lineTo(px + 14, 144);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(120, 142, 163, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 146);
+    for (let i = 0; i < pylonXs.length; i++) {
+      ctx.lineTo(pylonXs[i], 144);
+    }
+    ctx.lineTo(CONSTANTS.WIDTH, 146);
+    ctx.stroke();
+
+    // Buildings: warehouses, rowhouses, frosted brick warehouses
+    for (let i = 0; i < skylineBuildings.length; i++) {
+      const b = skylineBuildings[i];
+      const topY = baseY - b.h;
+      if (b.kind === 'brick') {
+        ctx.fillStyle = '#9a7c7a';
+      } else if (b.kind === 'rowhouse') {
+        ctx.fillStyle = '#8fa4b8';
+      } else {
+        ctx.fillStyle = '#788ea3';
+      }
+      ctx.fillRect(b.x, topY, b.w, b.h);
+
+      // Frosted snow roof cap
+      ctx.fillStyle = '#eff5fb';
+      ctx.fillRect(b.x - 1, topY - 4, b.w + 2, 6);
+
+      // Subtle industrial / rowhouse windows
+      ctx.fillStyle = 'rgba(230, 240, 248, 0.45)';
+      const cols = Math.max(2, Math.floor(b.w / 18));
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < cols; c++) {
+          ctx.fillRect(b.x + 6 + c * 15, topY + 12 + r * 16, 7, 9);
+        }
+      }
+    }
+
+    // Classic Philly water tower around x = 190
+    const wtX = 190;
+    ctx.strokeStyle = '#6c8297';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(wtX - 15, baseY);
+    ctx.lineTo(wtX - 9, 148);
+    ctx.moveTo(wtX + 15, baseY);
+    ctx.lineTo(wtX + 9, 148);
+    ctx.moveTo(wtX - 13, 188);
+    ctx.lineTo(wtX + 11, 166);
+    ctx.moveTo(wtX + 13, 188);
+    ctx.lineTo(wtX - 11, 166);
+    ctx.stroke();
+
+    ctx.fillStyle = '#7f93a6';
+    ctx.fillRect(wtX - 16, 120, 32, 30);
+    ctx.fillStyle = '#6b7e91';
+    ctx.beginPath();
+    ctx.moveTo(wtX - 19, 120);
+    ctx.lineTo(wtX, 105);
+    ctx.lineTo(wtX + 19, 120);
+    ctx.closePath();
+    ctx.fill();
+    // Snow on water tower roof
+    ctx.fillStyle = '#f2f7fc';
+    ctx.beginPath();
+    ctx.moveTo(wtX - 17, 118);
+    ctx.lineTo(wtX, 105);
+    ctx.lineTo(wtX + 17, 118);
+    ctx.lineTo(wtX + 12, 119);
+    ctx.lineTo(wtX, 111);
+    ctx.lineTo(wtX - 12, 119);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawSnowEmbankmentAndTrack(trackY, isNear) {
+    if (!isNear) {
+      // Upper sunlit snow embankment behind Far track
+      const emb = ctx.createLinearGradient(0, 205, 0, 275);
+      emb.addColorStop(0, '#dfeaf4');
+      emb.addColorStop(0.5, '#f5f9fd');
+      emb.addColorStop(1, '#c8d9e8');
+      ctx.fillStyle = emb;
+      ctx.beginPath();
+      ctx.moveTo(0, 214);
+      ctx.quadraticCurveTo(240, 206, 480, 213);
+      ctx.quadraticCurveTo(720, 219, CONSTANTS.WIDTH, 210);
+      ctx.lineTo(CONSTANTS.WIDTH, 280);
+      ctx.lineTo(0, 280);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Mid-berm snow slope between Far and Near tracks
+      const mid = ctx.createLinearGradient(0, 272, 0, 365);
+      mid.addColorStop(0, '#c8d9e8');
+      mid.addColorStop(0.35, '#f5f9fd');
+      mid.addColorStop(0.8, '#dfeaf4');
+      mid.addColorStop(1, '#b9cbdc');
+      ctx.fillStyle = mid;
+      ctx.fillRect(0, 274, CONSTANTS.WIDTH, 96);
+    }
+
+    // Gravel ballast bed
+    const bedH = isNear ? 22 : 13;
+    ctx.fillStyle = isNear ? '#8d99a6' : '#9aa8b6';
+    ctx.fillRect(0, trackY - 3, CONSTANTS.WIDTH, bedH);
+
+    // Subtle ballast texture speckles
+    ctx.fillStyle = isNear ? 'rgba(55, 65, 77, 0.35)' : 'rgba(65, 78, 92, 0.25)';
+    const step = isNear ? 18 : 22;
+    for (let x = 4; x < CONSTANTS.WIDTH; x += step) {
+      ctx.fillRect(x, trackY + (x % 7), 3, 2);
+      ctx.fillRect(x + 8, trackY + bedH - 5 - (x % 4), 2, 2);
+    }
+
+    // Wooden railroad ties
+    const tieSpacing = isNear ? 22 : 16;
+    const tieW = isNear ? 8 : 5;
+    const tieH = isNear ? 13 : 8;
+    ctx.fillStyle = isNear ? '#5c4636' : '#6c5a4c';
+    for (let x = 0; x < CONSTANTS.WIDTH; x += tieSpacing) {
+      ctx.fillRect(x, trackY - 1, tieW, tieH);
+    }
+
+    // Steel rails with morning sun glint
+    ctx.fillStyle = isNear ? '#52606e' : '#6b7b8a';
+    ctx.fillRect(0, trackY - 2, CONSTANTS.WIDTH, isNear ? 4 : 2.5);
+    ctx.fillRect(0, trackY + (isNear ? 7 : 4), CONSTANTS.WIDTH, isNear ? 3.5 : 2);
+
+    ctx.fillStyle = '#eef6fc';
+    ctx.fillRect(0, trackY - 2, CONSTANTS.WIDTH, isNear ? 1.5 : 1);
+    ctx.fillRect(0, trackY + (isNear ? 7 : 4), CONSTANTS.WIDTH, 1);
+  }
+
+  function drawCar(car, train) {
+    const x = car.x;
+    const y = train.trackY - car.h;
+    const w = car.w;
+    const h = car.h;
+    const s = train.scale;
+    const dir = train.dir;
+
+    ctx.save();
+
+    // Soft under-car contact shadow on rails
+    ctx.fillStyle = 'rgba(20, 36, 52, 0.26)';
+    ctx.fillRect(x + 4 * s, train.trackY - 4 * s, w - 8 * s, 6 * s);
+
+    // Iron bogies & wheels
+    const wheelY = train.trackY - 5 * s;
+    const wheelR = 6.5 * s;
+    const bogiePositions = [x + w * 0.2, x + w * 0.8];
+    for (let b = 0; b < bogiePositions.length; b++) {
+      const bx = bogiePositions[b];
+      ctx.fillStyle = '#26313c';
+      ctx.fillRect(bx - 16 * s, wheelY - 5 * s, 32 * s, 6 * s);
+      const offsets = [-10 * s, 10 * s];
+      for (let k = 0; k < offsets.length; k++) {
+        ctx.fillStyle = '#1d252d';
+        ctx.beginPath();
+        ctx.arc(bx + offsets[k], wheelY, wheelR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#8d99a6';
+        ctx.beginPath();
+        ctx.arc(bx + offsets[k], wheelY, wheelR * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Coupler bar
+    ctx.fillStyle = '#2d3742';
+    ctx.fillRect(x - 6 * s, train.trackY - 14 * s, w + 12 * s, 4 * s);
+
+    const bodyBottom = train.trackY - 11 * s;
+    const bodyH = bodyBottom - y;
+
+    if (car.type === 'LOCOMOTIVE') {
+      // Heavy dark-green & charcoal diesel/steam hybrid locomotive
+      ctx.fillStyle = '#1d3b2d';
+      ctx.fillRect(x, y + 10 * s, w, bodyH - 10 * s);
+
+      // Cab section (at rear of locomotive)
+      const cabW = w * 0.34;
+      const cabX = dir === 1 ? x + 4 * s : x + w - cabW - 4 * s;
+      ctx.fillStyle = '#254a39';
+      ctx.fillRect(cabX, y, cabW, bodyH);
+      // Cab window
+      ctx.fillStyle = '#ffd97d';
+      ctx.fillRect(cabX + 8 * s, y + 10 * s, cabW - 16 * s, 18 * s);
+
+      // Gold accent stripe
+      ctx.fillStyle = '#e6b84c';
+      ctx.fillRect(x, bodyBottom - 16 * s, w, 5 * s);
+
+      // Smokestack & brass bell + headlamp at front
+      const frontX = dir === 1 ? x + w : x;
+      const stackX = dir === 1 ? x + w * 0.72 : x + w * 0.28;
+      ctx.fillStyle = '#212529';
+      ctx.fillRect(stackX - 6 * s, y - 6 * s, 12 * s, 18 * s);
+
+      // Brass bell (weak spot)
+      const bellX = dir === 1 ? x + w * 0.84 : x + w * 0.16;
+      ctx.fillStyle = '#f59f00';
+      ctx.beginPath();
+      ctx.arc(bellX, y + 12 * s, 6 * s, Math.PI, 0);
+      ctx.lineTo(bellX + 7 * s, y + 19 * s);
+      ctx.lineTo(bellX - 7 * s, y + 19 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bright headlamp (weak spot)
+      const lampX = dir === 1 ? x + w - 7 * s : x + 7 * s;
+      ctx.fillStyle = '#fff9db';
+      ctx.beginPath();
+      ctx.arc(lampX, y + 26 * s, 7.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f59f00';
+      ctx.lineWidth = 2 * s;
+      ctx.stroke();
+
+      // Snowplow cowcatcher
+      ctx.fillStyle = '#495057';
+      ctx.beginPath();
+      if (dir === 1) {
+        ctx.moveTo(frontX, bodyBottom - 14 * s);
+        ctx.lineTo(frontX + 16 * s, train.trackY - 2 * s);
+        ctx.lineTo(frontX - 2 * s, train.trackY - 2 * s);
+      } else {
+        ctx.moveTo(frontX, bodyBottom - 14 * s);
+        ctx.lineTo(frontX - 16 * s, train.trackY - 2 * s);
+        ctx.lineTo(frontX + 2 * s, train.trackY - 2 * s);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Snow cap on cab roof
+      ctx.fillStyle = '#f4f9fe';
+      ctx.fillRect(cabX - 2 * s, y - 3 * s, cabW + 4 * s, 5 * s);
+    } else if (car.type === 'BOXCAR') {
+      // Rust-red or weathered steel-blue freight boxcar
+      ctx.fillStyle = car.variant === 0 ? '#9c3a2b' : '#3a5d7c';
+      ctx.fillRect(x, y + 3 * s, w, bodyH - 3 * s);
+
+      // Corrugated ribs
+      ctx.strokeStyle = 'rgba(20, 28, 36, 0.22)';
+      ctx.lineWidth = 1.5 * s;
+      for (let rx = x + 12 * s; rx < x + w - 8 * s; rx += 14 * s) {
+        ctx.beginPath();
+        ctx.moveTo(rx, y + 6 * s);
+        ctx.lineTo(rx, bodyBottom - 2 * s);
+        ctx.stroke();
+      }
+
+      // Sliding center door
+      const doorW = w * 0.34;
+      const doorX = x + (w - doorW) * 0.5;
+      ctx.fillStyle = car.variant === 0 ? '#7e2d20' : '#2d4963';
+      ctx.fillRect(doorX, y + 10 * s, doorW, bodyH - 12 * s);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.strokeRect(doorX, y + 10 * s, doorW, bodyH - 12 * s);
+
+      // Holiday snowflake / pine-tree chalk stencil on door (weak spot)
+      const cx = x + w * 0.5;
+      const cy = y + bodyH * 0.54;
+      ctx.strokeStyle = '#edf6ff';
+      ctx.lineWidth = 2 * s;
+      for (let a = 0; a < 3; a++) {
+        const ang = (a * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - Math.cos(ang) * 11 * s, cy - Math.sin(ang) * 11 * s);
+        ctx.lineTo(cx + Math.cos(ang) * 11 * s, cy + Math.sin(ang) * 11 * s);
+        ctx.stroke();
+      }
+
+      // Snow roof
+      ctx.fillStyle = '#f4f9fe';
+      ctx.fillRect(x - 1 * s, y, w + 2 * s, 5 * s);
+    } else if (car.type === 'COAL') {
+      // Jagged coal mound peaking above hopper rim (weak spot)
+      ctx.fillStyle = '#212529';
+      ctx.beginPath();
+      ctx.moveTo(x + 10 * s, y + 20 * s);
+      ctx.lineTo(x + w * 0.28, y + 4 * s);
+      ctx.lineTo(x + w * 0.5, y + 1 * s);
+      ctx.lineTo(x + w * 0.74, y + 6 * s);
+      ctx.lineTo(x + w - 10 * s, y + 20 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle frost highlight on coal peak
+      ctx.fillStyle = 'rgba(232, 243, 252, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.34, y + 7 * s);
+      ctx.lineTo(x + w * 0.5, y + 2 * s);
+      ctx.lineTo(x + w * 0.62, y + 8 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Open hopper body
+      ctx.fillStyle = '#3b424c';
+      ctx.fillRect(x, y + 17 * s, w, bodyH - 17 * s);
+      ctx.fillStyle = '#525c68';
+      ctx.fillRect(x - 2 * s, y + 15 * s, w + 4 * s, 4 * s);
+
+      // Hopper ribs
+      ctx.fillStyle = '#2b3038';
+      for (let i = 1; i <= 4; i++) {
+        ctx.fillRect(x + (w / 5) * i - 2 * s, y + 18 * s, 4 * s, bodyH - 19 * s);
+      }
+    } else if (car.type === 'PASSENGER') {
+      // Cream & crimson commuter car
+      ctx.fillStyle = '#f2ede4';
+      ctx.fillRect(x, y + 4 * s, w, bodyH - 4 * s);
+      ctx.fillStyle = '#a62639';
+      ctx.fillRect(x, y + bodyH * 0.60, w, bodyH * 0.40);
+      ctx.fillStyle = '#8b1e2e';
+      ctx.fillRect(x, y + 4 * s, w, 7 * s);
+
+      // 4 glowing warm windows (weak spots) — shatter into dark jagged frames when hit!
+      const winAreaX = x + w * 0.10;
+      const winAreaW = w * 0.80;
+      const slotW = winAreaW / 4;
+      const winW = slotW - 7 * s;
+      const winH = 22 * s;
+      const winY = y + 15 * s;
+
+      for (let wi = 0; wi < 4; wi++) {
+        const wx = winAreaX + wi * slotW + 3.5 * s;
+        if (car.brokenWindows && car.brokenWindows[wi]) {
+          // Shattered dark jagged window
+          ctx.fillStyle = '#1b242e';
+          ctx.fillRect(wx, winY, winW, winH);
+          ctx.fillStyle = '#cce3f5';
+          ctx.beginPath();
+          ctx.moveTo(wx, winY);
+          ctx.lineTo(wx + 6 * s, winY + 5 * s);
+          ctx.lineTo(wx, winY + 9 * s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(wx + winW, winY + winH);
+          ctx.lineTo(wx + winW - 7 * s, winY + winH - 5 * s);
+          ctx.lineTo(wx + winW, winY + winH - 10 * s);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#ffe08a';
+          ctx.fillRect(wx, winY, winW, winH);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.fillRect(wx + 2 * s, winY + 2 * s, winW * 0.35, winH - 4 * s);
+        }
+        ctx.strokeStyle = '#3c4856';
+        ctx.lineWidth = 1.5 * s;
+        ctx.strokeRect(wx, winY, winW, winH);
+      }
+
+      // Snow roof
+      ctx.fillStyle = '#f4f9fe';
+      ctx.fillRect(x - 1 * s, y, w + 2 * s, 5 * s);
+    } else if (car.type === 'FESTIVE') {
+      // Evergreen & candy-stripe Holiday Express car
+      ctx.fillStyle = '#1b5e36';
+      ctx.fillRect(x, y + 4 * s, w, bodyH - 4 * s);
+
+      // Candy-stripe trim along bottom
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, bodyBottom - 10 * s, w, 8 * s);
+      ctx.fillStyle = '#c92a2a';
+      for (let sx = x; sx < x + w - 4 * s; sx += 14 * s) {
+        ctx.fillRect(sx, bodyBottom - 10 * s, 7 * s, 8 * s);
+      }
+
+      // Roofline string lights
+      const bulbColors = ['#ffd43b', '#ff595e', '#40c057'];
+      for (let bx = x + 10 * s, idx = 0; bx < x + w - 8 * s; bx += 14 * s, idx++) {
+        const twinkle = 0.65 + 0.35 * Math.sin(visualTime * 6 + idx);
+        ctx.fillStyle = bulbColors[idx % 3];
+        ctx.globalAlpha = twinkle;
+        ctx.beginPath();
+        ctx.arc(bx, y + 9 * s, 2.8 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Giant evergreen wreath + crimson bow (weak spot)
+      const cx = x + w * 0.5;
+      const cy = y + bodyH * 0.48;
+      ctx.strokeStyle = '#2f9e44';
+      ctx.lineWidth = 6 * s;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 14 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e03131';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 12 * s, 4.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(cx - 8 * s, cy - 15 * s, 6 * s, 5 * s);
+      ctx.fillRect(cx + 2 * s, cy - 15 * s, 6 * s, 5 * s);
+
+      // Snow roof
+      ctx.fillStyle = '#f4f9fe';
+      ctx.fillRect(x - 1 * s, y, w + 2 * s, 5 * s);
+    } else if (car.type === 'CABOOSE') {
+      // Bright scarlet & gold tail car with raised cupola lantern
+      ctx.fillStyle = '#c92a2a';
+      ctx.fillRect(x + 8 * s, y + 18 * s, w - 16 * s, bodyH - 18 * s);
+
+      // End balconies
+      ctx.strokeStyle = '#ffd43b';
+      ctx.lineWidth = 2 * s;
+      ctx.strokeRect(x + 2 * s, bodyBottom - 20 * s, 6 * s, 20 * s);
+      ctx.strokeRect(x + w - 8 * s, bodyBottom - 20 * s, 6 * s, 20 * s);
+
+      // Gold stripe
+      ctx.fillStyle = '#ffd43b';
+      ctx.fillRect(x + 8 * s, bodyBottom - 14 * s, w - 16 * s, 5 * s);
+
+      // Raised cupola (weak spot)
+      const cupW = w * 0.44;
+      const cupX = x + (w - cupW) * 0.5;
+      ctx.fillStyle = '#b02020';
+      ctx.fillRect(cupX, y + 4 * s, cupW, 18 * s);
+      // Glowing cupola lantern window
+      ctx.fillStyle = '#fff3bf';
+      ctx.fillRect(cupX + 7 * s, y + 8 * s, cupW - 14 * s, 10 * s);
+
+      // Snow roof on main car & cupola
+      ctx.fillStyle = '#f4f9fe';
+      ctx.fillRect(x + 6 * s, y + 15 * s, w - 12 * s, 4 * s);
+      ctx.fillRect(cupX - 2 * s, y + 1 * s, cupW + 4 * s, 4 * s);
+    }
+
+    // Fictional livery text (subtle, legible on Near track)
+    if (s >= 0.9 && (car.type === 'BOXCAR' || car.type === 'PASSENGER' || car.type === 'FESTIVE')) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.font = '700 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(car.livery, x + w * 0.5, bodyBottom - 14);
+    }
+
+    // Persistent damage decals (dents / scuffs)
+    for (let d = 0; d < car.dents.length; d++) {
+      const dent = car.dents[d];
+      const dx = x + dent.rx * w;
+      const dy = y + dent.ry * h;
+      ctx.fillStyle = dent.bullseye ? 'rgba(255, 212, 59, 0.85)' : 'rgba(24, 34, 44, 0.55)';
+      ctx.beginPath();
+      ctx.arc(dx, dy, (dent.bullseye ? 4 : 3) * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crisp 0.11s hit flash
+    if (car.hitFlash > 0) {
+      ctx.fillStyle = `rgba(255, 252, 230, ${clamp(car.hitFlash / CONSTANTS.HIT_FLASH_DURATION, 0, 1) * 0.65})`;
+      ctx.fillRect(x, y, w, bodyH);
+    }
+
+    ctx.restore();
+  }
+
+  function drawTrainsForTrack(trackName) {
+    for (let i = 0; i < state.trains.length; i++) {
+      const train = state.trains[i];
+      if (train.track !== trackName) continue;
+      for (let j = 0; j < train.cars.length; j++) {
+        drawCar(train.cars[j], train);
+      }
+    }
+    // Atmospheric winter haze veil over Far track trains
+    if (trackName === 'far') {
+      ctx.fillStyle = 'rgba(214, 231, 246, 0.22)';
+      ctx.fillRect(0, 195, CONSTANTS.WIDTH, 78);
+    }
+  }
+
+  function drawForegroundBermAndRockPile() {
+    // Foreground snow berm (y: 435..540)
+    const bermGrad = ctx.createLinearGradient(0, 425, 0, 540);
+    bermGrad.addColorStop(0, '#f5f9fd');
+    bermGrad.addColorStop(0.55, '#e3eef8');
+    bermGrad.addColorStop(1, '#c5d7e8');
+    ctx.fillStyle = bermGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 442);
+    ctx.quadraticCurveTo(240, 424, 480, 438);
+    ctx.quadraticCurveTo(730, 450, CONSTANTS.WIDTH, 430);
+    ctx.lineTo(CONSTANTS.WIDTH, CONSTANTS.HEIGHT);
+    ctx.lineTo(0, CONSTANTS.HEIGHT);
+    ctx.closePath();
+    ctx.fill();
+
+    // Wooden rail-yard fence posts with festive evergreen garland & twinkling bulbs
+    const postXs = [45, 165, 285, 675, 795, 915];
+    for (let i = 0; i < postXs.length; i++) {
+      const px = postXs[i];
+      ctx.fillStyle = '#5c4433';
+      ctx.fillRect(px - 7, 436, 14, 58);
+      ctx.fillStyle = '#f5f9fd';
+      ctx.fillRect(px - 8, 433, 16, 6);
+    }
+
+    // Garland swags on left and right fence spans
+    const spans = [[45, 165], [165, 285], [675, 795], [795, 915]];
+    const bulbPalette = ['#ffd43b', '#ef4444', '#40c057'];
+    for (let s = 0; s < spans.length; s++) {
+      const x1 = spans[s][0];
+      const x2 = spans[s][1];
+      const midX = (x1 + x2) * 0.5;
+
+      ctx.strokeStyle = '#1c5230';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, 448);
+      ctx.quadraticCurveTo(midX, 474, x2, 448);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#2d7a47';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x1, 447);
+      ctx.quadraticCurveTo(midX, 471, x2, 447);
+      ctx.stroke();
+
+      // Twinkling holiday bulbs along swag
+      for (let b = 1; b <= 4; b++) {
+        const t = b / 5;
+        const bx = lerp(x1, x2, t);
+        const by = lerp(448, 448, t) + 24 * 4 * t * (1 - t) * 0.5;
+        const glow = 0.55 + 0.45 * Math.sin(visualTime * 4.5 + s * 2 + b);
+        ctx.fillStyle = bulbPalette[(s + b) % 3];
+        ctx.globalAlpha = glow;
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Red ribbon bow on post
+      ctx.fillStyle = '#c92a2a';
+      ctx.beginPath();
+      ctx.arc(x1, 448, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(x1 - 9, 445, 6, 6);
+      ctx.fillRect(x1 + 3, 445, 6, 6);
+    }
+
+    // Bottom-center jagged rock pile at (480, 515)
+    const cx = CONSTANTS.ROCK_ORIGIN_X;
+    const cy = CONSTANTS.ROCK_ORIGIN_Y;
+    const baseRocks = [
+      { dx: -34, dy: 12, rx: 22, ry: 13, col: '#5c6670' },
+      { dx: 32, dy: 13, rx: 24, ry: 14, col: '#535d66' },
+      { dx: -14, dy: 15, rx: 24, ry: 14, col: '#6e7882' },
+      { dx: 14, dy: 14, rx: 21, ry: 13, col: '#636d77' },
+      { dx: -22, dy: 2, rx: 16, ry: 11, col: '#7b8691' },
+      { dx: 20, dy: 3, rx: 17, ry: 11, col: '#6b7580' }
+    ];
+    for (let i = 0; i < baseRocks.length; i++) {
+      const r = baseRocks[i];
+      ctx.fillStyle = r.col;
+      ctx.beginPath();
+      ctx.ellipse(cx + r.dx, cy + r.dy, r.rx, r.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(245, 250, 255, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(cx + r.dx - 3, cy + r.dy - 5, r.rx * 0.5, r.ry * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Perched "next rock" idle bob + miniature cooldown recharge arc
+    const ready = state.cooldown <= 0;
+    const bob = ready ? Math.sin(visualTime * 5) * 3 : 0;
+    drawRockShape(cx, cy - 10 + bob, 1.0, 0.25);
+
+    if (!ready) {
+      const progress = 1 - clamp(state.cooldown / CONSTANTS.THROW_COOLDOWN, 0, 1);
+      ctx.strokeStyle = 'rgba(18, 38, 58, 0.25)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 10, 22, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#c92a2a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 10, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.stroke();
+    }
+  }
+
+  function drawRockShape(x, y, scale, rotation) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#5e6873';
+    ctx.beginPath();
+    ctx.moveTo(-13, -3);
+    ctx.lineTo(-7, -12);
+    ctx.lineTo(5, -13);
+    ctx.lineTo(14, -4);
+    ctx.lineTo(11, 9);
+    ctx.lineTo(-2, 12);
+    ctx.lineTo(-12, 7);
+    ctx.closePath();
+    ctx.fill();
+
+    // Facet highlight
+    ctx.fillStyle = '#8b96a3';
+    ctx.beginPath();
+    ctx.moveTo(-7, -12);
+    ctx.lineTo(5, -13);
+    ctx.lineTo(7, -3);
+    ctx.lineTo(-5, -2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#333b44';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRockReticlesForLayer(isFarLayer) {
+    for (let i = 0; i < state.rocks.length; i++) {
+      const rock = state.rocks[i];
+      const belongsToFar = rock.track === 'far';
+      if (belongsToFar !== isFarLayer) continue;
+
+      const pos = getRockPosition(rock);
+      // Shrinking target reticle ring (r=22 -> r=4)
+      const ringR = lerp(22, 4, pos.t);
+      ctx.strokeStyle = rock.track === 'none'
+        ? 'rgba(120, 142, 163, 0.55)'
+        : 'rgba(201, 42, 42, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rock.targetX, rock.targetY, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function drawAllRockBodies() {
+    // Draw Far-track rocks first, then Near/Off-track rocks so arcs launch cleanly over the foreground berm
+    for (let pass = 0; pass < 2; pass++) {
+      const wantFar = pass === 0;
+      for (let i = 0; i < state.rocks.length; i++) {
+        const rock = state.rocks[i];
+        const isFar = rock.track === 'far';
+        if (isFar !== wantFar) continue;
+        const pos = getRockPosition(rock);
+        drawRockShape(pos.x, pos.y, pos.scale, rock.rotation);
+      }
+    }
+  }
+
+  function drawSnowflakes(fgOnly) {
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < snowflakes.length; i++) {
+      const f = snowflakes[i];
+      if (f.fg !== fgOnly) continue;
+      ctx.globalAlpha = fgOnly ? 0.85 : 0.62;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSteamPuffs() {
+    for (let i = 0; i < steamPuffs.length; i++) {
+      const p = steamPuffs[i];
+      const alpha = clamp(p.life / p.maxLife, 0, 1) * 0.55;
+      ctx.fillStyle = `rgba(248, 252, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawParticlesAndPopups() {
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    for (let i = 0; i < popups.length; i++) {
+      const pop = popups[i];
+      const alpha = clamp(pop.life / pop.maxLife, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `900 ${Math.round(18 * pop.scale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.restore();
+    }
+  }
+
+  function drawAimCrosshair() {
+    if (state.phase !== 'PLAYING') return;
+    const x = state.aimX;
+    const y = state.aimY;
+    const depth = classifyTargetDepth(y);
+    const col = depth.track === 'near' ? '#c92a2a' : (depth.track === 'far' ? '#1971c2' : '#5c7a96');
+    const r = depth.track === 'far' ? 12 : 16;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.moveTo(x - r - 5, y);
+    ctx.lineTo(x - r + 4, y);
+    ctx.moveTo(x + r - 4, y);
+    ctx.lineTo(x + r + 5, y);
+    ctx.moveTo(x, y - r - 5);
+    ctx.lineTo(x, y - r + 4);
+    ctx.moveTo(x, y + r - 4);
+    ctx.lineTo(x, y + r + 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWaveBanner() {
+    if (waveBannerTimer <= 0 || state.phase !== 'PLAYING') return;
+    const alpha = Math.min(1, waveBannerTimer * 1.4, (2.6 - waveBannerTimer) * 4 + 0.2);
+    ctx.save();
+    ctx.globalAlpha = clamp(alpha, 0, 1);
+    ctx.fillStyle = 'rgba(245, 250, 255, 0.92)';
+    ctx.strokeStyle = 'rgba(125, 162, 194, 0.7)';
+    ctx.lineWidth = 2;
+    const bw = 390;
+    const bh = 38;
+    const bx = (CONSTANTS.WIDTH - bw) * 0.5;
+    const by = 78;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#12263a';
+    ctx.font = '900 15px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(waveBannerText, CONSTANTS.WIDTH * 0.5, by + bh * 0.5 + 1);
+    ctx.restore();
+  }
+
+  function renderScene() {
+    ctx.save();
+    if (shakeTime > 0) {
+      const sx = (Math.random() * 2 - 1) * shakeMag;
+      const sy = (Math.random() * 2 - 1) * shakeMag;
+      ctx.translate(sx, sy);
+    }
+
+    drawSkyAndSun();
+    drawPhillySkyline();
+    drawSnowEmbankmentAndTrack(CONSTANTS.FAR_TRACK_Y, false);
+    drawSteamPuffs();
+    drawTrainsForTrack('far');
+    drawRockReticlesForLayer(true);
+    drawSnowflakes(false);
+
+    drawSnowEmbankmentAndTrack(CONSTANTS.NEAR_TRACK_Y, true);
+    drawTrainsForTrack('near');
+    drawRockReticlesForLayer(false);
+    drawForegroundBermAndRockPile();
+    drawAllRockBodies();
+
+    drawParticlesAndPopups();
+    drawSnowflakes(true);
+    drawAimCrosshair();
+    drawWaveBanner();
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // MAIN PERSISTENT RAF LOOP (dt clamped to 0.05s)
+  // =========================================================================
+  let lastFrameMs = performance.now();
+
+  function tick(nowMs) {
+    const rawDt = Math.max(0, (nowMs - lastFrameMs) / 1000);
+    lastFrameMs = nowMs;
+    const dt = Math.min(rawDt, CONSTANTS.MAX_DT);
+
+    if (state.phase !== 'PAUSED') {
+      visualTime += dt;
+
+      // Drift clouds
+      for (let i = 0; i < clouds.length; i++) {
+        const c = clouds[i];
+        c.x += c.speed * dt;
+        if (c.x - c.w > CONSTANTS.WIDTH) c.x = -c.w;
+      }
+
+      // Drift snowflakes
+      for (let i = 0; i < snowflakes.length; i++) {
+        const f = snowflakes[i];
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(visualTime * 1.6 + f.phase) * 14) * dt;
+        if (f.y > CONSTANTS.HEIGHT + 6) {
+          f.y = -6;
+          f.x = Math.random() * CONSTANTS.WIDTH;
+        }
+        if (f.x < -8) f.x = CONSTANTS.WIDTH + 8;
+        if (f.x > CONSTANTS.WIDTH + 8) f.x = -8;
+      }
+    }
+
+    if (state.phase === 'PLAYING') {
+      // Keyboard crosshair movement
+      const move = CONSTANTS.CROSSHAIR_SPEED * dt;
+      if (keys.left) state.aimX = clamp(state.aimX - move, 0, CONSTANTS.WIDTH);
+      if (keys.right) state.aimX = clamp(state.aimX + move, 0, CONSTANTS.WIDTH);
+      if (keys.up) state.aimY = clamp(state.aimY - move, 0, CONSTANTS.HEIGHT);
+      if (keys.down) state.aimY = clamp(state.aimY + move, 0, CONSTANTS.HEIGHT);
+
+      const events = stepSimulation(state, dt);
+      handleSimulationEvents(events);
+
+      // Locomotive steam puffs
+      for (let i = 0; i < state.trains.length; i++) {
+        const tr = state.trains[i];
+        for (let j = 0; j < tr.cars.length; j++) {
+          const car = tr.cars[j];
+          if (car.type === 'LOCOMOTIVE' && Math.random() < dt * 8) {
+            const stackX = tr.dir === 1 ? car.x + car.w * 0.72 : car.x + car.w * 0.28;
+            steamPuffs.push({
+              x: stackX,
+              y: tr.trackY - car.h - 4 * tr.scale,
+              vx: -tr.dir * 18 + (Math.random() - 0.5) * 10,
+              vy: -26 - Math.random() * 14,
+              r: 5 * tr.scale,
+              life: 0.9,
+              maxLife: 0.9
+            });
+          }
+        }
+      }
+
+      if (waveBannerTimer > 0) waveBannerTimer = Math.max(0, waveBannerTimer - dt);
+      if (shakeTime > 0) {
+        shakeTime = Math.max(0, shakeTime - dt);
+        if (shakeTime <= 0) shakeMag = 0;
+      }
+
+      // Update particles, steam, popups
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.vy += p.gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = steamPuffs.length - 1; i >= 0; i--) {
+        const p = steamPuffs[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.r += 10 * dt;
+        p.life -= dt;
+        if (p.life <= 0) steamPuffs.splice(i, 1);
+      }
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 36 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    renderScene();
+    requestAnimationFrame(tick);
+  }
+
+  // Initial HUD sync & start persistent render loop
+  updateHUD();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
