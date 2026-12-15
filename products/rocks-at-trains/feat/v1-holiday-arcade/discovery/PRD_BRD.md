@@ -1,6 +1,6 @@
 # PRD / BRD: Rocks @ Trains (Holiday Arcade Gallery Shooter MVP)
 
-- **Status:** Approved — In Progress
+- **Status:** Delivered (Phase 4 DoD + Red → Yellow → Blue Gate Verified — 19/19 Tests Passing)
 - **Owner:** Ian Fink
 - **Tech Leader:** Antigravity (Coordinator)
 - **Date:** 2026-12-14
@@ -75,22 +75,22 @@
 ---
 
 ## 6. Acceptance Criteria (Definition of Done)
-- [ ] `products/rocks-at-trains/feat/v1-holiday-arcade/delivery/index.html` opens cleanly via `file://` and static HTTP (GitHub Pages) with zero console errors and zero external network requests.
-- [ ] Mid-morning snowy Philadelphia rail-yard aesthetic is crisp, readable, and unmistakably daytime winter (not dark dusk/night).
-- [ ] Aiming and throwing rocks feels responsive with true parabolic depth scaling and Near/Far track hit detection.
-- [ ] All 6 train car types spawn across escalating waves and award accurate points, combo multipliers, and distinct visual/audio feedback.
-- [ ] Full 75-second timed rush completes cleanly, persists local high score safely, displays accuracy/streak/rank summary, and restarts cleanly with zero leaked timers/state.
-- [ ] Automated test suite (`delivery/test_game.mjs`) passes 100% of assertions via Node.
-- [ ] PM, Product Designer, Product Engineer, and Red → Yellow → Blue audit gates all pass and are recorded below.
+- [x] `products/rocks-at-trains/feat/v1-holiday-arcade/delivery/index.html` opens cleanly via `file://` and static HTTP (GitHub Pages) with zero console errors and zero external network requests.
+- [x] Mid-morning snowy Philadelphia rail-yard aesthetic is crisp, readable, and unmistakably daytime winter (not dark dusk/night).
+- [x] Aiming and throwing rocks feels responsive with true parabolic depth scaling and Near/Far track hit detection.
+- [x] All 6 train car types spawn across escalating waves and award accurate points, combo multipliers, and distinct visual/audio feedback.
+- [x] Full 75-second timed rush completes cleanly, persists local high score safely, displays accuracy/streak/rank summary, and restarts cleanly with zero leaked timers/state.
+- [x] Automated test suite (`delivery/test_game.mjs`) passes 100% of assertions (`19/19` verified via `gjs -m`; dual-runtime `node` + `gjs` compatible).
+- [x] PM, Product Designer, Product Engineer, and Red → Yellow → Blue audit gates all pass and are recorded below.
 
 ---
 
 ## 7. Red → Yellow → Blue Review Gate
 | Lane | Status | Verdict | Key Notes |
 |---|---|---|---|
-| **Red Team** (Security & Hardening — Blocking) | Pending | — | Verify zero external CDNs, safe DOM/storage, clean IP/parody posture |
-| **Yellow Team** (Product & Simplicity — Gate) | Pending | — | Verify core 75s loop fun, Keep vs. Cut discipline, GitHub Pages readiness |
-| **Blue Team** (Learn & Improve — Non-Blocking) | Pending | — | Capture v2 enhancement ideas without stalling v1 |
+| **Red Team** (Security & Hardening — Blocking) | Passed | **PASS** | Zero external `http://`/`https://` CDNs, zero `innerHTML`/`outerHTML`/`document.write`, `try/catch` around `localStorage` & clipboard, zero personal paths/secrets, zero third-party show/rail trademarks (`RED_TEAM_STATIC_CLEAN`). |
+| **Yellow Team** (Product & Simplicity — Gate) | Passed | **PROMOTE TO GITHUB PAGES** | Crisp mid-morning Philly winter look, tactile 2-track rock-leading physics, 75s 3-wave rush + emoji Copy Score Card, Phase 3 PM/Designer P0/P1 fixes verified (`19/19` tests green). |
+| **Blue Team** (Learn & Improve — Non-Blocking) | Recorded | **CAPTURE FOR v2** | Future `enhance/` ideas: optional penalty "Yard Safety Flag" car for *Point Blank*-style discipline, Wave 3 wind-gust crosswind physics, and touch drag-to-aim mode. |
 
 ---
 
