@@ -30,6 +30,7 @@ jobs:
           python3 -m unittest discover -s products/hw-loop/feat/controller-hub/delivery/tests -v
           python3 -m unittest discover -s products/hw-loop/feat/device-registry/delivery/tests -v
           python3 -m unittest discover -s products/pbip-workbench/feat/pbir-template-engine/delivery/tests -v
+          python3 -m unittest discover -s products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/tests -v
           python3 .agents/skills/tmdl-model-expander/scripts/test_model_expansion.py
 
       - name: Run Node.js game and escaping tests

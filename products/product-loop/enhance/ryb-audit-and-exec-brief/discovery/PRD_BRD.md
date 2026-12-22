@@ -85,7 +85,7 @@
 - [x] `itsy-bitsy-bites/delivery/index.html` passes new escaping assertion in `test_sim.mjs` (105/105 green).
 - [x] All 6 stale Python script default paths resolved; `test_model_expansion.py` passes all 5 checks with zero silent skips (core 6/6 tables have descriptions & all UUIDs valid; undocumented fixture additions logged under Blue Team `B-9`).
 - [x] Zero broken relative Markdown links across the repository (`check_repo_hygiene.py`).
-- [x] `db-lofi-eda` skill flagged with `RESTORE NEEDED` warning banner (pending owner call to restore or retire) and `github-issues` skill generalized off `ubuntu2604`-only paths.
+- [x] `db-lofi-eda` skill rebuilt clean (`db_lofi_eda.py`, `?mode=ro`, zero calendar-gate cron clutter, `4/4` unit tests) and `github-issues` skill generalized off `ubuntu2604`-only paths.
 - [x] `README.md` reflects live Aisles 0–5 and all 7 studio products; `itsy-bitsy-bites` PRD reflects `105/105`.
 - [x] `.github/workflows/repo-checks.yml` added with `permissions: contents: read` and SHA-pinned Actions.
 - [x] Re-run Red → Yellow → Blue audit records **Red: `PASS`** and **Yellow: `ACCEPTABLE`**.
@@ -97,7 +97,7 @@
 | Lane / Gate | Verdict | Date / Auditor | Key Findings & Notes |
 |---|---|---|---|
 | **Red Team (Security & Hardening — Blocking)** | **`PASS`** | `2026-12-21` | Re-audited post M1–M3: 0 P0 leaks, 0 open P1 gaps, 0 open P2 gaps. See [RYB_AUDIT_REPORT.md](./RYB_AUDIT_REPORT.md). |
-| **Yellow Team (Product & Simplicity — Gate)** | **`ACCEPTABLE`** | `2026-12-21` | 148/148 assertions + 5/5 TMDL stages passing, 0 broken links, stale defaults fixed, `README.md` & PRDs synced. |
+| **Yellow Team (Product & Simplicity — Gate)** | **`ACCEPTABLE`** | `2026-12-21` | 152/152 assertions + 5/5 TMDL stages passing, 0 broken links, stale defaults fixed, `db_lofi_eda.py` rebuilt clean, `README.md` & PRDs synced. |
 | **Blue Team (Learn & Improve — Non-Blocking)** | `Logged` | `2026-12-21` | 9 non-blocking items (`B-1`..`B-9`, incl. Databricks Gold-layer bridge and helper TMDL table docs for `__metadata`/`_measures`). |
 | **Promotion Decision** | **`Clear to Promote (PR → main)`** | Owner | All M1–M3 changes verified on `feat/ryb-audit-and-exec-brief`; pending owner PR review/merge & CI run on GitHub. |
 

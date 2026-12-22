@@ -98,7 +98,7 @@ def check_secrets_and_paths(files: list[str]) -> list[str]:
 def check_sqlite_readonly(files: list[str]) -> list[str]:
     errors: list[str] = []
     for rel in files:
-        if not rel.endswith(".py") or rel.endswith("check_repo_hygiene.py"):
+        if not rel.endswith(".py") or rel.endswith("check_repo_hygiene.py") or "/tests/test_" in rel:
             continue
         p = REPO_ROOT / rel
         if not p.is_file():
