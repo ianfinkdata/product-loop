@@ -12,7 +12,7 @@ The test suite evaluates 5 distinct validation phases. Each phase enforces stric
 | :--- | :--- | :--- | :--- |
 | **Stage 1: Semantic Model Audit** | Target model (`crossfilter_sales`) | • `table_coverage_pct == 100.0`<br/>• `column_coverage_pct == 100.0`<br/>• `measure_coverage_pct == 100.0`<br/>• `all_lineage_tags_valid == True` | Any table, column, or measure lacks a preceding `/// ` doc-comment, or any `lineageTag` deviates from RFC 4122 UUID v4. |
 | **Stage 2: Line Endings & Encoding** | Physical file integrity | • Byte offset 0 does not start with UTF-8 BOM (`\xef\xbb\xbf`)<br/>• Raw byte stream contains Windows CRLF (`\r\n`) | Files saved with UTF-8 BOM (which can break headless CLI pipelines) or Unix LF line endings (triggering Power BI Desktop recovery prompts on Windows). |
-| **Stage 3: Parser Compatibility** | Repository first-party parser | • `scripts/extract_m_and_sql.py` exits with code `0`<br/>• Output confirms all 6 M scripts successfully extracted | Syntax errors, broken M block fences, or malformed table declarations that cause the state-machine parser to fail. |
+| **Stage 3: Parser Compatibility** | Repository first-party parser | • `extract_m_and_sql.py` exits with code `0`<br/>• Output confirms all 6 M scripts successfully extracted | Syntax errors, broken M block fences, or malformed table declarations that cause the state-machine parser to fail. |
 | **Stage 4: Negative Control & Expansion** | Dynamic synthetic mock table | • **Negative Baseline:** `before["table_coverage_pct"] == 0.0` and `before["column_coverage_pct"] == 0.0`<br/>• **Post-Expansion:** `after == 100.0` across tables, columns, and measures | **False positive detection:** If the auditor lazily passes un-documented tables as 100%, or fails to detect newly injected measures. |
 | **Stage 5: CLI Subprocess Execution** | Toolchain integration | • `inspect_tmdl_model.py <path> --json` exits with code `0`<br/>• Output deserializes as valid JSON with expected summary metrics | Unhandled runtime exceptions, CLI argument parsing failures, or malformed JSON serialization. |
 
@@ -38,7 +38,7 @@ If the auditor had a regression causing it to return `100.0%` unconditionally, o
 Dummy placeholders (e.g. `"TODO"`, `"12345"`, or duplicate malformed GUIDs) immediately cause a hard test failure.
 
 ### C. Independent Parser Cross-Validation (Stage 3)
-The test does not rely solely on its own internal parser. It executes the repository's independent line-by-line state-machine parser ([`scripts/extract_m_and_sql.py`](../../../../scripts/extract_m_and_sql.py)). If any measure or doc-comment modification corrupted Power Query M partition boundaries or table structures, this parser catches the regression.
+The test does not rely solely on its own internal parser. It executes the repository's independent line-by-line state-machine parser ([`extract_m_and_sql.py`](../../../../products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/extract_m_and_sql.py)). If any measure or doc-comment modification corrupted Power Query M partition boundaries or table structures, this parser catches the regression.
 
 ---
 
@@ -77,7 +77,7 @@ Expected output upon complete verification:
       Passed! Tables: 6/6, Columns: 71/71, Measures: 39/39
 [2/5] Testing CRLF line endings and UTF-8 encoding...
       Passed! All tables use clean UTF-8 without BOM and CRLF line endings.
-[3/5] Testing compatibility with scripts/extract_m_and_sql.py...
+[3/5] Testing compatibility with extract_m_and_sql.py...
       Passed! extract_m_and_sql.py successfully parsed all 6 TMDL tables.
 [4/5] Testing synthetic mock table expansion...
       Passed! Mock table successfully expanded and verified.

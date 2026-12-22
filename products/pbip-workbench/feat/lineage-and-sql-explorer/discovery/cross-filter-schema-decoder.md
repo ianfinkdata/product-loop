@@ -1,7 +1,7 @@
 # Semantic Model Cross-Filter Schema Decoder Key
 
-**Database File:** [`cross_filter_sample.db`](../data/cross_filter_sample.db)
-**Generator Script:** [`scripts/generate_crossfilter_sample_db.py`](scripts/generate_crossfilter_sample_db.py)  
+**Database File:** [`cross_filter_sample.db`](../../../shared/data/cross_filter_sample.db)
+**Generator Script:** `generate_crossfilter_sample_db.py` *(pre-built fixture checked into `products/pbip-workbench/shared/data/`)*
 **Row Cap:** `1,000` rows max per table (matching Power Query's default preview window)
 
 ---

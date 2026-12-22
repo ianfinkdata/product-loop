@@ -21,9 +21,9 @@ import pathlib
 import webbrowser
 from typing import Any, Dict, List, Set, Tuple
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-DEFAULT_ROOT = REPO_ROOT / "PBIP_Files"
-DEFAULT_OUTPUT = REPO_ROOT / "PBIP_Tools" / "pbip_template_gallery.html"
+PRODUCT_ROOT = pathlib.Path(__file__).resolve().parents[3]
+DEFAULT_ROOT = PRODUCT_ROOT / "shared" / "PBIP_Files"
+DEFAULT_OUTPUT = PRODUCT_ROOT / "feat" / "pbir-template-engine" / "delivery" / "pbip_template_gallery.html"
 
 
 # ---------------------------------------------------------------------------

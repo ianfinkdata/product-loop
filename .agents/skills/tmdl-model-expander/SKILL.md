@@ -34,12 +34,14 @@ python .agents/skills/tmdl-model-expander/scripts/inspect_tmdl_model.py [PATH_TO
 
 Example on default repository model:
 ```bash
-python .agents/skills/tmdl-model-expander/scripts/inspect_tmdl_model.py PBIP_Files/crossfilter_demo/crossfilter_sales.SemanticModel
+python3 .agents/skills/tmdl-model-expander/scripts/inspect_tmdl_model.py \
+  products/pbip-workbench/shared/PBIP_Files/crossfilter_demo/crossfilter_sales.SemanticModel
 ```
 
 To output machine-readable JSON:
 ```bash
-python .agents/skills/tmdl-model-expander/scripts/inspect_tmdl_model.py PBIP_Files/crossfilter_demo/crossfilter_sales.SemanticModel --json
+python3 .agents/skills/tmdl-model-expander/scripts/inspect_tmdl_model.py \
+  products/pbip-workbench/shared/PBIP_Files/crossfilter_demo/crossfilter_sales.SemanticModel --json
 ```
 
 ---
@@ -121,11 +123,12 @@ When users need to filter central spine metrics by attributes belonging to spars
 1. If the model includes a concatenated `TMDLScripts/Script 1.tmdl` mirror, update it to reflect the table changes, ensuring each line is indented with **1 extra tab** under the top-level `createOrReplace` statement.
 2. Run the repository parser to confirm structural integrity:
    ```bash
-   python scripts/extract_m_and_sql.py --input-dir <path_to_tables> --output temp_check
+   python3 products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/extract_m_and_sql.py \
+     --input-dir <path_to_tables> --output temp_check
    ```
 3. Run the automated skill test suite:
    ```bash
-   python .agents/skills/tmdl-model-expander/scripts/test_model_expansion.py
+   python3 .agents/skills/tmdl-model-expander/scripts/test_model_expansion.py
    ```
 
 ---
@@ -137,7 +140,7 @@ For an in-depth breakdown of passing vs. failing criteria and how the test suite
 Key safeguards enforced:
 1. **Negative Control Baseline:** Proves the auditor detects missing descriptions by asserting `0.0%` coverage on synthetic bare tables before testing populated tables.
 2. **RFC 4122 UUID Enforcement:** Validates `lineageTag` formatting via strict regular expression matching.
-3. **Independent Parser Validation:** Executes `scripts/extract_m_and_sql.py` against modified tables to ensure zero syntax regressions.
+3. **Independent Parser Validation:** Executes `products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/extract_m_and_sql.py` against modified tables to ensure zero syntax regressions.
 4. **Offline & Encoding Resilience:** Guaranteed zero network dependencies and UTF-8 console re-configuration to avoid code page crashes on Windows.
 
 ---

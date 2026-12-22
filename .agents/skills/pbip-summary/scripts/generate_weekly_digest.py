@@ -16,7 +16,15 @@ from pathlib import Path
 from typing import Any, Optional
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-EXTRACTOR_PATH = SCRIPT_DIR.parents[3] / "scripts" / "extract_m_and_sql.py"
+EXTRACTOR_PATH = (
+    SCRIPT_DIR.parents[3]
+    / "products"
+    / "pbip-workbench"
+    / "feat"
+    / "lineage-and-sql-explorer"
+    / "delivery"
+    / "extract_m_and_sql.py"
+)
 _DESCRIPTION_LINE_RE = re.compile(r"^\s*(?:///|description\s*:)", re.IGNORECASE)
 
 

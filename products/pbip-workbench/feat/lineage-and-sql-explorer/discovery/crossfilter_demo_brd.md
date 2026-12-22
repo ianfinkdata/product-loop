@@ -1,8 +1,8 @@
 # Business Requirements Document (BRD) — Cross-Lifecycle Sales Pipeline, Revenue & Operational Action Visibility (`crossfilter_demo`)
 
 > **Provenance & Reverse-Engineering Notice:** This document was created by
-> duplicating [`brd_template.md`](brd_template.md) and reverse-engineering the
-> current-state [`crossfilter_demo`](../../PBIP_Files/crossfilter_demo/) project.
+> duplicating `brd_template.md` *(see `.agents/skills/prd-brd-requirements/references/templates.md`)* and reverse-engineering the
+> current-state [`crossfilter_demo`](../../../shared/PBIP_Files/crossfilter_demo/) project.
 > It focuses strictly on **business needs, outcomes, and rules**—excluding
 > technical implementation details. Where business intent, stakeholders, or
 > strategic urgency were not explicitly documented in existing repository notes,
@@ -20,7 +20,7 @@
 | Owner | Commercial Leadership & Revenue Operations `[Inferred from current-state artifact]` |
 | Status | Draft — Reverse-Engineered from Current State |
 | Version / last updated | v1.0 / 2026-11-15 |
-| Related resources | [Product Requirements Document](crossfilter_demo_prd.md), [Schema Decoder Key](../../docs/cross-filter-schema-decoder.md), [Crossfilter Sales Summary](../../summaries/crossfilter_sales_20261115_084123.md) |
+| Related resources | [Product Requirements Document](crossfilter_demo_prd.md), [Schema Decoder Key](cross-filter-schema-decoder.md), `crossfilter_sales` summary *(regenerate on demand via `pbip-summary`)* |
 
 ## 1. Problem or challenge statement
 
@@ -95,7 +95,7 @@ business.
   and revenue with active blockers), demonstrating that cross-process visibility
   cannot rely on naive single-table views.
 - **Observed dual-role domain pattern:** Documentation in
-  [`cross-filter-schema-decoder.md`](../../docs/cross-filter-schema-decoder.md)
+  [`cross-filter-schema-decoder.md`](cross-filter-schema-decoder.md)
   notes that this hub-and-satellite lifecycle pattern is also intended as a
   repeatable business model template across non-sales domains (such as
   healthcare clinical episodes, insurance claims, and capital work orders).

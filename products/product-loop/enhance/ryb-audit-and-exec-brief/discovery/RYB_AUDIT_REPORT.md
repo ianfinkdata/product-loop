@@ -8,14 +8,14 @@
 
 ---
 
-## Summary Gate Matrix
+## Summary Gate Matrix (Post-Remediation Re-Audit — 2026-12-21)
 
-| Lane / Gate | Verdict | Key Findings |
-|---|---|---|
-| **Red Team (Security & Hardening — Blocking)** | **`FAIL — REMEDIATE P1 GAPS`** | **0 P0 confirmed leaks** (secrets, credentials, real PII, and old #47 local path are all clean across working tree and git history). **4 P1 hardening gaps** + **4 P2 hygiene gaps** require remediation before the next public promotion. |
-| **Yellow Team (Product & Simplicity — Gate)** | **`ACCEPTABLE WITH NOTES`** | Strong, cohesive product studio with 140/140 passing tests and clean `discovery/` vs. `delivery/` separation. **Post-coalesce drift** (stale script paths, 32 broken relative Markdown links, 2 SKILL.md mismatches, `README.md` lag vs. `index.html`) must be cleaned up to keep the studio reliable. |
-| **Blue Team (Learn & Improve — Non-Blocking)** | **`LOGGED (NON-BLOCKING)`** | 8 optional v2+ improvements captured (CI test workflow, SHA-pinned Actions, splitting large single-file generators, `sqlglot` AST upgrade for Spark SQL/Databricks lineage, automated link checker, branch cleanup, and optional Databricks Gold-layer bridge). |
-| **Promotion Decision** | **`Hold (Remediate Red P1s → Clear to Promote)`** | Existing GitHub Pages shell (`index.html`) and `rocks-at-trains` remain leak-free; remediate the 4 P1 hardening items on a follow-up PR and re-run this deterministic audit to flip Red Team to `PASS`. |
+| Lane / Gate | Initial Verdict (`20a7d26`) | Re-Audit Verdict (M1–M3) | Key Findings |
+|---|---|---|---|
+| **Red Team (Security & Hardening — Blocking)** | `FAIL — REMEDIATE P1 GAPS` | **`PASS`** | **0 P0 leaks, 0 open P1 gaps, 0 open P2 gaps.** `R-P1-1` fixed + unit-tested (`4/4`), `R-P1-2` fixed (`?mode=ro` + quoted identifiers), `R-P1-3` mitigated via `SQLITE_PBI_CONNECTOR_SAFE.md` (fixture preserved), `R-P1-4` fixed + tested (`105/105`), `R-P2-1/2/3/4` resolved (including SHA-pinned GitHub Actions and `check_repo_hygiene.py`). |
+| **Yellow Team (Product & Simplicity — Gate)** | `ACCEPTABLE WITH NOTES` | **`ACCEPTABLE`** | **148/148 assertions + 5/5 TMDL stages passing**, **0 broken links** across 221+ tracked files, 6 stale script defaults repaired, 8 `SKILL.md`s updated (`db-lofi-eda` flagged with warning banner pending script restore), `README.md` synced to live Aisles 0–5 and all 7 studio products. |
+| **Blue Team (Learn & Improve — Non-Blocking)** | `LOGGED (NON-BLOCKING)` | **`LOGGED (NON-BLOCKING)`** | Remaining v2+ items: `B-2` split large single-file generators, `B-3` `sqlglot` Spark SQL / Databricks AST upgrade, `B-4` Databricks Gold-layer → PBIP/TMDL reference blueprint, `B-6` close/re-scope open issue `#4` and prune local stale `origin/feat/rocks-at-trains` ref, plus **`B-9` document later-added fixture items** (`__metadata` 10 cols, `_measures` 1 col + 2 measures, and `dim_opportunity_status`'s calculated column `Opportunity Status Group`, plus fix `inspect_tmdl_model.py` trailing `' =` parsing on calculated column names). All 6 core tables have descriptions and all UUIDs pass. |
+| **Promotion Decision** | `Hold` | **`CLEAR TO PROMOTE (PR → main)`** | Red `PASS` + Yellow `ACCEPTABLE` cleared on `feat/ryb-audit-and-exec-brief`. Ready for owner PR review and merge. |
 
 ---
 

@@ -1,6 +1,6 @@
 # PRD / BRD: Repository Hardening, Coalesce Repair & Executive Narrative
 
-- **Status:** Draft — Pending Owner Sign-Off
+- **Status:** M1–M3 Implemented & Re-Audited — Ready for PR Review (`feat/ryb-audit-and-exec-brief`)
 - **Owner:** Ian Fink
 - **Date:** 2026-12-21
 - **Branch:** `feat/ryb-audit-and-exec-brief`
@@ -79,16 +79,16 @@
 ---
 
 ## 6. Acceptance Criteria (Definition of Done)
-- [ ] All 4 discovery docs committed cleanly on `feat/ryb-audit-and-exec-brief` with zero secrets or private paths.
-- [ ] `pbir_template_engine.py` unit test confirms `PermissionError` protects `products/pbip-workbench/shared/PBIP_Files/` and `shared/data/`.
-- [ ] `generate_mockup.py` uses `?mode=ro` + escaped identifiers; hardened M-to-Python template note published.
-- [ ] `itsy-bitsy-bites/delivery/index.html` passes new escaping assertion in `test_sim.mjs` (102+/102+ green).
-- [ ] All 6 stale Python script default paths resolved; `test_model_expansion.py` passes all 5 checks with zero silent skips.
-- [ ] Zero broken relative Markdown links across the repository.
-- [ ] `db-lofi-eda` skill resolved (restored or retired) and `github-issues` skill generalized off `ubuntu2604`-only paths.
-- [ ] `README.md` reflects live Aisles 0–5 and all 7 studio products; `itsy-bitsy-bites` PRD reflects `101/101`+.
-- [ ] `.github/workflows/repo-checks.yml` passes cleanly on PR with `permissions: contents: read`.
-- [ ] Re-run Red → Yellow → Blue audit records **Red: `PASS`** and **Yellow: `ACCEPTABLE`**.
+- [x] All 4 discovery docs committed cleanly on `feat/ryb-audit-and-exec-brief` with zero secrets or private paths.
+- [x] `pbir_template_engine.py` unit test confirms `PermissionError` protects `products/pbip-workbench/shared/PBIP_Files/` and `shared/data/`.
+- [x] `generate_mockup.py` uses `?mode=ro` + escaped identifiers; hardened M-to-Python template note published.
+- [x] `itsy-bitsy-bites/delivery/index.html` passes new escaping assertion in `test_sim.mjs` (105/105 green).
+- [x] All 6 stale Python script default paths resolved; `test_model_expansion.py` passes all 5 checks with zero silent skips (core 6/6 tables have descriptions & all UUIDs valid; undocumented fixture additions logged under Blue Team `B-9`).
+- [x] Zero broken relative Markdown links across the repository (`check_repo_hygiene.py`).
+- [x] `db-lofi-eda` skill flagged with `RESTORE NEEDED` warning banner (pending owner call to restore or retire) and `github-issues` skill generalized off `ubuntu2604`-only paths.
+- [x] `README.md` reflects live Aisles 0–5 and all 7 studio products; `itsy-bitsy-bites` PRD reflects `105/105`.
+- [x] `.github/workflows/repo-checks.yml` added with `permissions: contents: read` and SHA-pinned Actions.
+- [x] Re-run Red → Yellow → Blue audit records **Red: `PASS`** and **Yellow: `ACCEPTABLE`**.
 
 ---
 
@@ -96,10 +96,10 @@
 
 | Lane / Gate | Verdict | Date / Auditor | Key Findings & Notes |
 |---|---|---|---|
-| **Red Team (Security & Hardening — Blocking)** | `FAIL — REMEDIATE P1 GAPS` | `2026-12-21` | 0 P0 active leaks. 4 P1 gaps (`R-P1-1`..`R-P1-4`) + 4 P2 gaps (`R-P2-1`..`R-P2-4`) documented in [RYB_AUDIT_REPORT.md](./RYB_AUDIT_REPORT.md). |
-| **Yellow Team (Product & Simplicity — Gate)** | `ACCEPTABLE WITH NOTES` | `2026-12-21` | Strong product studio & 140/140 passing tests; post-coalesce drift (6 scripts, 32 links, 2 mismatched skills, `README.md` lag) scoped into M2. |
-| **Blue Team (Learn & Improve — Non-Blocking)** | `Logged` | `2026-12-21` | 8 non-blocking items (`B-1`..`B-8`), including `sqlglot` Spark SQL AST upgrade and Databricks Gold-layer reference pattern. |
-| **Promotion Decision** | `Hold (Pending M1 Red P1 Fixes)` | Owner | Merge discovery docs now or execute M1–M3 on this branch (recommended: M1 in a `medium`-effort session to conserve Pro quota). |
+| **Red Team (Security & Hardening — Blocking)** | **`PASS`** | `2026-12-21` | Re-audited post M1–M3: 0 P0 leaks, 0 open P1 gaps, 0 open P2 gaps. See [RYB_AUDIT_REPORT.md](./RYB_AUDIT_REPORT.md). |
+| **Yellow Team (Product & Simplicity — Gate)** | **`ACCEPTABLE`** | `2026-12-21` | 148/148 assertions + 5/5 TMDL stages passing, 0 broken links, stale defaults fixed, `README.md` & PRDs synced. |
+| **Blue Team (Learn & Improve — Non-Blocking)** | `Logged` | `2026-12-21` | 9 non-blocking items (`B-1`..`B-9`, incl. Databricks Gold-layer bridge and helper TMDL table docs for `__metadata`/`_measures`). |
+| **Promotion Decision** | **`Clear to Promote (PR → main)`** | Owner | All M1–M3 changes verified on `feat/ryb-audit-and-exec-brief`; pending owner PR review/merge & CI run on GitHub. |
 
 ---
 

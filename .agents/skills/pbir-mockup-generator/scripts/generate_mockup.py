@@ -610,12 +610,14 @@ def parse_tmdl_model(model_dir: Path, search_root: Path) -> dict:
 
     if sqlite_db_path and sqlite_db_path.exists():
         try:
-            conn = sqlite3.connect(str(sqlite_db_path))
+            db_uri = f"file:{Path(sqlite_db_path).resolve().as_posix()}?mode=ro"
+            conn = sqlite3.connect(db_uri, uri=True)
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
             cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
             for (tname,) in cur.fetchall():
-                cur.execute(f'SELECT * FROM "{tname}"')
+                quoted = '"' + str(tname).replace('"', '""') + '"'
+                cur.execute(f"SELECT * FROM {quoted}")
                 model["data"][tname] = [dict(r) for r in cur.fetchall()]
             conn.close()
         except Exception as e:

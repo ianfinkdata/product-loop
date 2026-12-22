@@ -860,13 +860,22 @@
       matrixCard.style.background = t.backgroundLight;
       document.getElementById('matrixSub').style.color = t.foregroundNeutralSecondary;
 
+      function escHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       document.getElementById('matrixTable').innerHTML = `
         <thead>
           <tr>
-            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Category</th>
-            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Rev</th>
-            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Series Color</th>
-            <th style="border-color:${t.tableAccent}; color:${t.foreground}; text-align:right;">WCAG</th>
+            <th style="border-color:${escHtml(t.tableAccent)}; color:${escHtml(t.foreground)};">Category</th>
+            <th style="border-color:${escHtml(t.tableAccent)}; color:${escHtml(t.foreground)};">Rev</th>
+            <th style="border-color:${escHtml(t.tableAccent)}; color:${escHtml(t.foreground)};">Series Color</th>
+            <th style="border-color:${escHtml(t.tableAccent)}; color:${escHtml(t.foreground)}; text-align:right;">WCAG</th>
           </tr>
         </thead>
         <tbody>
@@ -875,15 +884,15 @@
             const cr = contrastRatio(hex, t.backgroundLight);
             const isSel = idx === activeSlotIndex;
             return `
-              <tr class="${isSel ? 'active-row' : ''}" onclick="selectSlot(${idx})" style="cursor:pointer; background:${isSel ? t.backgroundNeutral : 'transparent'};">
-                <td style="color:${t.foreground}; font-weight:${isSel ? '800' : '600'};">${idx + 1}. ${r.name}</td>
-                <td style="color:${t.foregroundNeutralSecondary}; font-family:monospace;">${r.rev}</td>
+              <tr class="${isSel ? 'active-row' : ''}" onclick="selectSlot(${idx})" style="cursor:pointer; background:${isSel ? escHtml(t.backgroundNeutral) : 'transparent'};">
+                <td style="color:${escHtml(t.foreground)}; font-weight:${isSel ? '800' : '600'};">${idx + 1}. ${escHtml(r.name)}</td>
+                <td style="color:${escHtml(t.foregroundNeutralSecondary)}; font-family:monospace;">${escHtml(r.rev)}</td>
                 <td>
-                  <span class="series-badge" style="background:${hex};">
-                    ${hex}
+                  <span class="series-badge" style="background:${escHtml(hex)};">
+                    ${escHtml(hex)}
                   </span>
                 </td>
-                <td style="text-align:right; font-family:monospace; font-weight:700; color:${cr >= 2.8 ? t.foreground : '#c92a2a'};">
+                <td style="text-align:right; font-family:monospace; font-weight:700; color:${cr >= 2.8 ? escHtml(t.foreground) : '#c92a2a'};">
                   ${cr.toFixed(1)}:1
                 </td>
               </tr>
@@ -899,7 +908,7 @@
       document.getElementById('stackedBar').innerHTML = t.dataColors.map((hex, idx) => `
         <div
           class="stacked-seg ${idx === activeSlotIndex ? 'active-seg' : ''}"
-          style="flex:${MATRIX_ROWS[idx].share}; background:${hex};"
+          style="flex:${Number(MATRIX_ROWS[idx].share)}; background:${escHtml(hex)};"
           onclick="selectSlot(${idx})"
         >#${idx + 1}</div>
       `).join('');
@@ -908,7 +917,7 @@
       document.getElementById('slotStrip').innerHTML = t.dataColors.map((hex, idx) => `
         <button
           class="slot-pill ${idx === activeSlotIndex ? 'active' : ''} ${evalResult.flaggedIndices.has(idx) ? 'flagged' : ''}"
-          style="background:${hex};"
+          style="background:${escHtml(hex)};"
           onclick="selectSlot(${idx})"
         >#${idx + 1}</button>
       `).join('');
@@ -926,15 +935,15 @@
           return `
             <button
               class="dock-swatch-btn ${isSel ? 'selected' : ''}"
-              style="background:${sw};"
+              style="background:${escHtml(sw)};"
               ${check.allowed ? '' : 'disabled'}
-              onclick="pickColor('${sw}')"
+              onclick="pickColor('${escHtml(sw)}')"
             ></button>
           `;
         }).join('');
         return `
           <div class="dock-family-group">
-            <span class="dock-family-name">${group.family}</span>
+            <span class="dock-family-name">${escHtml(group.family)}</span>
             <div class="dock-swatch-row">${rowHtml}</div>
           </div>
         `;

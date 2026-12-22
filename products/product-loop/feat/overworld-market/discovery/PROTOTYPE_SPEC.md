@@ -10,7 +10,7 @@
   - Prompt control uses a built-in deterministic plain-English parser (zero AI API keys or external servers), so unusual phrasing falls back to friendly suggestions rather than open-ended conversation.
   - Doors 2–5 are intentionally locked shareware teasers in v1; only Door 0 (Tutorial / `README.md`) and Door 1 (`PBIP_Tools/`) open full interactive content.
 - **Feedback and findings:** *Pending owner review of spec and post-build persona playtests (see Section 8 Scorecard).*
-- **Recommendation / next step:** Review and confirm the two open questions in the [PRD/BRD](../../requirements/repo-overworld-prd-brd.md) (title + Door 1 choice), then build M1–M4 per [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+- **Recommendation / next step:** Review and confirm the two open questions in the [PRD/BRD](repo-overworld-prd-brd.md) (title + Door 1 choice), then build M1–M4 *(implemented in `../delivery/generate_repo_overworld.py`)*.
 - **Status:** `exploratory` (spec ready for review)
 
 ---
@@ -127,7 +127,7 @@ Every meaningful action in the game works identically across all three input sty
 
 ## 7. Persona Playtest Scripts & Observation Scorecard
 
-Run these quick 5-minute test scripts once v1 is built to validate and refine the personas in the [PRD/BRD](../../requirements/repo-overworld-prd-brd.md):
+Run these quick 5-minute test scripts once v1 is built to validate and refine the personas in the [PRD/BRD](repo-overworld-prd-brd.md):
 
 1. **Maya (Non-Technical Default — 5 min):** Open `pbip_overworld.html` cold with zero verbal coaching. Ask her to: (a) read the splash screen, (b) visit Tutorial Hall, (c) find a tool that helps preview Power BI reports, and (d) explain what a "Shareware Locked" door means. *Watch for any acronym that makes her pause.*
 2. **Devon (BI Analyst — 5 min):** Ask Devon to locate the mobile layout editor and theme generator using the Mind-Map, open one real tool, and tell whether the plain-English card matched what opened.

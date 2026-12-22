@@ -1393,14 +1393,23 @@
     // =========================================================================
     // 6. RENDERING
     // =========================================================================
+    function escHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function renderVibeCards() {
       const grid = document.getElementById('vibeGrid');
       grid.innerHTML = Object.values(VIBES).map(v => `
-        <button class="vibe-card ${v.id === activeVibeId ? 'active' : ''}" onclick="loadVibe('${v.id}')">
-          <div class="vibe-name">${v.label}</div>
-          <div class="vibe-desc">${v.desc}</div>
+        <button class="vibe-card ${v.id === activeVibeId ? 'active' : ''}" onclick="loadVibe('${escHtml(v.id)}')">
+          <div class="vibe-name">${escHtml(v.label)}</div>
+          <div class="vibe-desc">${escHtml(v.desc)}</div>
           <div class="vibe-swatches">
-            ${v.theme.dataColors.map(c => `<span style="background:${c}"></span>`).join('')}
+            ${v.theme.dataColors.map(c => `<span style="background:${escHtml(c)}"></span>`).join('')}
           </div>
         </button>
       `).join('');
@@ -1465,10 +1474,10 @@
           return `
             <button
               class="candidate-btn ${isSelected ? 'selected' : ''}"
-              style="background:${sw};"
+              style="background:${escHtml(sw)};"
               ${check.allowed ? '' : 'disabled'}
-              onclick="pickColorForActiveSlot('${sw}')"
-              title="${sw} — ${check.reason}"
+              onclick="pickColorForActiveSlot('${escHtml(sw)}')"
+              title="${escHtml(sw)} — ${escHtml(check.reason)}"
             ></button>
           `;
         }).join('');
@@ -1476,7 +1485,7 @@
         return `
           <div class="candidate-family-row">
             <div class="candidate-family-label">
-              <span>${group.family}</span>
+              <span>${escHtml(group.family)}</span>
               <span>Dark → Light</span>
             </div>
             <div class="candidate-swatches-row">
@@ -1531,8 +1540,8 @@
 
       msgs.innerHTML = issues.map(item => `
         <div class="drift-msg-item">
-          <span>${item.icon}</span>
-          <div>${item.text}</div>
+          <span>${escHtml(item.icon)}</span>
+          <div>${escHtml(item.text)}</div>
         </div>
       `).join('');
     }
@@ -1548,16 +1557,16 @@
         const isActive = idx === activeSlotIndex;
         return `
           <div class="swatch-card ${isActive ? 'active-slot' : ''} ${isFlagged ? 'flagged' : ''}" onclick="selectSlot(${idx})">
-            <div class="swatch-color-box" style="background:${hex};">
+            <div class="swatch-color-box" style="background:${escHtml(hex)};">
               <span class="swatch-index">#${idx + 1}</span>
               ${isActive ? '<span style="font-size:9px; background:#f2c811; color:#111; font-weight:800; padding:1px 4px; border-radius:3px;">EDITING</span>' : ''}
             </div>
             <div class="swatch-meta">
-              <span>${hex}</span>
+              <span>${escHtml(hex)}</span>
               <span class="contrast-pill ${pass ? '' : 'fail'}">${cr.toFixed(1)}:1</span>
             </div>
             <div class="swatch-family">
-              <span>${fam}</span>
+              <span>${escHtml(fam)}</span>
               ${isFlagged ? '<span style="color:#fca5a5; font-weight:800;">⚠️</span>' : ''}
             </div>
           </div>
@@ -1579,8 +1588,8 @@
         { label: 'Neutral (On Plan)', color: t.neutral },
         { label: 'At Risk (-4.1%)', color: t.bad }
       ].map(b => `
-        <span style="background:${b.color}; color:#ffffff; padding:4px 8px; border-radius:4px; font-size:10px; font-weight:700;">
-          ${b.label}
+        <span style="background:${escHtml(b.color)}; color:#ffffff; padding:4px 8px; border-radius:4px; font-size:10px; font-weight:700;">
+          ${escHtml(b.label)}
         </span>
       `).join('');
 
@@ -1589,10 +1598,10 @@
         { title: 'Active Enterprise Accounts', val: '1,420', sub: 'Net Retention: 112%', bg: t.backgroundNeutral, accent: t.dataColors[1] },
         { title: 'Pipeline Coverage Ratio', val: '3.4x', sub: 'Target Benchmark: 3.0x', bg: t.backgroundLight, accent: t.dataColors[2] }
       ].map(k => `
-        <div class="pbi-card" style="background:${k.bg}; border-left: 4px solid ${k.accent};">
-          <div style="font-size:11px; color:${t.foregroundNeutralSecondary}; font-weight:600;">${k.title}</div>
-          <div style="font-size:22px; font-weight:800; color:${t.foreground};">${k.val}</div>
-          <div style="font-size:10px; color:${t.foregroundNeutralTertiary};">${k.sub}</div>
+        <div class="pbi-card" style="background:${escHtml(k.bg)}; border-left: 4px solid ${escHtml(k.accent)};">
+          <div style="font-size:11px; color:${escHtml(t.foregroundNeutralSecondary)}; font-weight:600;">${escHtml(k.title)}</div>
+          <div style="font-size:22px; font-weight:800; color:${escHtml(t.foreground)};">${escHtml(k.val)}</div>
+          <div style="font-size:10px; color:${escHtml(t.foregroundNeutralTertiary)};">${escHtml(k.sub)}</div>
         </div>
       `).join('');
 
@@ -1605,17 +1614,17 @@
         const cr = contrastRatio(c, t.backgroundLight);
         return `
           <div class="bar-row" onclick="selectSlot(${idx})" style="cursor:pointer;" title="Click to edit Series #${idx + 1}">
-            <span style="color:${t.foreground}; font-weight:${idx === activeSlotIndex ? '800' : '600'};">${idx + 1}. ${s.name}</span>
-            <div class="bar-track" style="background:${t.background};">
-              <div class="bar-fill" style="width:${s.val}%; background:${c};"></div>
+            <span style="color:${escHtml(t.foreground)}; font-weight:${idx === activeSlotIndex ? '800' : '600'};">${idx + 1}. ${escHtml(s.name)}</span>
+            <div class="bar-track" style="background:${escHtml(t.background)};">
+              <div class="bar-fill" style="width:${Number(s.val)}%; background:${escHtml(c)};"></div>
             </div>
-            <span style="font-family:monospace; font-size:10px; color:${t.foregroundNeutralSecondary}; text-align:right;">${cr.toFixed(1)}:1</span>
+            <span style="font-family:monospace; font-size:10px; color:${escHtml(t.foregroundNeutralSecondary)}; text-align:right;">${cr.toFixed(1)}:1</span>
           </div>
         `;
       }).join('');
 
       document.getElementById('pbiStackedBar').innerHTML = t.dataColors.map((c, idx) => `
-        <div onclick="selectSlot(${idx})" style="flex:${SERIES_LABELS[idx].val}; background:${c}; cursor:pointer;" title="Series #${idx + 1}: ${c}"></div>
+        <div onclick="selectSlot(${idx})" style="flex:${Number(SERIES_LABELS[idx].val)}; background:${escHtml(c)}; cursor:pointer;" title="Series #${idx + 1}: ${escHtml(c)}"></div>
       `).join('');
 
       const tableCard = document.getElementById('pbiTableCard');
@@ -1633,23 +1642,23 @@
       document.getElementById('pbiTable').innerHTML = `
         <thead>
           <tr>
-            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Region</th>
-            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Bookings</th>
-            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Operating Margin</th>
-            <th style="border-color:${t.tableAccent}; color:${t.foreground};">Token</th>
+            <th style="border-color:${escHtml(t.tableAccent)}; color:${escHtml(t.foreground)};">Region</th>
+            <th style="border-color:${escHtml(t.tableAccent)}; color:${escHtml(t.foreground)};">Bookings</th>
+            <th style="border-color:${escHtml(t.tableAccent)}; color:${escHtml(t.foreground)};">Operating Margin</th>
+            <th style="border-color:${escHtml(t.tableAccent)}; color:${escHtml(t.foreground)};">Token</th>
           </tr>
         </thead>
         <tbody>
           ${rows.map(r => `
             <tr>
-              <td style="color:${t.foreground}; font-weight:600;">${r.region}</td>
-              <td style="color:${t.foregroundNeutralSecondary};">${r.q1}</td>
+              <td style="color:${escHtml(t.foreground)}; font-weight:600;">${escHtml(r.region)}</td>
+              <td style="color:${escHtml(t.foregroundNeutralSecondary)};">${escHtml(r.q1)}</td>
               <td>
-                <span style="background:${r.tone}; color:#fff; padding:2px 6px; border-radius:3px; font-weight:700; font-size:10px;">
-                  ${r.margin}
+                <span style="background:${escHtml(r.tone)}; color:#fff; padding:2px 6px; border-radius:3px; font-weight:700; font-size:10px;">
+                  ${escHtml(r.margin)}
                 </span>
               </td>
-              <td style="font-family:monospace; font-size:10px; color:${t.foregroundNeutralTertiary};">${r.label}</td>
+              <td style="font-family:monospace; font-size:10px; color:${escHtml(t.foregroundNeutralTertiary)};">${escHtml(r.label)}</td>
             </tr>
           `).join('')}
         </tbody>

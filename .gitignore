@@ -259,3 +259,6 @@ STAGING_TODO.md
 *.local.toml
 products/hw-loop/local/
 
+# Local Model Overwatch untracked sandbox
+.overwatch-sandbox/
+

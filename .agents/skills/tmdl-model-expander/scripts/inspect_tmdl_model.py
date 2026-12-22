@@ -225,8 +225,12 @@ def audit_semantic_model(model_dir: pathlib.Path) -> Dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit TMDL semantic model documentation and syntax")
-    parser.add_argument("path", nargs="?", default="PBIP_Files/crossfilter_demo/crossfilter_sales.SemanticModel",
-                        help="Path to .SemanticModel directory or definition/tables")
+    parser.add_argument(
+        "path",
+        nargs="?",
+        default="products/pbip-workbench/shared/PBIP_Files/crossfilter_demo/crossfilter_sales.SemanticModel",
+        help="Path to .SemanticModel directory or definition/tables",
+    )
     parser.add_argument("--json", action="store_true", help="Output full report as JSON")
     args = parser.parse_args()
 

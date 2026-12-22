@@ -2,7 +2,8 @@
 name: chat-to-query
 description: >-
   Agent workflow for turning natural-language questions into verified, read-only,
-  Python-friendly SQLite queries and DataFrames using scripts/load_sqlite_to_dataframes.py.
+  Python-friendly SQLite queries and DataFrames using
+  products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/load_sqlite_to_dataframes.py.
   Use whenever a user asks to explore, aggregate, slice, join, or export data from
   a local SQLite .db file.
 license: MIT
@@ -10,7 +11,7 @@ license: MIT
 
 # Chat-to-Query Agent Skill
 
-Let the LLM do the language reasoning and SQL authoring; let `scripts/load_sqlite_to_dataframes.py` handle safe read-only execution, schema grounding, and DataFrame/file output.
+Let the LLM do the language reasoning and SQL authoring; let `products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/load_sqlite_to_dataframes.py` handle safe read-only execution, schema grounding, and DataFrame/file output.
 
 ## Workflow (Always Follow in Order)
 
@@ -18,11 +19,11 @@ Let the LLM do the language reasoning and SQL authoring; let `scripts/load_sqlit
 Never guess table names, column names, join keys, or date formats. Inspect the target database first:
 
 ```bash
-# List available databases in data/
-python3 scripts/load_sqlite_to_dataframes.py --list-dbs
+# List available databases in products/pbip-workbench/shared/data/
+python3 products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/load_sqlite_to_dataframes.py --list-dbs
 
 # Emit compact schema + foreign keys + 2 sample rows per table
-python3 scripts/load_sqlite_to_dataframes.py --db cross_filter_sample --emit-context
+python3 products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/load_sqlite_to_dataframes.py --db cross_filter_sample --emit-context
 ```
 
 Check the sample rows carefully before writing SQL:
@@ -38,10 +39,10 @@ Write a single `SELECT` or `WITH` (CTE) statement following these conventions:
 - **No fan-out surprises:** When joining 1:N tables, aggregate each grain in its own CTE before joining.
 
 ### 3. Execute & Verify via the Read-Only Runner
-Run the query through `scripts/load_sqlite_to_dataframes.py` (opens SQLite in `mode=ro` URI mode and blocks all DDL/DML keywords and stacked statements):
+Run the query through `products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/load_sqlite_to_dataframes.py` (opens SQLite in `mode=ro` URI mode and blocks all DDL/DML keywords and stacked statements):
 
 ```bash
-python3 scripts/load_sqlite_to_dataframes.py --db cross_filter_sample \
+python3 products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/load_sqlite_to_dataframes.py --db cross_filter_sample \
   --sql "
     SELECT
       c.rep_name,
@@ -66,7 +67,7 @@ When the user wants to continue in Python (pandas analysis, plotting, Power BI P
 
 - **CLI export** (`.csv`, `.json`, or `.md`):
   ```bash
-  python3 scripts/load_sqlite_to_dataframes.py --db cross_filter_sample \
+  python3 products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/load_sqlite_to_dataframes.py --db cross_filter_sample \
     --sql "SELECT ..." --export /tmp/rep_monthly_breakdown.csv
   ```
 - **Direct Python import** (returns a `pandas.DataFrame`, or `SimpleTable` if pandas is not installed):
@@ -74,10 +75,10 @@ When the user wants to continue in Python (pandas analysis, plotting, Power BI P
   import sys
   from pathlib import Path
 
-  sys.path.insert(0, str(Path("scripts").resolve()))
+  sys.path.insert(0, str(Path("products/pbip-workbench/feat/lineage-and-sql-explorer/delivery").resolve()))
   from load_sqlite_to_dataframes import query_to_dataframe, load_tables
 
-  df = query_to_dataframe("data/cross_filter_sample.db", """
+  df = query_to_dataframe("products/pbip-workbench/shared/data/cross_filter_sample.db", """
       SELECT rep_name, ROUND(SUM(commission_payout), 2) AS total_payout
       FROM dim_comp
       GROUP BY rep_name
@@ -87,5 +88,5 @@ When the user wants to continue in Python (pandas analysis, plotting, Power BI P
 
 ## Guardrails
 - **Strictly read-only:** Never bypass `connect_readonly()` / `validate_readonly_sql()` when querying user databases.
-- **Fixture safety:** Never overwrite, modify, or drop checked-in `.db` files in `data/` or `PBIP_Files/`. Direct experimental exports to `/tmp/` or a user-specified output path.
+- **Fixture safety:** Never overwrite, modify, or drop checked-in `.db` files in `products/pbip-workbench/shared/data/` or `products/pbip-workbench/shared/PBIP_Files/`. Direct experimental exports to `/tmp/` or a user-specified output path.
 - **No fabricated numbers:** Always execute the SQL and report the actual query output.

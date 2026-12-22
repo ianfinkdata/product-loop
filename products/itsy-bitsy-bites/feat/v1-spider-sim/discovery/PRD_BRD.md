@@ -1,6 +1,6 @@
 # PRD / BRD: Itsy-Bitsy Bites (ASCII HTML MVP)
 
-- **Status:** Delivered (Phase 4 DoD Gate Verified — 94/94 Automated Assertions Passing)
+- **Status:** Delivered (Phase 4 DoD Gate Verified — 105/105 Automated Assertions Passing)
 - **Owner:** Ian Fink
 - **Tech Leader:** Antigravity (Coordinator)
 - **Date:** 2026-11-27
@@ -83,7 +83,7 @@
 - [x] All 3 web instincts (`SHOT`, `DRAGLINE`, `PIN`) toggle cleanly via `Select`, scale length with `B` hold duration, and anchor to green sticky surfaces (and existing webs).
 - [x] Randomly spawned flying bugs visibly trap on webs and can be collected by the spider to increment the meal counter and restore hunger.
 - [x] All 3 handcrafted ASCII levels are completable, escalating in layout/quota, and hunger reaching 0 cleanly triggers Game Over + `Start` restart.
-- [x] Automated test suite (`test_sim.mjs`) passes 100% of assertions (`94/94` verified via `gjs -m`; Node 18+ compatible).
+- [x] Automated test suite (`test_sim.mjs`) passes 100% of assertions (`105/105` verified via `gjs -m`; Node 18+ compatible, including Group 6 escaping checks).
 - [x] PM, Product Designer, and Product Engineer sign off on their respective domains; Tech Leader verifies against this DoD.
 
 ---

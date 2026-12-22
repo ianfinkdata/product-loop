@@ -28,8 +28,11 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 TOKEN_RE = re.compile(r"\{\{(TABLE|COL_TABLE|COL_PROP|MEA_TABLE|MEA_PROP):([^}]+)\}\}")
 VISUAL_ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
-REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-PROTECTED_FIXTURES_DIR = (REPO_ROOT / "PBIP_Files").resolve()
+PRODUCT_ROOT = pathlib.Path(__file__).resolve().parents[3]
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[5]
+PROTECTED_FIXTURES_DIR = (PRODUCT_ROOT / "shared" / "PBIP_Files").resolve()
+PROTECTED_DATA_DIR = (PRODUCT_ROOT / "shared" / "data").resolve()
+PROTECTED_DIRS = (PROTECTED_FIXTURES_DIR, PROTECTED_DATA_DIR)
 
 
 def _is_within(path: pathlib.Path, parent: pathlib.Path) -> bool:
@@ -41,12 +44,20 @@ def _is_within(path: pathlib.Path, parent: pathlib.Path) -> bool:
 
 
 def _guard_fixture_write(target_path: pathlib.Path, allow_fixture_overwrite: bool = False) -> None:
-    """Prevent accidental mutation or deletion of checked-in PBIP_Files/ reference fixtures."""
-    if not allow_fixture_overwrite and _is_within(target_path, PROTECTED_FIXTURES_DIR):
+    """Prevent accidental mutation or deletion of checked-in shared/ reference fixtures."""
+    resolved = target_path.resolve()
+    if resolved in {REPO_ROOT.resolve(), PRODUCT_ROOT.resolve(), pathlib.Path(resolved.anchor)}:
         raise PermissionError(
-            f"Refusing to write inside protected reference fixture directory {PROTECTED_FIXTURES_DIR}: "
-            f"{target_path.resolve()} (pass --allow-fixture-overwrite to override)"
+            f"Refusing to write or delete protected root directory: {resolved}"
         )
+    if allow_fixture_overwrite:
+        return
+    for protected in PROTECTED_DIRS:
+        if _is_within(resolved, protected) or _is_within(protected, resolved):
+            raise PermissionError(
+                f"Refusing to write inside or delete parent of protected reference fixture directory {protected}: "
+                f"{resolved} (pass --allow-fixture-overwrite to override)"
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -426,7 +437,7 @@ def main() -> None:
     p_ext.add_argument(
         "--allow-fixture-overwrite",
         action="store_true",
-        help="Allow writing inside checked-in PBIP_Files/ reference fixtures.",
+        help="Allow writing inside checked-in products/pbip-workbench/shared/ reference fixtures.",
     )
 
     p_hyd = sub.add_parser("hydrate", help="Re-hydrate a template directory into a working *.Report.")
@@ -437,7 +448,7 @@ def main() -> None:
     p_hyd.add_argument(
         "--allow-fixture-overwrite",
         action="store_true",
-        help="Allow writing inside checked-in PBIP_Files/ reference fixtures.",
+        help="Allow writing inside checked-in products/pbip-workbench/shared/ reference fixtures.",
     )
 
     p_slot = sub.add_parser("slot", help="Slot a single visual from a template into a target report page.")
@@ -453,7 +464,7 @@ def main() -> None:
     p_slot.add_argument(
         "--allow-fixture-overwrite",
         action="store_true",
-        help="Allow writing inside checked-in PBIP_Files/ reference fixtures.",
+        help="Allow writing inside checked-in products/pbip-workbench/shared/ reference fixtures.",
     )
 
     args = parser.parse_args()

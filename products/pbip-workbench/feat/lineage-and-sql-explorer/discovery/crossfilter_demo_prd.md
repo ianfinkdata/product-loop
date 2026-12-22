@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD) — Cross-Lifecycle Revenue, Pipeline & Calendar Explorer (`crossfilter_demo`)
 
 > **Provenance & Reverse-Engineering Notice:** This document was created by
-> duplicating [`prd_template.md`](prd_template.md) and reverse-engineering the
-> current-state [`crossfilter_demo`](../../PBIP_Files/crossfilter_demo/) report
+> duplicating `prd_template.md` *(see `.agents/skills/prd-brd-requirements/references/templates.md`)* and reverse-engineering the
+> current-state [`crossfilter_demo`](../../../shared/PBIP_Files/crossfilter_demo/) report
 > and business model. It defines **user needs, product experience, visual
 > behavior, and acceptance criteria** without prescribing technical
 > implementation (Python, SQL, semantic model syntax, or query code). Product
@@ -21,7 +21,7 @@
 | Product owner | Analytics & Revenue Operations Product Lead `[Inferred from current-state artifact]` |
 | Status | Draft — Reverse-Engineered from Current State |
 | Version / last updated | v1.0 / 2026-11-15 |
-| Related BRD and resources | [Business Requirements Document](crossfilter_demo_brd.md), [Schema Decoder Key](../../docs/cross-filter-schema-decoder.md), [Crossfilter Sales Summary](../../summaries/crossfilter_sales_20261115_084123.md) |
+| Related BRD and resources | [Business Requirements Document](crossfilter_demo_brd.md), [Schema Decoder Key](cross-filter-schema-decoder.md), `crossfilter_sales` summary *(regenerate on demand via `pbip-summary`)* |
 
 ## 1. Problem or challenge
 
@@ -235,7 +235,7 @@ month, or operational filter must cross-filter every other visual predictably:
 ## 10. Release, rollout, and validation
 
 - **Release approach:** Currently delivered as a working two-page reference PBIP report and semantic model (`crossfilter_demo`) ready for stakeholder walkthroughs and pattern cloning. `[Observed current state]`
-- **Enablement / support:** Pair executive walkthroughs with [`cross-filter-schema-decoder.md`](../../docs/cross-filter-schema-decoder.md) when onboarding product teams to adapt the template for other verticals.
+- **Enablement / support:** Pair executive walkthroughs with [`cross-filter-schema-decoder.md`](cross-filter-schema-decoder.md) when onboarding product teams to adapt the template for other verticals.
 - **Validation plan:**
   1. Verify that Page 1 renders cleanly at `1920×1080` (`FitToPage`) with `Active Pipeline`, `Weighted Pipeline`, `Win Rate`, current-month `Opportunity Breakdown`, `CY vs. Target/Stretch` Gauge, `Booked Revenue` by status, and `CY vs. LY` monthly columns.
   2. Verify cross-filtering across status groups and verify that action-linked metrics reconcile against portfolio totals when filtering sparse operational tasks.

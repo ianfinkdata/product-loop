@@ -22,7 +22,7 @@ python3 .agents/skills/pbir-mockup-generator/scripts/generate_mockup.py [OPTIONS
 ```
 
 #### CLI Options
-* `--report-dir`, `-r`: Path to a `.pbip` file, parent project directory, or `.Report` directory (e.g. `PBIP_Files/crossfilter_demo/crossfilter_sales.pbip` or `PBIP_Files/visual_template/visual_template.Report`). If omitted, the script auto-discovers reports in the project tree.
+* `--report-dir`, `-r`: Path to a `.pbip` file, parent project directory, or `.Report` directory (e.g. `products/pbip-workbench/shared/PBIP_Files/crossfilter_demo/crossfilter_sales.pbip` or `products/pbip-workbench/shared/PBIP_Files/visual_template/visual_template.Report`). If omitted, the script auto-discovers reports in the project tree.
 * `--output`, `-o`: Custom output path for the HTML mockup file (defaults to `<report_name>_mockup.html`).
 * `--title`, `-t`: Custom header title for the mockup viewer.
 
@@ -36,8 +36,8 @@ python3 .agents/skills/pbir-mockup-generator/scripts/generate_mockup.py
 #### Specify a `.pbip` or `.Report` path and output file:
 ```bash
 python3 .agents/skills/pbir-mockup-generator/scripts/generate_mockup.py \
-  --report-dir PBIP_Files/crossfilter_demo/crossfilter_sales.pbip \
-  --output PBIP_Tools/visual_template_mockup.html \
+  --report-dir products/pbip-workbench/shared/PBIP_Files/crossfilter_demo/crossfilter_sales.pbip \
+  --output products/pbip-workbench/feat/layout-and-theme-tools/delivery/visual_template_mockup.html \
   --title "Crossfilter Sales Demo"
 ```
 

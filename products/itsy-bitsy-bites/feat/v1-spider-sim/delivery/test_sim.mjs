@@ -485,6 +485,15 @@ async function main() {
     assert(st.mode === GameState.PLAYING && st.levelIndex === 0, 'Start on VICTORY restarts at Level 1');
   }
 
+  // Group 6: Static Client-Side Escaping Hygiene
+  log('Group 6: Static Client-Side Escaping Hygiene');
+  {
+    assert(html.includes('function escHtml(value)'), 'Defines escHtml() helper for dynamic UI strings');
+    assert(html.includes('${escHtml(getActiveProfileName())}'), 'Profile name is HTML-escaped in HUD');
+    assert(html.includes('${escHtml(connectedPadName)}'), 'Gamepad ID string is HTML-escaped in mapper UI');
+    assert(html.includes('${escHtml(slot.name)}'), 'Saved slot name is HTML-escaped in input attribute');
+  }
+
   log(`=== Results: ${passed} passed, ${failed} failed ===`);
   if (failed > 0) {
     if (isGjs) {

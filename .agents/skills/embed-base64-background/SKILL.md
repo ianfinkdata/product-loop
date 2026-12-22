@@ -19,8 +19,9 @@ Encodes a background image (PNG, JPG, SVG, WebP, GIF) as a `data:<mime>;base64,.
 
 ```bash
 python3 .agents/skills/embed-base64-background/scripts/embed_background.py \
-  --image themes/assets/Template_background_horiz.png \
-  --json themes/ClusteredContrastTheme.json PBIP_Tools/templates/PBIR_template.json
+  --image products/pbip-workbench/feat/layout-and-theme-tools/delivery/themes/assets/Template_background_horiz.png \
+  --json products/pbip-workbench/feat/layout-and-theme-tools/delivery/themes/ClusteredContrastTheme.json \
+  products/pbip-workbench/feat/layout-and-theme-tools/delivery/templates/PBIR_template.json
 ```
 
 ### Options

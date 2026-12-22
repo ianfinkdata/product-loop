@@ -28,8 +28,8 @@ except ImportError:  # pragma: no cover - graceful fallback per repo standards
     pd = None  # type: ignore[assignment]
 
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-DEFAULT_DATA_DIR = REPO_ROOT / "data"
+PRODUCT_ROOT = pathlib.Path(__file__).resolve().parents[3]
+DEFAULT_DATA_DIR = PRODUCT_ROOT / "shared" / "data"
 DEFAULT_DB = DEFAULT_DATA_DIR / "cross_filter_sample.db"
 
 FORBIDDEN_SQL_KEYWORDS = {

@@ -2,7 +2,7 @@
 
 An interactive, spec-governed workflow for taking ideas from problem discovery to verified, shippable products using composable agent skills, Red → Yellow → Blue review lanes, and closed-loop learning.
 
-> **Interactive Entry Point:** Open [`index.html`](index.html) (or the GitHub Pages site) to explore the **Product Market Overworld** — roll the `#`-cart through Aisles 0–4 or hit **Jump Straight to Products**.
+> **Interactive Entry Point:** Open [`index.html`](index.html) (or the GitHub Pages site) to explore the **Product Market Overworld** — roll the `#`-cart through Aisles 0–5 or hit **Jump Straight to Products**.
 
 ---
 
@@ -32,14 +32,18 @@ products/
 
 ---
 
-## Showcase Products
+## Studio Products
 
-| Showcase | Location / Link | What It Demonstrates |
+| Product | Location / Link | What It Demonstrates |
 |---|---|---|
-| **0. Product Loop Overworld** | [`products/product-loop/feat/overworld-market/`](products/product-loop/feat/overworld-market/) | Interactive 8-bit Product Market shell (`index.html`) + generator and unit tests. |
-| **1. PBIP Workbench** | [`products/pbip-workbench/`](products/pbip-workbench/) | 3 feature folders under `feat/` (`layout-and-theme-tools`, `pbir-template-engine`, `lineage-and-sql-explorer`), shared PBIP/SQLite fixtures, and 7 PBIP/SQLite agent skills. |
-| **2. Itsy-Bitsy Bites** | [`products/itsy-bitsy-bites/feat/v1-spider-sim/`](products/itsy-bitsy-bites/feat/v1-spider-sim/) | Offline single-file HTML/JS game MVP with a 94-assertion headless test suite (`delivery/`) and Phase 0–4 PRD/SPEC artifacts (`discovery/`). |
-| **3. UT2004 Mod2004** | [github.com/ianfinkdata/unreal](https://github.com/ianfinkdata/unreal) | External case study proving the 5-stage `RECALL → PLAN → ACT → VERIFY → REFLECT` self-improvement loop with an automated build/test oracle. |
+| **0. Product Loop Overworld** | [`products/product-loop/feat/overworld-market/`](products/product-loop/feat/overworld-market/) | Interactive 8-bit Product Market shell (`index.html`, Aisles 0–5) + generator and unit tests (`5/5`). |
+| **1. PBIP Workbench** | [`products/pbip-workbench/`](products/pbip-workbench/) | 3 living toolsets (`layout-and-theme-tools`, `pbir-template-engine`, `lineage-and-sql-explorer`), shared PBIP/SQLite fixtures, and 7 BI/SQL agent skills. |
+| **2. Itsy-Bitsy Bites** | [`products/itsy-bitsy-bites/feat/v1-spider-sim/`](products/itsy-bitsy-bites/feat/v1-spider-sim/) | Offline single-file HTML/JS game MVP with a 105-assertion headless test suite (`delivery/`) and Phase 0–4 PRD/SPEC artifacts (`discovery/`). |
+| **3. Rocks @ Trains** | [`products/rocks-at-trains/feat/v1-holiday-arcade/`](products/rocks-at-trains/feat/v1-holiday-arcade/) | Offline holiday arcade gallery shooter MVP (`19/19` dual-runtime tests incl. `TG-6` static security checks), wired as Aisle 3 in `index.html`. |
+| **4. Hardware Loop (`hw-loop`)** | [`products/hw-loop/`](products/hw-loop/) | Pure-Python stdlib Linux Wayland `controller-hub` (`9/9`) and `device-registry` (`6/6`) with anonymized example schemas. |
+| **5. Local Model Overwatch** | [`products/local-model-overwatch/feat/v1-overwatch-starter/`](products/local-model-overwatch/feat/v1-overwatch-starter/) | Containment `agents.md` spec, Ollama setup guides, and Lean PRD/BRD for constrained local model benchmarking. |
+| **6. GNOME Keybind Manager** | [`products/gnome-keybind-manager/feat/repo-terminal-shortcuts/`](products/gnome-keybind-manager/feat/repo-terminal-shortcuts/) | Link-only external showcase following the Anti-Creep Rule (living scripts stay in `ubuntu2604`). |
+| **External: UT2004 Mod2004** | [github.com/ianfinkdata/unreal](https://github.com/ianfinkdata/unreal) | External case study proving the 5-stage `RECALL → PLAN → ACT → VERIFY → REFLECT` self-improvement loop with an automated build/test oracle. |
 
 ---
 

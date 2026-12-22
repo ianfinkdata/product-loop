@@ -15,11 +15,9 @@ project snapshot before a more focused investigation.
 
 ## Efficient Summary and Retrieval Workflow
 
-1. **Check the repository catalog in `summaries/` first.**
-   - Read [`summaries/INDEX.md`](../../../summaries/INDEX.md) for a human-readable
-     overview of all semantic models and PBIP reports in the repository, or
-     [`summaries/inventory.json`](../../../summaries/inventory.json) for
-     structured metadata and `source_sha256` fingerprints.
+1. **Check the repository catalog in `summaries/` first (if generated locally):**
+   - `summaries/INDEX.md` and `summaries/inventory.json` are generated on demand by `--sync` (not currently checked into `product-loop`).
+   - If present locally, read `summaries/INDEX.md` for a human-readable overview and `summaries/inventory.json` for structured metadata and `source_sha256` fingerprints.
    - For a specific project, use its current `<pbip-file-name>_*.md` in
      `summaries/` to answer review or retrieval questions. Superseded dated
      summaries are kept in `summaries/archive/`.
@@ -76,9 +74,7 @@ current.
 
 ## Scheduled GitHub Actions Automation
 
-- **Workflow:** `.github/workflows/pbip-summary-inventory.yml` runs weekly on
-  Mondays at `09:00 UTC` (`cron: '0 9 * * 1'`) and supports manual
-  `workflow_dispatch` runs with `dry_run` and `force_refresh` inputs.
+- **Workflow:** Scheduled automation workflow (`.github/workflows/pbip-summary-inventory.yml`) is **not currently checked into `product-loop`**; invoke `summarize_pbip.py` and `generate_weekly_digest.py` locally on demand unless scheduled CI is enabled.
 - **Weekly commit digest:** `generate_weekly_digest.py` checks the prior seven
   days of committed changes, includes `.pbip` files and `*.SemanticModel`
   contents, and excludes `legacy/` and all `*.Report` contents. When it finds

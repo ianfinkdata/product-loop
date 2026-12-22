@@ -1,0 +1,41 @@
+name: Repo Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "20"
+
+      - name: Run Python unit tests and TMDL checks
+        run: |
+          python3 -m unittest discover -s products/product-loop/feat/overworld-market/delivery/tests -v
+          python3 -m unittest discover -s products/hw-loop/feat/controller-hub/delivery/tests -v
+          python3 -m unittest discover -s products/hw-loop/feat/device-registry/delivery/tests -v
+          python3 -m unittest discover -s products/pbip-workbench/feat/pbir-template-engine/delivery/tests -v
+          python3 .agents/skills/tmdl-model-expander/scripts/test_model_expansion.py
+
+      - name: Run Node.js game and escaping tests
+        run: |
+          node products/rocks-at-trains/feat/v1-holiday-arcade/delivery/test_game.mjs
+          node products/itsy-bitsy-bites/feat/v1-spider-sim/delivery/test_sim.mjs
+
+      - name: Run deterministic repo hygiene check
+        run: python3 .agents/skills/red-yellow-blue-audit/scripts/check_repo_hygiene.py

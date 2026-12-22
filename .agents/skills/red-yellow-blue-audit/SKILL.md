@@ -76,6 +76,13 @@ Assume the role of an **independent Security Auditor & Defensive Hardening Engin
 - [ ] **Human-Gated Promotion & Safe Input Binding:** Automated sync or generation workflows open a reviewable PR (never force-push to `main`), bind workflow inputs through `env:` variables rather than raw shell interpolation, and fail closed on missing config or unexpected paths.
 - [ ] **Clean Export & Build Hygiene:** `.gitignore` blocks transient runtime/cache files (`*.db-wal`, `*.db-shm`, `__pycache__/`, `.env`), and public releases or GitHub Pages deployments publish only an explicit, intentional manifest.
 
+### Deterministic Pre-Flight Hygiene Script
+Run the bundled zero-dependency checker before every manual RYB pass (also wired into `.github/workflows/repo-checks.yml`):
+
+```bash
+python3 .agents/skills/red-yellow-blue-audit/scripts/check_repo_hygiene.py
+```
+
 ### Copy-Paste Red Team Prompt Brief
 ```markdown
 Assume the role of an independent Security Auditor & Defensive Hardening Engineer performing a full Red Team pass on this repository / feature.

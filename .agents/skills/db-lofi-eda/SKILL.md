@@ -11,6 +11,9 @@ license: MIT
 
 # Lo-Fi Database EDA & PBIP-Templated Prototype Skill
 
+> [!WARNING]
+> **RESTORE NEEDED — Scripts Not Present in `product-loop`:** The companion scripts and workflow referenced below (`scripts/db_lofi_eda.py`, `scripts/check_calendar_gate.py`, and `.github/workflows/calendar-gated-db-eda.yml`) are not currently checked into this repository. Do not execute those commands until the scripts are restored; use `products/pbip-workbench/feat/lineage-and-sql-explorer/delivery/load_sqlite_to_dataframes.py` (via `chat-to-query`) for read-only SQLite inspection in the meantime.
+
 Use this skill whenever the user wants a rapid, token-efficient, Markdown-based EDA and lo-fi visual prototype for one or more local SQLite `.db` / `.sqlite` files in the repository.
 
 ## Workflow

@@ -1849,10 +1849,19 @@ return {
     mapperMsgTimer = setTimeout(() => { mapperMsg.textContent = ''; }, 2400);
   }
 
+  function escHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function renderMapperUI() {
-    hudProfile.innerHTML = `PROFILE: <b>${getActiveProfileName()}</b>`;
+    hudProfile.innerHTML = `PROFILE: <b>${escHtml(getActiveProfileName())}</b>`;
     mapperPadInfo.innerHTML = gamepadConnected
-      ? `Controller: <b>${connectedPadName}</b>`
+      ? `Controller: <b>${escHtml(connectedPadName)}</b>`
       : 'Controller: <b>Waiting... press any button on your gamepad</b>';
 
     mapperGrid.innerHTML = '';
@@ -1861,9 +1870,9 @@ return {
       row.className = 'map-row' + (listeningAction === act.key ? ' listening' : '');
       const isListening = listeningAction === act.key;
       row.innerHTML =
-        `<span class="map-action">${act.label}</span>` +
-        `<span class="map-binding">${isListening ? 'PRESS INPUT...' : formatBindingList(activeBindings[act.key])}</span>` +
-        `<button class="hud-btn" type="button" data-remap="${act.key}">${isListening ? 'CANCEL' : 'REMAP'}</button>`;
+        `<span class="map-action">${escHtml(act.label)}</span>` +
+        `<span class="map-binding">${escHtml(isListening ? 'PRESS INPUT...' : formatBindingList(activeBindings[act.key]))}</span>` +
+        `<button class="hud-btn" type="button" data-remap="${escHtml(act.key)}">${isListening ? 'CANCEL' : 'REMAP'}</button>`;
       mapperGrid.appendChild(row);
     }
 
@@ -1885,7 +1894,7 @@ return {
       row.className = 'profile-row' + (isActive ? ' active-profile' : '');
       row.innerHTML =
         `<span class="profile-tag">${isActive ? 'ACTIVE' : `SLOT ${idx + 1}`}</span>` +
-        `<input class="profile-name-input" type="text" maxlength="24" value="${slot.name.replace(/"/g, '&quot;')}" data-slot-name="${idx}" />` +
+        `<input class="profile-name-input" type="text" maxlength="24" value="${escHtml(slot.name)}" data-slot-name="${idx}" />` +
         `<button class="hud-btn" type="button" data-load-slot="${idx}" ${hasData ? '' : 'disabled style="opacity:0.45;cursor:not-allowed"'}>LOAD</button>` +
         `<button class="hud-btn" type="button" data-save-slot="${idx}">SAVE</button>` +
         `<button class="hud-btn" type="button" data-clear-slot="${idx}" ${hasData ? '' : 'disabled style="opacity:0.45;cursor:not-allowed"'}>CLEAR</button>`;

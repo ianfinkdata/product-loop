@@ -11,7 +11,7 @@ This skill provides commands to list, view, create, comment on, and close GitHub
 
 ## Guardrails & Boundaries
 
-1. **No Net-New Backlog in `docs/index.html`**: All new tasks, bugs, or feature discoveries MUST be created as GitHub Issues (`gh issue create`). Never add new items to `docs/index.html` `<ul class="threads">`.
+1. **No Net-New Backlog in Static Docs**: All new tasks, bugs, or feature discoveries MUST be created as GitHub Issues (`gh issue create`). Use the target repository explicitly (`--repo ianfinkdata/product-loop` here, or the relevant `<owner>/<repo>`).
 2. **Comment Length**: All comments and closing rationales must be **strictly shorter than 6 sentences**, direct, and conversational.
 3. **No Auth Token Leaks**: Never pass personal access tokens in CLI arguments or chat prompts. Always rely on existing ambient machine auth (`gh auth status`).
 
@@ -21,46 +21,43 @@ This skill provides commands to list, view, create, comment on, and close GitHub
 
 ### 1. List Open Issues
 ```bash
-gh issue list --repo ianfinkdata/ubuntu2604 --state open
+gh issue list --repo ianfinkdata/product-loop --state open
 ```
 
 ### 2. View Issue Details
 *(Uses `--json` fields to bypass GraphQL classic project deprecation warnings)*
 ```bash
-gh issue view <issue-number> --repo ianfinkdata/ubuntu2604 \
+gh issue view <issue-number> --repo ianfinkdata/product-loop \
   --json number,title,state,body,labels,comments,author,updatedAt,closedAt
 ```
 
 ### 3. Create New Issue
 ```bash
 gh issue create \
-  --repo ianfinkdata/ubuntu2604 \
+  --repo ianfinkdata/product-loop \
   --title "<concise-title>" \
   --label "<category>,<priority>,<type>" \
   --body "<short-description-under-6-sentences>"
 ```
 *Labels:*
-- **Priority**: `p0`, `p1`, `p2`, `p3`
-- **Category**: `launch`, `remote-access`, `repo-memory`, `desktop-ux`, `software`, `infra`, `bootstrap`, `misc`, `sqrl`
-- **Type**: `bug`, `enhancement`, `task`
+- Match the target repository's active labels (check via `gh label list --repo <owner>/<repo>`).
 
 ### 4. Comment on an Issue (<6 sentences)
 ```bash
-gh issue comment <issue-number> --repo ianfinkdata/ubuntu2604 \
+gh issue comment <issue-number> --repo ianfinkdata/product-loop \
   --body "<progress-comment-shorter-than-6-sentences>"
 ```
 
 ### 5. Close an Issue with Resolution (<6 sentences)
 ```bash
-gh issue close <issue-number> --repo ianfinkdata/ubuntu2604 \
+gh issue close <issue-number> --repo ianfinkdata/product-loop \
   --comment "<resolution-reason-shorter-than-6-sentences>"
 ```
 
 ---
 
-## Managing Backlog & Workspace Memory
+## Managing Backlog & Discovery Records
 
 When closing an issue or recording a milestone:
-1. Update or close the GitHub Issue via `gh issue close <number> --comment "<resolution>"`.
-2. For durable architectural milestones or carryover tasks, update `memory.md`.
-3. To snapshot historical memory blocks, run `scripts/archive_pipeline.py`.
+1. Update or close the GitHub Issue via `gh issue close <number> --repo <owner>/<repo> --comment "<resolution>"`.
+2. Update the relevant product's `discovery/PRD_BRD.md` (and Red → Yellow → Blue gate table) when scope or gate status changes.
